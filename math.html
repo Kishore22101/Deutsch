@@ -185,7 +185,7 @@
       }
 
       .exam-layout {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
         gap: 10px !important;
       }
 
@@ -196,6 +196,10 @@
         padding: 8px 10px !important;
         border-radius: 10px !important;
         margin-bottom: 2px !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        overflow: hidden !important;
       }
 
       .palette-head {
