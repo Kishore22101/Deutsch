@@ -740,6 +740,9 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   .admin-kpi-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  #kpi-top-performer-card {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ── Tablet / Small Phone (≤640px) ── */
