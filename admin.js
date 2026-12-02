@@ -58,6 +58,7 @@
   }
   function handleLogout() {
     sessionStorage.removeItem(AUTH_KEY);
+    try { localStorage.removeItem(AUTH_KEY); } catch (err) {}
     // Reset form fields
     const u = document.getElementById('login-username');
     const p = document.getElementById('login-password');
