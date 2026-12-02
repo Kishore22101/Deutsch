@@ -351,7 +351,7 @@
           ${sub.candidateEmail ? `<div style="font-size:11px;color:var(--t-45);margin-top:2px;">${escapeHtml(sub.candidateEmail)}</div>` : ''}
         </td>
         <td><span class="badge-tag-diff">${escapeHtml(sub.difficulty)}</span></td>
-        <td><strong style="color:#10b981;">${sub.score} / ${sub.total}</strong> (${sub.percentage}%)</td>
+        <td><strong style="color:${(sub.percentage !== undefined ? sub.percentage >= 75 : sub.score >= 15) ? '#10b981' : '#f59e0b'};">${sub.score} / ${sub.total}</strong> (${sub.percentage}%)</td>
         <td>${sub.timeTakenFormatted || formatDuration(sub.timeTakenSeconds || 0)}</td>
         <td style="color:var(--t-60); font-size:12px;">
           ${sub.submittedAt || 'Today'}

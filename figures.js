@@ -1009,7 +1009,7 @@
         <td style="color:var(--t-45);">${idx + 1}</td>
         <td><strong>${escapeHtml(sub.candidateName || 'Unknown')}</strong></td>
         <td><span class="badge-tag-diff">${escapeHtml(sub.difficulty || 'Figure Sequences')}</span></td>
-        <td><strong style="color:#10b981;">${sub.score} / ${sub.total}</strong> (${pct}%)</td>
+        <td><strong style="color:${pct >= 75 ? '#10b981' : '#f59e0b'};">${sub.score} / ${sub.total}</strong> (${pct}%)</td>
         <td>${escapeHtml(sub.timeTakenFormatted || '—')}</td>
         <td style="color:var(--t-60); font-size:12px;">${escapeHtml(sub.submittedAt || '—')}</td>
       `;
