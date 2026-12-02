@@ -525,16 +525,23 @@
       if (!_timerAudioCtx) return;
       const ctx = _timerAudioCtx;
       const now = ctx.currentTime;
-      const tones = kind === '1min'
-        ? [
-            { freq: 880, start: 0, dur: 0.14 },
-            { freq: 880, start: 0.22, dur: 0.14 },
-            { freq: 1046.5, start: 0.44, dur: 0.28 }
-          ]
-        : [
-            { freq: 659.25, start: 0, dur: 0.18 },
-            { freq: 880, start: 0.24, dur: 0.26 }
-          ];
+      const tones = [];
+      if (kind === '1min') {
+        // 6-second urgent alert (6 cycles, ~1s each)
+        for (let i = 0; i < 6; i++) {
+          const base = i * 1.0;
+          tones.push({ freq: 880, start: base, dur: 0.14 });
+          tones.push({ freq: 880, start: base + 0.2, dur: 0.14 });
+          tones.push({ freq: 1046.5, start: base + 0.4, dur: 0.32 });
+        }
+      } else {
+        // 3-second 5-minute chime (3 cycles, ~1s each)
+        for (let i = 0; i < 3; i++) {
+          const base = i * 1.0;
+          tones.push({ freq: 659.25, start: base, dur: 0.22 });
+          tones.push({ freq: 880, start: base + 0.28, dur: 0.42 });
+        }
+      }
       tones.forEach(t => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
