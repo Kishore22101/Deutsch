@@ -794,6 +794,14 @@
     gap: 6px !important;
     margin-left: auto !important;
   }
+  .dmat-btn-sub {
+    padding: 6px 10px !important;
+    gap: 5px !important;
+    min-height: 32px !important;
+  }
+  .dmat-btn-sub span:not(.badge-count) {
+    display: none !important;
+  }
   .btn-header-signin {
     padding: 6px 12px !important;
     font-size: 11px !important;
