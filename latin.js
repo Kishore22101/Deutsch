@@ -502,7 +502,7 @@
         currentIndex: state.currentIndex,
         flagged: Array.from(state.flagged || [])
       }));
-    } catch (e) {}
+    } catch (e) { }
   }
 
   let _timerAudioCtx = null;
@@ -512,11 +512,20 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!_timerAudioCtx) _timerAudioCtx = new AC();
-      if (_timerAudioCtx.state === 'suspended') _timerAudioCtx.resume().catch(() => {});
-    } catch (e) {}
+      if (_timerAudioCtx.state === 'suspended') _timerAudioCtx.resume().catch(() => { });
+    } catch (e) { }
   }
 
   function playTimerAlertSound(kind) {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(
+          kind === '1min'
+            ? [200, 100, 200, 500, 200, 100, 200, 500, 200, 100, 200, 500, 200, 100, 200, 500, 200, 100, 200, 500, 200, 100, 200]
+            : [250, 750, 250, 750, 250]
+        );
+      }
+    } catch (e) {}
     try {
       unlockTimerAudio();
       if (!_timerAudioCtx) return;
@@ -552,7 +561,7 @@
         osc.start(now + t.start);
         osc.stop(now + t.start + t.dur + 0.02);
       });
-    } catch (e) {}
+    } catch (e) { }
   }
 
   function handleTimerTick() {
@@ -769,7 +778,7 @@
     }
   }
 
-  
+
   /* ───── AUTO-SUBMIT ON EXIT / REFRESH ───── */
   function autoSubmitOnExit() {
     if (state.view === 'exam' && !state.isExamSubmitted && state.questions && state.questions.length > 0) {
@@ -818,7 +827,7 @@
       loadQuestion(state.currentIndex);
       showView('exam');
       return true;
-    } catch (e) {}
+    } catch (e) { }
     return false;
   }
 
@@ -837,7 +846,7 @@
           return true;
         }
       }
-    } catch (e) {}
+    } catch (e) { }
     return false;
   }
 
@@ -859,7 +868,7 @@
     state.isExamSubmitted = true;
     state.examEndTime = new Date();
     if (state.timerInterval) clearInterval(state.timerInterval);
-    try { localStorage.removeItem(LATIN_SESSION_KEY); } catch (e) {}
+    try { localStorage.removeItem(LATIN_SESSION_KEY); } catch (e) { }
 
     const secondsTaken = state.timerTotalSeconds - state.timerRemainingSeconds;
     const timeTakenFormatted = formatDuration(secondsTaken);
