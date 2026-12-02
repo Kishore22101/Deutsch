@@ -31,7 +31,7 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
 body{
   font-family:var(--font);background:var(--bg);color:var(--t-100);
-  min-height:100vh;overflow-x:hidden;line-height:1.6;
+  min-height:100vh;overflow-x:hidden;overflow-x:clip;line-height:1.6;
 }
 
 /* Top 3-stripe flag bar (B&W interpretation) */

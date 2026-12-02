@@ -3,6 +3,7 @@
 html, body {
   max-width: 100vw;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ─── Header & Nav Additions ─── */
@@ -1701,6 +1702,7 @@ body.exam-active .site-footer { display: none; }
     max-width: 100%;
     box-sizing: border-box;
     overflow-x: hidden;
+    overflow-x: clip;
   }
   .exam-layout {
     grid-template-columns: minmax(0, 1fr);
