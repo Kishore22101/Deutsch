@@ -360,7 +360,7 @@
       { key: 'simulation', label: 'SIMULATION' }
     ];
 
-    const W = 1040, H = 640, scale = 2;
+    const W = 1040, H = 668, scale = 2;
     const canvas = document.createElement('canvas');
     canvas.width = W * scale;
     canvas.height = H * scale;
@@ -452,6 +452,13 @@
       y += 164;
     });
 
+    // Footer link inside photo
+    ctx.fillStyle = '#71717a';
+    ctx.font = '600 12px Outfit, Inter, system-ui, sans-serif';
+    ctx.fillText('Start your dMAT test: https://www.learningsportal.com/dmat.html', 42, H - 34);
+
+    const shareText = 'dMAT Top Performers Leaderboard! Start your test now and beat the fastest scores:\nhttps://www.learningsportal.com/dmat.html';
+
     canvas.toBlob(async (blob) => {
       if (!blob) return;
       const file = new File([blob], 'dmat-top-performers.png', { type: 'image/png' });
@@ -459,14 +466,20 @@
         try {
           await navigator.share({
             files: [file],
-            title: 'dMAT Top Performers'
+            title: 'dMAT Top Performers – Learning Portal',
+            text: shareText
           });
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
         }
       }
-      // Fallback: download PNG image
+      // Fallback: download PNG image and copy invite text
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText).catch(() => {});
+        }
+      } catch (e) {}
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
