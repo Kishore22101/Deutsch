@@ -916,9 +916,15 @@
 
   // --- SUBMISSIONS LOG & STORAGE ---
   function getSubmissions() {
+    if (typeof CloudSync !== 'undefined' && CloudSync.getLocalList) {
+      return CloudSync.getLocalList();
+    }
     try {
       const raw = localStorage.getItem('dmat_submissions');
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const deleted = JSON.parse(localStorage.getItem('dmat_deleted_ids') || '[]');
+        return JSON.parse(raw).filter(s => s && s.id && !s.id.startsWith('sub-live-') && !deleted.includes(s.id));
+      }
     } catch (e) { }
     return [];
   }

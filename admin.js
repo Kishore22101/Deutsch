@@ -695,6 +695,20 @@
     if (dom.btnClearAll) {
       dom.btnClearAll.addEventListener('click', () => {
         if (!confirm('Are you sure you want to permanently clear all candidate submission records?')) return;
+        const current = getSubmissions();
+        try {
+          const delKey = 'dmat_deleted_ids';
+          const existing = JSON.parse(localStorage.getItem(delKey) || '[]');
+          current.forEach(s => {
+            if (s && s.id) {
+              if (!existing.includes(s.id)) existing.push(s.id);
+              if (typeof CloudSync !== 'undefined' && CloudSync.broadcastDelete) {
+                CloudSync.broadcastDelete(s.id);
+              }
+            }
+          });
+          localStorage.setItem(delKey, JSON.stringify(existing));
+        } catch(e) {}
         localStorage.removeItem(STORAGE_KEY);
         saveSubmissions([]);
         renderDashboard();
