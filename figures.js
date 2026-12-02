@@ -27,9 +27,16 @@
 
   const FIGURES_SESSION_KEY = 'dmat_figures_session';
 
+  function updateTopbarOffset() {
+    const hdr = document.querySelector('.site-header');
+    if (hdr) document.documentElement.style.setProperty('--exam-topbar-top', (hdr.offsetHeight + 3) + 'px');
+  }
+
   function init() {
     cacheDom();
     bindEvents();
+    updateTopbarOffset();
+    window.addEventListener('resize', updateTopbarOffset);
     document.addEventListener('pointerdown', unlockTimerAudio, { once: true });
     renderSubmissionsCount();
     if (!checkAutoSubmitNotice() && !checkPersistentTimer()) showView('difficulties');

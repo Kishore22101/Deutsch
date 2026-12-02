@@ -476,7 +476,7 @@ html, body {
 /* ─── Exam Sticky Topbar ─── */
 .exam-topbar {
   position: sticky;
-  top: 3px;
+  top: var(--exam-topbar-top, 66px);
   z-index: 100;
   background: rgba(0, 0, 0, 0.94);
   backdrop-filter: blur(16px);
@@ -1812,7 +1812,7 @@ body.exam-active .site-footer { display: none; }
   .btn-diff-action { padding: 12px 14px; font-size: 13px; min-height: 44px; }
 
   /* ─ Exam Topbar: compact 3-row stack ─ */
-  .exam-topbar { padding: 5px 0; }
+  .exam-topbar { padding: 5px 0; top: var(--exam-topbar-top, 50px); }
   .exam-topbar-inner {
     padding: 0 10px; flex-wrap: wrap; gap: 4px; row-gap: 4px;
   }
