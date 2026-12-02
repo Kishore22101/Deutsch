@@ -82,7 +82,7 @@
       modalTopPerf:   document.getElementById('modal-top-performers'),
       topPerfBody:    document.getElementById('top-performers-body'),
       btnCloseTopPerf:document.getElementById('btn-close-top-performers'),
-      btnCloseTopPerfFt:document.getElementById('btn-close-top-performers-ft'),
+      btnShareTopPerf:document.getElementById('btn-share-top-performers'),
 
       tableBody:    document.getElementById('admin-table-body'),
       displayCount: document.getElementById('display-count'),
@@ -333,6 +333,148 @@
 
   function closeTopPerformersModal() {
     if (dom.modalTopPerf) dom.modalTopPerf.classList.add('hidden');
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function shareTopPerformersAsPhoto() {
+    const all = getSubmissions();
+    const modules = [
+      { key: 'figures', label: 'Figure Sequences', badge: 'FIG' },
+      { key: 'math', label: 'Mathematic Equations', badge: 'MATH' },
+      { key: 'latin', label: 'Latin Squares', badge: 'LAT' }
+    ];
+    const levels = [
+      { key: 'easy', label: 'EASY' },
+      { key: 'medium', label: 'MEDIUM' },
+      { key: 'hard', label: 'HARD' },
+      { key: 'simulation', label: 'SIMULATION' }
+    ];
+
+    const W = 1040, H = 640, scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    // Background
+    ctx.fillStyle = '#09090b';
+    ctx.fillRect(0, 0, W, H);
+    roundRectPath(ctx, 16, 16, W - 32, H - 32, 18);
+    ctx.fillStyle = '#0f0f12';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Header
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 22px Outfit, Inter, system-ui, sans-serif';
+    ctx.fillText('Top Performers by Module & Level', 42, 62);
+    ctx.fillStyle = '#a1a1aa';
+    ctx.font = '500 13px Outfit, Inter, system-ui, sans-serif';
+    ctx.fillText('Learning Portal · Ranked by highest score, then fastest completion time', 42, 86);
+
+    let y = 116;
+    modules.forEach(mod => {
+      const modSubs = all.filter(s => getModuleKey(s) === mod.key);
+
+      // Module badge + title
+      roundRectPath(ctx, 42, y, 48, 22, 6);
+      ctx.fillStyle = 'rgba(255,255,255,0.1)';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 11px Outfit, Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(mod.badge, 66, y + 15);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 16px Outfit, Inter, system-ui, sans-serif';
+      ctx.fillText(mod.label, 100, y + 16);
+
+      const cardY = y + 32;
+      const cardW = 228, cardH = 104, gap = 14;
+      levels.forEach((lvl, i) => {
+        const cardX = 42 + i * (cardW + gap);
+        const top = pickTopPerformer(modSubs.filter(s => getLevelKey(s) === lvl.key));
+
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 10);
+        ctx.fillStyle = top ? '#141418' : '#101013';
+        ctx.fill();
+        ctx.strokeStyle = top ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.07)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = top ? '#a1a1aa' : '#71717a';
+        ctx.font = '700 11px Outfit, Inter, system-ui, sans-serif';
+        ctx.fillText(lvl.label, cardX + 14, cardY + 24);
+
+        if (top) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '800 11px Outfit, Inter, system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText('#1', cardX + cardW - 14, cardY + 24);
+          ctx.textAlign = 'left';
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 16px Outfit, Inter, system-ui, sans-serif';
+          const name = (top.candidateName || '—').slice(0, 20);
+          ctx.fillText(name, cardX + 14, cardY + 56);
+
+          const timeStr = top.timeTakenFormatted || formatDuration(top.timeTakenSeconds || 0);
+          const scorePart = `${top.score}/${top.total} (${top.percentage}%)`;
+          ctx.fillStyle = '#10b981';
+          ctx.font = '700 12px Outfit, Inter, system-ui, sans-serif';
+          ctx.fillText(scorePart, cardX + 14, cardY + 80);
+          const sw = ctx.measureText(scorePart).width;
+          ctx.fillStyle = '#d4d4d8';
+          ctx.fillText(` · ${timeStr}`, cardX + 14 + sw, cardY + 80);
+        } else {
+          ctx.fillStyle = '#52525b';
+          ctx.font = '800 16px Outfit, Inter, system-ui, sans-serif';
+          ctx.fillText('—', cardX + 14, cardY + 56);
+          ctx.font = '500 11px Outfit, Inter, system-ui, sans-serif';
+          ctx.fillText('No submissions', cardX + 14, cardY + 80);
+        }
+      });
+
+      y += 164;
+    });
+
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File([blob], 'dmat-top-performers.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'dMAT Top Performers'
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      // Fallback: download PNG image
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dmat-top-performers.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }, 'image/png');
   }
 
   function updateKPIs(list) {
@@ -819,7 +961,7 @@
     if (dom.btnCloseDetailsFt)  dom.btnCloseDetailsFt.addEventListener('click', closeInspectModal);
     if (dom.kpiTopCard)         dom.kpiTopCard.addEventListener('click', openTopPerformersModal);
     if (dom.btnCloseTopPerf)    dom.btnCloseTopPerf.addEventListener('click', closeTopPerformersModal);
-    if (dom.btnCloseTopPerfFt)  dom.btnCloseTopPerfFt.addEventListener('click', closeTopPerformersModal);
+    if (dom.btnShareTopPerf)    dom.btnShareTopPerf.addEventListener('click', shareTopPerformersAsPhoto);
     if (dom.btnSimulate)      dom.btnSimulate.addEventListener('click', openAddModal);
     if (dom.btnCloseAdd)      dom.btnCloseAdd.addEventListener('click', closeAddModal);
     if (dom.btnCancelAdd)     dom.btnCancelAdd.addEventListener('click', closeAddModal);
