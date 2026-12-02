@@ -40,6 +40,7 @@
   function init() {
     cacheDom();
     bindEvents();
+    document.addEventListener('pointerdown', unlockTimerAudio, { once: true });
     renderSubmissionsCount();
     if (!checkPersistentTimer()) showView('difficulties');
     initCloudSync();
@@ -611,12 +612,57 @@
     showView('exam');
   }
 
+  let _timerAudioCtx = null;
+
+  function unlockTimerAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!_timerAudioCtx) _timerAudioCtx = new AC();
+      if (_timerAudioCtx.state === 'suspended') _timerAudioCtx.resume().catch(() => {});
+    } catch (e) {}
+  }
+
+  function playTimerAlertSound(kind) {
+    try {
+      unlockTimerAudio();
+      if (!_timerAudioCtx) return;
+      const ctx = _timerAudioCtx;
+      const now = ctx.currentTime;
+      const tones = kind === '1min'
+        ? [
+            { freq: 880, start: 0, dur: 0.14 },
+            { freq: 880, start: 0.22, dur: 0.14 },
+            { freq: 1046.5, start: 0.44, dur: 0.28 }
+          ]
+        : [
+            { freq: 659.25, start: 0, dur: 0.18 },
+            { freq: 880, start: 0.24, dur: 0.26 }
+          ];
+      tones.forEach(t => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(t.freq, now + t.start);
+        gain.gain.setValueAtTime(0.001, now + t.start);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + t.start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + t.start + t.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + t.start);
+        osc.stop(now + t.start + t.dur + 0.02);
+      });
+    } catch (e) {}
+  }
+
   function handleTimerTick() {
     try {
       const _s = JSON.parse(localStorage.getItem(MATH_SESSION_KEY) || 'null');
       if (_s) { _s.userAnswers = state.userAnswers; localStorage.setItem(MATH_SESSION_KEY, JSON.stringify(_s)); }
     } catch (e) {}
     state.timerRemainingSeconds--;
+    if (state.timerRemainingSeconds === 300) playTimerAlertSound('5min');
+    if (state.timerRemainingSeconds === 60) playTimerAlertSound('1min');
     if (state.timerRemainingSeconds <= 0) {
       state.timerRemainingSeconds = 0;
       updateTimerDisplay();
