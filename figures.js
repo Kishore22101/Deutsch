@@ -32,7 +32,7 @@
     bindEvents();
     document.addEventListener('pointerdown', unlockTimerAudio, { once: true });
     renderSubmissionsCount();
-    if (!checkPersistentTimer()) showView('difficulties');
+    if (!checkAutoSubmitNotice() && !checkPersistentTimer()) showView('difficulties');
     initCloudSync();
   }
 
@@ -180,6 +180,22 @@
     window.addEventListener('pagehide', () => {
       if (state.view === 'exam' && !state.isExamSubmitted) {
         autoSubmitOnExit();
+      }
+    });
+
+    // Keep wall-clock timer accurate when switching tabs or returning from another app
+    document.addEventListener('visibilitychange', () => {
+      if (state.view === 'exam' && !state.isExamSubmitted) {
+        if (document.hidden) {
+          saveExamSession();
+        } else {
+          handleTimerTick();
+        }
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (state.view === 'exam' && !state.isExamSubmitted) {
+        handleTimerTick();
       }
     });
 
@@ -489,23 +505,33 @@
     dom.examCandidateName.textContent = state.candidateName;
 
     if (state.timerInterval) clearInterval(state.timerInterval);
+    state.examStartEpoch = Date.now();
+    state.warned5Min = false;
+    state.warned1Min = false;
     updateTimerDisplay();
     state.timerInterval = setInterval(handleTimerTick, 1000);
 
-    try {
-      localStorage.setItem(FIGURES_SESSION_KEY, JSON.stringify({
-        startEpoch: Date.now(),
-        totalSeconds: state.timerTotalSeconds,
-        setKey: setKey,
-        candidateName: state.candidateName,
-        questions: state.questions,
-        userAnswers: state.userAnswers
-      }));
-    } catch (e) {}
+    saveExamSession();
 
     renderPalette();
     loadQuestion(0);
     showView('exam');
+  }
+
+  function saveExamSession() {
+    if (state.view !== 'exam' || state.isExamSubmitted || !state.examStartEpoch) return;
+    try {
+      localStorage.setItem(FIGURES_SESSION_KEY, JSON.stringify({
+        startEpoch: state.examStartEpoch,
+        totalSeconds: state.timerTotalSeconds,
+        setKey: state.selectedSet,
+        candidateName: state.candidateName,
+        questions: state.questions,
+        userAnswers: state.userAnswers,
+        currentIndex: state.currentIndex,
+        flagged: Array.from(state.flagged || [])
+      }));
+    } catch (e) {}
   }
 
   let _timerAudioCtx = null;
@@ -559,13 +585,19 @@
   }
 
   function handleTimerTick() {
-    try {
-      const _s = JSON.parse(localStorage.getItem(FIGURES_SESSION_KEY) || 'null');
-      if (_s) { _s.userAnswers = state.userAnswers; localStorage.setItem(FIGURES_SESSION_KEY, JSON.stringify(_s)); }
-    } catch (e) {}
-    state.timerRemainingSeconds--;
-    if (state.timerRemainingSeconds === 300) playTimerAlertSound('5min');
-    if (state.timerRemainingSeconds === 60) playTimerAlertSound('1min');
+    if (state.isExamSubmitted || !state.examStartEpoch) return;
+    saveExamSession();
+    const prev = state.timerRemainingSeconds;
+    const elapsed = Math.floor((Date.now() - state.examStartEpoch) / 1000);
+    state.timerRemainingSeconds = Math.max(0, state.timerTotalSeconds - elapsed);
+    if (!state.warned5Min && prev > 300 && state.timerRemainingSeconds <= 300 && state.timerRemainingSeconds > 60) {
+      state.warned5Min = true;
+      playTimerAlertSound('5min');
+    }
+    if (!state.warned1Min && prev > 60 && state.timerRemainingSeconds <= 60 && state.timerRemainingSeconds > 0) {
+      state.warned1Min = true;
+      playTimerAlertSound('1min');
+    }
     if (state.timerRemainingSeconds <= 0) {
       state.timerRemainingSeconds = 0;
       updateTimerDisplay();
@@ -839,9 +871,12 @@
       state.selectedSet = sess.setKey || '';
       state.questions = sess.questions || [];
       state.userAnswers = sess.userAnswers || {};
-      state.flagged = new Set();
-      state.currentIndex = 0;
+      state.flagged = new Set(sess.flagged || []);
+      state.currentIndex = sess.currentIndex || 0;
       state.timerTotalSeconds = sess.totalSeconds;
+      state.examStartEpoch = sess.startEpoch;
+      state.warned5Min = remaining <= 300;
+      state.warned1Min = remaining <= 60;
       if (remaining <= 0) {
         state.timerRemainingSeconds = 0;
         finishExam('Timed Out (Away)');
