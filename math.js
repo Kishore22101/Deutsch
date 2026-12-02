@@ -179,20 +179,32 @@
 
   function bindEvents() {
 
-    // Auto-submit when candidate exits, closes tab, or refreshes
+    // Warn before refresh/close without silently submitting; ask OK/Cancel on return or link click
     window.addEventListener('beforeunload', (e) => {
       if (state.view === 'exam' && !state.isExamSubmitted) {
-        autoSubmitOnExit();
+        saveExamSession();
         e.preventDefault();
-        e.returnValue = 'Your test is in progress. Leaving or refreshing will automatically submit your test.';
+        e.returnValue = 'Your test is in progress.';
         return e.returnValue;
       }
     });
 
     window.addEventListener('pagehide', () => {
       if (state.view === 'exam' && !state.isExamSubmitted) {
-        autoSubmitOnExit();
+        saveExamSession();
       }
+    });
+
+    document.querySelectorAll('.site-header a').forEach(link => {
+      link.addEventListener('click', (e) => {
+        if (state.view === 'exam' && !state.isExamSubmitted) {
+          if (confirm('Your test is in progress. Press OK to submit and leave, or Cancel to continue your test.')) {
+            finishExam('Auto-Submitted (Exited/Refreshed)');
+          } else {
+            e.preventDefault();
+          }
+        }
+      });
     });
 
     // Keep wall-clock timer accurate when switching tabs or returning from another app
@@ -956,6 +968,10 @@
         return true;
       }
       state.timerRemainingSeconds = remaining;
+      if (confirm('Your exam is in progress. Press OK to submit your test now, or Cancel to continue with your remaining time.')) {
+        finishExam('Auto-Submitted (Exited/Refreshed)');
+        return true;
+      }
       if (dom.examTitle) dom.examTitle.textContent = getSetDisplayName(sess.setKey);
       if (dom.examCandidateName) dom.examCandidateName.textContent = state.candidateName;
       if (state.timerInterval) clearInterval(state.timerInterval);
@@ -980,7 +996,6 @@
           renderResults(data.result);
           renderSubmissionsCount();
           showView('results');
-          showAutoSubmitAlert(data.reason || 'Your exam was automatically submitted because you refreshed or left the website.');
           return true;
         }
       }
