@@ -78,12 +78,11 @@
       kpiPassRate:    document.getElementById('kpi-pass-rate'),
       kpiTopCandidate:document.getElementById('kpi-top-candidate'),
       kpiTopScore:    document.getElementById('kpi-top-score'),
-      topFigName:     document.getElementById('top-fig-name'),
-      topFigMeta:     document.getElementById('top-fig-meta'),
-      topMathName:    document.getElementById('top-math-name'),
-      topMathMeta:    document.getElementById('top-math-meta'),
-      topLatinName:   document.getElementById('top-latin-name'),
-      topLatinMeta:   document.getElementById('top-latin-meta'),
+      kpiTopCard:     document.getElementById('kpi-top-performer-card'),
+      modalTopPerf:   document.getElementById('modal-top-performers'),
+      topPerfBody:    document.getElementById('top-performers-body'),
+      btnCloseTopPerf:document.getElementById('btn-close-top-performers'),
+      btnCloseTopPerfFt:document.getElementById('btn-close-top-performers-ft'),
 
       tableBody:    document.getElementById('admin-table-body'),
       displayCount: document.getElementById('display-count'),
@@ -268,16 +267,72 @@
     })[0];
   }
 
-  function renderModuleTopCard(nameEl, metaEl, top) {
-    if (!nameEl || !metaEl) return;
-    if (!top) {
-      nameEl.textContent = '—';
-      metaEl.textContent = 'No submissions yet';
-      return;
-    }
-    const timeStr = top.timeTakenFormatted || formatDuration(top.timeTakenSeconds || 0);
-    nameEl.textContent = top.candidateName || '—';
-    metaEl.textContent = `${top.score}/${top.total} (${top.percentage}%) · ${timeStr}`;
+  function getLevelKey(item) {
+    const dk = (item && item.difficultyKey ? item.difficultyKey : '').toLowerCase();
+    const d = (item && item.difficulty ? item.difficulty : '').toLowerCase();
+    if (dk.includes('sim') || d.includes('sim')) return 'simulation';
+    if (dk.includes('easy') || d.includes('easy')) return 'easy';
+    if (dk.includes('med') || d.includes('medium')) return 'medium';
+    if (dk.includes('hard') || d.includes('hard')) return 'hard';
+    return 'other';
+  }
+
+  function openTopPerformersModal() {
+    if (!dom.modalTopPerf || !dom.topPerfBody) return;
+    const all = getSubmissions();
+    const modules = [
+      { key: 'figures', label: 'Figure Sequences', badge: 'FIG' },
+      { key: 'math', label: 'Mathematic Equations', badge: 'MATH' },
+      { key: 'latin', label: 'Latin Squares', badge: 'LAT' }
+    ];
+    const levels = [
+      { key: 'easy', label: 'Easy' },
+      { key: 'medium', label: 'Medium' },
+      { key: 'hard', label: 'Hard' },
+      { key: 'simulation', label: 'Simulation' }
+    ];
+
+    dom.topPerfBody.innerHTML = modules.map(mod => {
+      const modSubs = all.filter(s => getModuleKey(s) === mod.key);
+      const cardsHtml = levels.map(lvl => {
+        const top = pickTopPerformer(modSubs.filter(s => getLevelKey(s) === lvl.key));
+        if (!top) {
+          return `
+            <div style="background:#111; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px;">
+              <div style="font-size:11px; font-weight:700; color:#71717a; text-transform:uppercase; letter-spacing:0.05em;">${lvl.label}</div>
+              <div style="font-size:15px; font-weight:800; color:#52525b; margin-top:6px;">—</div>
+              <div style="font-size:11px; color:#52525b; margin-top:2px;">No submissions</div>
+            </div>`;
+        }
+        const timeStr = top.timeTakenFormatted || formatDuration(top.timeTakenSeconds || 0);
+        return `
+          <div style="background:#141416; border:1px solid rgba(255,255,255,0.14); border-radius:10px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11px; font-weight:700; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.05em;">${lvl.label}</span>
+              <span style="font-size:10px; font-weight:800; color:#fbbf24;">#1</span>
+            </div>
+            <div style="font-size:15px; font-weight:800; color:#ffffff; margin-top:6px;">${escapeHtml(top.candidateName || '—')}</div>
+            <div style="font-size:12px; color:#10b981; font-weight:700; margin-top:3px;">${top.score}/${top.total} (${top.percentage}%) · <span style="color:#d4d4d8;">${escapeHtml(timeStr)}</span></div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div style="margin-bottom:20px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <span style="font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff;">${mod.badge}</span>
+            <h4 style="margin:0; font-size:15px; font-weight:800; color:#fff;">${mod.label}</h4>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+            ${cardsHtml}
+          </div>
+        </div>`;
+    }).join('');
+
+    dom.modalTopPerf.classList.remove('hidden');
+  }
+
+  function closeTopPerformersModal() {
+    if (dom.modalTopPerf) dom.modalTopPerf.classList.add('hidden');
   }
 
   function updateKPIs(list) {
@@ -290,9 +345,6 @@
       if (dom.kpiPassRate)      dom.kpiPassRate.textContent     = '0%';
       if (dom.kpiTopCandidate)  dom.kpiTopCandidate.textContent = '—';
       if (dom.kpiTopScore)      dom.kpiTopScore.textContent     = '—';
-      renderModuleTopCard(dom.topFigName, dom.topFigMeta, null);
-      renderModuleTopCard(dom.topMathName, dom.topMathMeta, null);
-      renderModuleTopCard(dom.topLatinName, dom.topLatinMeta, null);
       return;
     }
 
@@ -311,10 +363,6 @@
       if (dom.kpiTopCandidate) dom.kpiTopCandidate.textContent = top.candidateName;
       if (dom.kpiTopScore)     dom.kpiTopScore.textContent     = `${top.score}/${top.total} (${top.percentage}%) · ${topTime}`;
     }
-
-    renderModuleTopCard(dom.topFigName, dom.topFigMeta, pickTopPerformer(list.filter(i => getModuleKey(i) === 'figures')));
-    renderModuleTopCard(dom.topMathName, dom.topMathMeta, pickTopPerformer(list.filter(i => getModuleKey(i) === 'math')));
-    renderModuleTopCard(dom.topLatinName, dom.topLatinMeta, pickTopPerformer(list.filter(i => getModuleKey(i) === 'latin')));
   }
 
   function renderTable() {
@@ -769,6 +817,9 @@
     if (dom.btnEmptyReset)    dom.btnEmptyReset.addEventListener('click', resetLiveSubmissions);
     if (dom.btnCloseDetails)    dom.btnCloseDetails.addEventListener('click', closeInspectModal);
     if (dom.btnCloseDetailsFt)  dom.btnCloseDetailsFt.addEventListener('click', closeInspectModal);
+    if (dom.kpiTopCard)         dom.kpiTopCard.addEventListener('click', openTopPerformersModal);
+    if (dom.btnCloseTopPerf)    dom.btnCloseTopPerf.addEventListener('click', closeTopPerformersModal);
+    if (dom.btnCloseTopPerfFt)  dom.btnCloseTopPerfFt.addEventListener('click', closeTopPerformersModal);
     if (dom.btnSimulate)      dom.btnSimulate.addEventListener('click', openAddModal);
     if (dom.btnCloseAdd)      dom.btnCloseAdd.addEventListener('click', closeAddModal);
     if (dom.btnCancelAdd)     dom.btnCancelAdd.addEventListener('click', closeAddModal);
