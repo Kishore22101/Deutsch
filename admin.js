@@ -78,6 +78,12 @@
       kpiPassRate:    document.getElementById('kpi-pass-rate'),
       kpiTopCandidate:document.getElementById('kpi-top-candidate'),
       kpiTopScore:    document.getElementById('kpi-top-score'),
+      topFigName:     document.getElementById('top-fig-name'),
+      topFigMeta:     document.getElementById('top-fig-meta'),
+      topMathName:    document.getElementById('top-math-name'),
+      topMathMeta:    document.getElementById('top-math-meta'),
+      topLatinName:   document.getElementById('top-latin-name'),
+      topLatinMeta:   document.getElementById('top-latin-meta'),
 
       tableBody:    document.getElementById('admin-table-body'),
       displayCount: document.getElementById('display-count'),
@@ -242,6 +248,38 @@
     renderTable();
   }
 
+  function getModuleKey(item) {
+    if (!item) return 'math';
+    if (item.subtest === 'figures' || item.subtest === 'math' || item.subtest === 'latin') return item.subtest;
+    const d = (item.difficulty || '').toLowerCase();
+    if (d.includes('figure')) return 'figures';
+    if (d.includes('latin')) return 'latin';
+    return 'math';
+  }
+
+  function pickTopPerformer(list) {
+    if (!list || !list.length) return null;
+    return [...list].sort((a, b) => {
+      const pctDiff = (b.percentage || 0) - (a.percentage || 0);
+      if (pctDiff !== 0) return pctDiff;
+      const timeA = (typeof a.timeTakenSeconds === 'number' && a.timeTakenSeconds > 0) ? a.timeTakenSeconds : 999999;
+      const timeB = (typeof b.timeTakenSeconds === 'number' && b.timeTakenSeconds > 0) ? b.timeTakenSeconds : 999999;
+      return timeA - timeB;
+    })[0];
+  }
+
+  function renderModuleTopCard(nameEl, metaEl, top) {
+    if (!nameEl || !metaEl) return;
+    if (!top) {
+      nameEl.textContent = '—';
+      metaEl.textContent = 'No submissions yet';
+      return;
+    }
+    const timeStr = top.timeTakenFormatted || formatDuration(top.timeTakenSeconds || 0);
+    nameEl.textContent = top.candidateName || '—';
+    metaEl.textContent = `${top.score}/${top.total} (${top.percentage}%) · ${timeStr}`;
+  }
+
   function updateKPIs(list) {
     const total = list.length;
     if (dom.kpiTotal) dom.kpiTotal.textContent = total;
@@ -252,6 +290,9 @@
       if (dom.kpiPassRate)      dom.kpiPassRate.textContent     = '0%';
       if (dom.kpiTopCandidate)  dom.kpiTopCandidate.textContent = '—';
       if (dom.kpiTopScore)      dom.kpiTopScore.textContent     = '—';
+      renderModuleTopCard(dom.topFigName, dom.topFigMeta, null);
+      renderModuleTopCard(dom.topMathName, dom.topMathMeta, null);
+      renderModuleTopCard(dom.topLatinName, dom.topLatinMeta, null);
       return;
     }
 
@@ -264,11 +305,16 @@
     const passed     = list.filter(i => (i.percentage || 0) >= 60).length;
     if (dom.kpiPassRate) dom.kpiPassRate.textContent = `${Math.round((passed / total) * 100)}%`;
 
-    const top = [...list].sort((a, b) => (b.percentage || 0) - (a.percentage || 0))[0];
+    const top = pickTopPerformer(list);
     if (top) {
+      const topTime = top.timeTakenFormatted || formatDuration(top.timeTakenSeconds || 0);
       if (dom.kpiTopCandidate) dom.kpiTopCandidate.textContent = top.candidateName;
-      if (dom.kpiTopScore)     dom.kpiTopScore.textContent     = `${top.score}/${top.total} (${top.percentage}%)`;
+      if (dom.kpiTopScore)     dom.kpiTopScore.textContent     = `${top.score}/${top.total} (${top.percentage}%) · ${topTime}`;
     }
+
+    renderModuleTopCard(dom.topFigName, dom.topFigMeta, pickTopPerformer(list.filter(i => getModuleKey(i) === 'figures')));
+    renderModuleTopCard(dom.topMathName, dom.topMathMeta, pickTopPerformer(list.filter(i => getModuleKey(i) === 'math')));
+    renderModuleTopCard(dom.topLatinName, dom.topLatinMeta, pickTopPerformer(list.filter(i => getModuleKey(i) === 'latin')));
   }
 
   function renderTable() {
@@ -325,7 +371,13 @@
     });
 
     filtered.sort((a, b) => {
-      if      (sortVal === 'score-desc') return (b.percentage       || 0) - (a.percentage       || 0);
+      if (sortVal === 'score-desc') {
+        const pctDiff = (b.percentage || 0) - (a.percentage || 0);
+        if (pctDiff !== 0) return pctDiff;
+        const timeA = (typeof a.timeTakenSeconds === 'number' && a.timeTakenSeconds > 0) ? a.timeTakenSeconds : 999999;
+        const timeB = (typeof b.timeTakenSeconds === 'number' && b.timeTakenSeconds > 0) ? b.timeTakenSeconds : 999999;
+        return timeA - timeB;
+      }
       else if (sortVal === 'time-asc')  return (a.timeTakenSeconds  || 0) - (b.timeTakenSeconds  || 0);
       else if (sortVal === 'name-asc')  return (a.candidateName || '').localeCompare(b.candidateName || '');
       else return (b.submittedAt || '').localeCompare(a.submittedAt || '');
