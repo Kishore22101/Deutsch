@@ -485,8 +485,6 @@
       if (dom.kpiAvgScore)      dom.kpiAvgScore.textContent     = '0%';
       if (dom.kpiAvgTime)       dom.kpiAvgTime.textContent      = '0m 00s';
       if (dom.kpiPassRate)      dom.kpiPassRate.textContent     = '0%';
-      if (dom.kpiTopCandidate)  dom.kpiTopCandidate.textContent = '—';
-      if (dom.kpiTopScore)      dom.kpiTopScore.textContent     = '—';
       return;
     }
 
@@ -498,13 +496,6 @@
 
     const passed     = list.filter(i => (i.percentage || 0) >= 60).length;
     if (dom.kpiPassRate) dom.kpiPassRate.textContent = `${Math.round((passed / total) * 100)}%`;
-
-    const top = pickTopPerformer(list);
-    if (top) {
-      const topTime = top.timeTakenFormatted || formatDuration(top.timeTakenSeconds || 0);
-      if (dom.kpiTopCandidate) dom.kpiTopCandidate.textContent = top.candidateName;
-      if (dom.kpiTopScore)     dom.kpiTopScore.textContent     = `${top.score}/${top.total} (${top.percentage}%) · ${topTime}`;
-    }
   }
 
   function renderTable() {
