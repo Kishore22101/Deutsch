@@ -1,0 +1,898 @@
+// official_exam.js — Official dMAT Exam Pattern (Modules 1–3: Figures, Math, Latin · 20Q each · 25m each · 200 Marks)
+(() => {
+  'use strict';
+
+  const SESSION_KEY = 'dmat_official_session';
+  const MODULE_SECONDS = 25 * 60;
+
+  const MODULES = [
+    { key: 'figures', title: 'Figure Sequences', short: 'Figures' },
+    { key: 'math', title: 'Mathematic Equations', short: 'Math' },
+    { key: 'latin', title: 'Latin Squares', short: 'Latin' }
+  ];
+
+  const state = {
+    view: 'overview',
+    candidateName: '',
+    currentModuleIdx: 0,
+    moduleQuestions: [[], [], []],
+    moduleAnswers: [{}, {}, {}],
+    moduleFlagged: [new Set(), new Set(), new Set()],
+    moduleResults: [null, null, null],
+    currentIndex: 0,
+    timerTotalSeconds: MODULE_SECONDS,
+    timerRemainingSeconds: MODULE_SECONDS,
+    timerInterval: null,
+    examStartEpoch: null,
+    warned5Min: false,
+    warned1Min: false,
+    isExamSubmitted: false,
+    activeResultTab: 0
+  };
+
+  let dom = {};
+  let _timerAudioCtx = null;
+
+  function cacheDom() {
+    dom = {
+      viewOverview: document.getElementById('view-overview'),
+      viewExam: document.getElementById('view-exam'),
+      viewTransition: document.getElementById('view-transition'),
+      viewResults: document.getElementById('view-results'),
+
+      btnStartOfficial: document.getElementById('btn-start-official'),
+      modalName: document.getElementById('modal-candidate-name'),
+      inputName: document.getElementById('input-candidate-name'),
+      btnCancelStart: document.getElementById('btn-cancel-start'),
+      btnConfirmStart: document.getElementById('btn-confirm-start'),
+
+      examTitle: document.getElementById('exam-title'),
+      examCandidateName: document.getElementById('exam-candidate-name'),
+      examTimer: document.getElementById('exam-timer'),
+      examTimerProgress: document.getElementById('exam-timer-progress'),
+      btnSubmitSection: document.getElementById('btn-submit-section'),
+      btnSubmitSectionText: document.getElementById('btn-submit-section-text'),
+
+      qPalette: document.getElementById('q-palette'),
+      qStageSub: document.getElementById('q-stage-sub'),
+      qCurrentNumber: document.getElementById('q-current-number'),
+      btnFlagQ: document.getElementById('btn-flag-q'),
+      qDynamicBody: document.getElementById('q-dynamic-body'),
+      btnPrevQ: document.getElementById('btn-prev-q'),
+      btnNextQ: document.getElementById('btn-next-q'),
+
+      transBadge: document.getElementById('trans-badge'),
+      transTitle: document.getElementById('trans-title'),
+      transDesc: document.getElementById('trans-desc'),
+      btnStartNextModule: document.getElementById('btn-start-next-module'),
+      btnStartNextText: document.getElementById('btn-start-next-text'),
+
+      resCandidate: document.getElementById('res-candidate-name'),
+      resScaledMarks: document.getElementById('res-scaled-marks'),
+      resRawScore: document.getElementById('res-raw-score'),
+      resPercent: document.getElementById('res-percent'),
+      resTimeTaken: document.getElementById('res-time-taken'),
+      resModuleCards: document.getElementById('res-module-cards'),
+      resModuleTabs: document.getElementById('res-module-tabs'),
+      resBreakdownList: document.getElementById('res-breakdown-list'),
+      btnRetakeOfficial: document.getElementById('btn-retake-official'),
+      subCountBadge: document.getElementById('sub-count-badge')
+    };
+  }
+
+  function updateTopbarOffset() {
+    const hdr = document.querySelector('.site-header');
+    if (hdr) document.documentElement.style.setProperty('--exam-topbar-top', (hdr.offsetHeight + 3) + 'px');
+  }
+
+  function init() {
+    cacheDom();
+    bindEvents();
+    updateTopbarOffset();
+    window.addEventListener('resize', updateTopbarOffset);
+    document.addEventListener('pointerdown', unlockTimerAudio, { once: true });
+    renderSubmissionsCount();
+    if (!checkPersistentSession()) showView('overview');
+    if (typeof CloudSync !== 'undefined' && CloudSync.fetchRemoteSubmissions) {
+      CloudSync.fetchRemoteSubmissions().then(renderSubmissionsCount).catch(() => {});
+    }
+  }
+
+  function bindEvents() {
+    window.addEventListener('beforeunload', (e) => {
+      if (state.view === 'exam' && !state.isExamSubmitted) {
+        saveExamSession();
+        e.preventDefault();
+        e.returnValue = 'Your official exam is in progress.';
+        return e.returnValue;
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (state.view === 'exam' && !state.isExamSubmitted) saveExamSession();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (state.view === 'exam' && !state.isExamSubmitted) {
+        if (document.hidden) saveExamSession();
+        else handleTimerTick();
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      if (state.view === 'exam' && !state.isExamSubmitted) handleTimerTick();
+    });
+
+    document.querySelectorAll('.site-header a').forEach(link => {
+      link.addEventListener('click', (e) => {
+        if (state.view === 'exam' && !state.isExamSubmitted) {
+          if (confirm('Your Official Exam is in progress. Press OK to submit and leave, or Cancel to continue your test.')) {
+            finalizeOfficialExam('Auto-Submitted (Exited/Refreshed)');
+          } else {
+            e.preventDefault();
+          }
+        }
+      });
+    });
+
+    if (dom.btnStartOfficial) dom.btnStartOfficial.addEventListener('click', openStartModal);
+    if (dom.btnCancelStart) dom.btnCancelStart.addEventListener('click', () => dom.modalName && dom.modalName.classList.add('hidden'));
+    if (dom.btnConfirmStart) dom.btnConfirmStart.addEventListener('click', confirmStartOfficial);
+    if (dom.inputName) {
+      dom.inputName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') confirmStartOfficial();
+      });
+    }
+
+    if (dom.btnPrevQ) dom.btnPrevQ.addEventListener('click', () => goToQuestion(state.currentIndex - 1));
+    if (dom.btnNextQ) dom.btnNextQ.addEventListener('click', () => goToQuestion(state.currentIndex + 1));
+    if (dom.btnFlagQ) dom.btnFlagQ.addEventListener('click', toggleFlagCurrent);
+    if (dom.btnSubmitSection) dom.btnSubmitSection.addEventListener('click', handleManualSectionSubmit);
+    if (dom.btnStartNextModule) dom.btnStartNextModule.addEventListener('click', startNextModuleFromTransition);
+    if (dom.btnRetakeOfficial) dom.btnRetakeOfficial.addEventListener('click', openStartModal);
+
+    if (dom.resModuleTabs) {
+      dom.resModuleTabs.querySelectorAll('.res-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeResultTab = parseInt(btn.getAttribute('data-mod'), 10) || 0;
+          dom.resModuleTabs.querySelectorAll('.res-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderBreakdownForTab(state.activeResultTab);
+        });
+      });
+    }
+  }
+
+  function showView(name) {
+    state.view = name;
+    [dom.viewOverview, dom.viewExam, dom.viewTransition, dom.viewResults].forEach(v => v && v.classList.add('hidden'));
+    if (name === 'overview' && dom.viewOverview) dom.viewOverview.classList.remove('hidden');
+    if (name === 'exam' && dom.viewExam) dom.viewExam.classList.remove('hidden');
+    if (name === 'transition' && dom.viewTransition) dom.viewTransition.classList.remove('hidden');
+    if (name === 'results' && dom.viewResults) dom.viewResults.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function sampleTrack(dataObj, trackPrefix, count, subtest) {
+    const pool = [];
+    if (!dataObj) return pool;
+    for (let i = 1; i <= 5; i++) {
+      const key = `${trackPrefix}_t${i}`;
+      const list = Array.isArray(dataObj[key]) ? dataObj[key] : [];
+      list.forEach((q, idx) => {
+        pool.push({
+          ...q,
+          subtest,
+          setKey: key,
+          origIndex: idx,
+          origQNum: q.qNum || q.id || (idx + 1),
+          ref: `${key}[${idx}]`
+        });
+      });
+    }
+    return shuffleArray(pool).slice(0, count);
+  }
+
+  function generateSimulationQuestions(modKey) {
+    const dataObj = modKey === 'figures'
+      ? (typeof FIGURES_DATA !== 'undefined' ? FIGURES_DATA : null)
+      : (modKey === 'math'
+        ? (typeof DMAT_DATA !== 'undefined' ? DMAT_DATA : null)
+        : (typeof LATIN_DATA !== 'undefined' ? LATIN_DATA : null));
+
+    const easy = sampleTrack(dataObj, 'easy', 5, modKey);
+    const med = sampleTrack(dataObj, 'medium', 5, modKey);
+    const hard = sampleTrack(dataObj, 'hard', 10, modKey);
+    return shuffleArray([...easy, ...med, ...hard]).map((q, idx) => ({
+      ...q,
+      id: idx + 1,
+      qNum: idx + 1
+    }));
+  }
+
+  function openStartModal() {
+    if (dom.inputName) {
+      let prefill = localStorage.getItem('dmat_last_candidate') || '';
+      if (typeof PortalAuth !== 'undefined' && PortalAuth.getCurrentUser) {
+        const u = PortalAuth.getCurrentUser();
+        if (u && u.name) prefill = u.name;
+      }
+      dom.inputName.value = prefill;
+    }
+    if (dom.modalName) dom.modalName.classList.remove('hidden');
+    if (dom.inputName) dom.inputName.focus();
+  }
+
+  function confirmStartOfficial() {
+    const name = (dom.inputName ? dom.inputName.value : '').trim();
+    if (!name) {
+      alert('Please enter your full name to start the Official Exam.');
+      if (dom.inputName) dom.inputName.focus();
+      return;
+    }
+    localStorage.setItem('dmat_last_candidate', name);
+    if (dom.modalName) dom.modalName.classList.add('hidden');
+
+    state.candidateName = name;
+    state.isExamSubmitted = false;
+    state.currentModuleIdx = 0;
+    state.moduleQuestions = [
+      generateSimulationQuestions('figures'),
+      generateSimulationQuestions('math'),
+      generateSimulationQuestions('latin')
+    ];
+    state.moduleAnswers = [{}, {}, {}];
+    state.moduleFlagged = [new Set(), new Set(), new Set()];
+    state.moduleResults = [null, null, null];
+
+    startModule(0);
+  }
+
+  function startModule(modIdx) {
+    state.currentModuleIdx = modIdx;
+    state.currentIndex = 0;
+    state.timerTotalSeconds = MODULE_SECONDS;
+    state.timerRemainingSeconds = MODULE_SECONDS;
+    state.examStartEpoch = Date.now();
+    state.warned5Min = false;
+    state.warned1Min = false;
+
+    const mod = MODULES[modIdx];
+    if (dom.examTitle) dom.examTitle.textContent = `Module ${modIdx + 1} of 3 · ${mod.title}`;
+    if (dom.examCandidateName) dom.examCandidateName.textContent = state.candidateName;
+    if (dom.btnSubmitSectionText) {
+      dom.btnSubmitSectionText.textContent = modIdx < 2 ? `Finish Module ${modIdx + 1}` : 'Finish & Submit Official Exam';
+    }
+
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    updateTimerDisplay();
+    state.timerInterval = setInterval(handleTimerTick, 1000);
+
+    saveExamSession();
+    renderPalette();
+    loadQuestion(0);
+    showView('exam');
+  }
+
+  function saveExamSession() {
+    if (state.view !== 'exam' || state.isExamSubmitted || !state.examStartEpoch) return;
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        candidateName: state.candidateName,
+        currentModuleIdx: state.currentModuleIdx,
+        moduleQuestions: state.moduleQuestions,
+        moduleAnswers: state.moduleAnswers,
+        moduleFlagged: state.moduleFlagged.map(s => Array.from(s)),
+        moduleResults: state.moduleResults,
+        currentIndex: state.currentIndex,
+        totalSeconds: state.timerTotalSeconds,
+        startEpoch: state.examStartEpoch
+      }));
+    } catch (e) {}
+  }
+
+  function checkPersistentSession() {
+    try {
+      const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (!sess || state.isExamSubmitted) return false;
+      state.candidateName = sess.candidateName || '';
+      state.currentModuleIdx = sess.currentModuleIdx || 0;
+      state.moduleQuestions = sess.moduleQuestions || [[], [], []];
+      state.moduleAnswers = sess.moduleAnswers || [{}, {}, {}];
+      state.moduleFlagged = (sess.moduleFlagged || [[], [], []]).map(arr => new Set(arr));
+      state.moduleResults = sess.moduleResults || [null, null, null];
+      state.currentIndex = sess.currentIndex || 0;
+      state.timerTotalSeconds = sess.totalSeconds || MODULE_SECONDS;
+      state.examStartEpoch = sess.startEpoch || Date.now();
+
+      const elapsed = Math.floor((Date.now() - state.examStartEpoch) / 1000);
+      const remaining = Math.max(0, state.timerTotalSeconds - elapsed);
+      state.timerRemainingSeconds = remaining;
+      state.warned5Min = remaining <= 300;
+      state.warned1Min = remaining <= 60;
+
+      if (remaining <= 0) {
+        completeCurrentModule('Timed Out (Away)');
+        return true;
+      }
+
+      if (confirm('Your Official Exam is in progress. Press OK to submit now, or Cancel to continue with your remaining time.')) {
+        finalizeOfficialExam('Auto-Submitted (Exited/Refreshed)');
+        return true;
+      }
+
+      const mod = MODULES[state.currentModuleIdx];
+      if (dom.examTitle) dom.examTitle.textContent = `Module ${state.currentModuleIdx + 1} of 3 · ${mod.title}`;
+      if (dom.examCandidateName) dom.examCandidateName.textContent = state.candidateName;
+      if (dom.btnSubmitSectionText) {
+        dom.btnSubmitSectionText.textContent = state.currentModuleIdx < 2 ? `Finish Module ${state.currentModuleIdx + 1}` : 'Finish & Submit Official Exam';
+      }
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      updateTimerDisplay();
+      state.timerInterval = setInterval(handleTimerTick, 1000);
+      renderPalette();
+      loadQuestion(state.currentIndex);
+      showView('exam');
+      return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function unlockTimerAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!_timerAudioCtx) _timerAudioCtx = new AC();
+      if (_timerAudioCtx.state === 'suspended') _timerAudioCtx.resume().catch(() => {});
+    } catch (e) {}
+  }
+
+  function playTimerAlertSound(kind) {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(
+          kind === '1min'
+            ? [200, 100, 200, 500, 200, 100, 200, 500, 200, 100, 200, 500, 200, 100, 200, 500, 200, 100, 200, 500, 200, 100, 200]
+            : [250, 750, 250, 750, 250]
+        );
+      }
+    } catch (e) {}
+    try {
+      unlockTimerAudio();
+      if (!_timerAudioCtx) return;
+      const ctx = _timerAudioCtx;
+      const now = ctx.currentTime;
+      const tones = [];
+      if (kind === '1min') {
+        for (let i = 0; i < 6; i++) {
+          const base = i * 1.0;
+          tones.push({ freq: 880, start: base, dur: 0.14 });
+          tones.push({ freq: 880, start: base + 0.2, dur: 0.14 });
+          tones.push({ freq: 1046.5, start: base + 0.4, dur: 0.32 });
+        }
+      } else {
+        for (let i = 0; i < 3; i++) {
+          const base = i * 1.0;
+          tones.push({ freq: 659.25, start: base, dur: 0.22 });
+          tones.push({ freq: 880, start: base + 0.28, dur: 0.42 });
+        }
+      }
+      tones.forEach(t => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(t.freq, now + t.start);
+        gain.gain.setValueAtTime(0.001, now + t.start);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + t.start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + t.start + t.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + t.start);
+        osc.stop(now + t.start + t.dur + 0.02);
+      });
+    } catch (e) {}
+  }
+
+  function handleTimerTick() {
+    if (state.isExamSubmitted || !state.examStartEpoch) return;
+    saveExamSession();
+    const prev = state.timerRemainingSeconds;
+    const elapsed = Math.floor((Date.now() - state.examStartEpoch) / 1000);
+    state.timerRemainingSeconds = Math.max(0, state.timerTotalSeconds - elapsed);
+    if (!state.warned5Min && prev > 300 && state.timerRemainingSeconds <= 300 && state.timerRemainingSeconds > 60) {
+      state.warned5Min = true;
+      playTimerAlertSound('5min');
+    }
+    if (!state.warned1Min && prev > 60 && state.timerRemainingSeconds <= 60 && state.timerRemainingSeconds > 0) {
+      state.warned1Min = true;
+      playTimerAlertSound('1min');
+    }
+    if (state.timerRemainingSeconds <= 0) {
+      state.timerRemainingSeconds = 0;
+      updateTimerDisplay();
+      clearInterval(state.timerInterval);
+      alert(`Time is up for Module ${state.currentModuleIdx + 1}!`);
+      completeCurrentModule('Timed Out');
+      return;
+    }
+    updateTimerDisplay();
+  }
+
+  function updateTimerDisplay() {
+    const m = Math.floor(state.timerRemainingSeconds / 60);
+    const s = state.timerRemainingSeconds % 60;
+    if (dom.examTimer) dom.examTimer.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    const pct = ((state.timerTotalSeconds - state.timerRemainingSeconds) / state.timerTotalSeconds) * 100;
+    if (dom.examTimerProgress) dom.examTimerProgress.style.width = `${pct}%`;
+  }
+
+  function renderPalette() {
+    if (!dom.qPalette) return;
+    dom.qPalette.innerHTML = '';
+    const qs = state.moduleQuestions[state.currentModuleIdx] || [];
+    qs.forEach((q, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'palette-btn';
+      btn.textContent = idx + 1;
+      btn.addEventListener('click', () => goToQuestion(idx));
+      dom.qPalette.appendChild(btn);
+    });
+    updateAllPaletteItems();
+  }
+
+  function getAnswerStatus(modKey, q, ans) {
+    if (!ans) return 'none';
+    if (modKey === 'figures') {
+      if (ans.m5 && ans.m6) return 'full';
+      if (ans.m5 || ans.m6) return 'partial';
+      return 'none';
+    }
+    if (modKey === 'math') {
+      const sol = q.solution || {};
+      const keys = ['A', 'B'];
+      if (sol.C !== undefined) keys.push('C');
+      if (sol.D !== undefined) keys.push('D');
+      const filled = keys.filter(k => ans[k] !== undefined && ans[k] !== '' && ans[k] !== null).length;
+      if (filled === keys.length) return 'full';
+      if (filled > 0) return 'partial';
+      return 'none';
+    }
+    return ans ? 'full' : 'none';
+  }
+
+  function updateAllPaletteItems() {
+    if (!dom.qPalette) return;
+    const modIdx = state.currentModuleIdx;
+    const modKey = MODULES[modIdx].key;
+    const qs = state.moduleQuestions[modIdx] || [];
+    const answers = state.moduleAnswers[modIdx] || {};
+    const flagged = state.moduleFlagged[modIdx];
+    const btns = dom.qPalette.querySelectorAll('.palette-btn');
+    btns.forEach((btn, idx) => {
+      const q = qs[idx];
+      if (!q) return;
+      btn.className = 'palette-btn';
+      if (idx === state.currentIndex) btn.classList.add('current');
+      const st = getAnswerStatus(modKey, q, answers[q.id]);
+      if (st === 'full') btn.classList.add('answered');
+      else if (st === 'partial') btn.classList.add('partial');
+      if (flagged.has(q.id)) btn.classList.add('flagged');
+    });
+  }
+
+  function goToQuestion(idx) {
+    const qs = state.moduleQuestions[state.currentModuleIdx] || [];
+    if (idx < 0 || idx >= qs.length) return;
+    state.currentIndex = idx;
+    loadQuestion(idx);
+  }
+
+  function toggleFlagCurrent() {
+    const modIdx = state.currentModuleIdx;
+    const q = state.moduleQuestions[modIdx][state.currentIndex];
+    if (!q) return;
+    if (state.moduleFlagged[modIdx].has(q.id)) state.moduleFlagged[modIdx].delete(q.id);
+    else state.moduleFlagged[modIdx].add(q.id);
+    loadQuestion(state.currentIndex);
+  }
+
+  function loadQuestion(idx) {
+    state.currentIndex = idx;
+    const modIdx = state.currentModuleIdx;
+    const mod = MODULES[modIdx];
+    const qs = state.moduleQuestions[modIdx] || [];
+    const q = qs[idx];
+    if (!q) return;
+
+    if (dom.qStageSub) dom.qStageSub.textContent = `MODULE ${modIdx + 1} OF 3 · ${mod.title.toUpperCase()}`;
+    if (dom.qCurrentNumber) dom.qCurrentNumber.textContent = `Question ${idx + 1} of ${qs.length}`;
+    if (dom.btnPrevQ) dom.btnPrevQ.disabled = idx === 0;
+    if (dom.btnNextQ) dom.btnNextQ.disabled = idx === qs.length - 1;
+
+    if (dom.btnFlagQ) {
+      const isFlagged = state.moduleFlagged[modIdx].has(q.id);
+      dom.btnFlagQ.classList.toggle('flagged-active', isFlagged);
+      dom.btnFlagQ.querySelector('span').textContent = isFlagged ? 'Flagged' : 'Flag for Review';
+    }
+
+    if (mod.key === 'figures') renderFigureQuestion(q);
+    else if (mod.key === 'math') renderMathQuestion(q);
+    else renderLatinQuestion(q);
+
+    updateAllPaletteItems();
+  }
+
+  function renderFigureQuestion(q) {
+    const modIdx = state.currentModuleIdx;
+    const ans = state.moduleAnswers[modIdx][q.id] || {};
+    const stripHtml = typeof FiguresRender !== 'undefined'
+      ? FiguresRender.renderFigureSequenceStrip(q, ans, 88)
+      : '';
+    const m5Cards = (q.optionsM5 || []).map((opt, i) =>
+      FiguresRender.renderOptionCard(opt, i + 1, parseInt(ans.m5, 10) === i + 1, 76)
+    ).join('');
+    const m6Cards = (q.optionsM6 || []).map((opt, i) =>
+      FiguresRender.renderOptionCard(opt, i + 1, parseInt(ans.m6, 10) === i + 1, 76)
+    ).join('');
+
+    dom.qDynamicBody.innerHTML = `
+      <div class="figures-stage-wrap">${stripHtml}</div>
+      <div class="figures-options-grid">
+        <div class="fig-opt-group">
+          <div class="fig-opt-header"><span>Options for Matrix 5</span><span>Choose 1, 2, or 3</span></div>
+          <div class="fig-opt-cards" id="off-m5-cards">${m5Cards}</div>
+        </div>
+        <div class="fig-opt-group">
+          <div class="fig-opt-header"><span>Options for Matrix 6</span><span>Choose 1, 2, or 3</span></div>
+          <div class="fig-opt-cards" id="off-m6-cards">${m6Cards}</div>
+        </div>
+      </div>
+    `;
+
+    dom.qDynamicBody.querySelectorAll('#off-m5-cards .fig-opt-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const val = card.getAttribute('data-opt');
+        state.moduleAnswers[modIdx][q.id] = { ...(state.moduleAnswers[modIdx][q.id] || {}), m5: val };
+        saveExamSession();
+        renderFigureQuestion(q);
+        updateAllPaletteItems();
+      });
+    });
+
+    dom.qDynamicBody.querySelectorAll('#off-m6-cards .fig-opt-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const val = card.getAttribute('data-opt');
+        state.moduleAnswers[modIdx][q.id] = { ...(state.moduleAnswers[modIdx][q.id] || {}), m6: val };
+        saveExamSession();
+        renderFigureQuestion(q);
+        updateAllPaletteItems();
+      });
+    });
+  }
+
+  function renderMathQuestion(q) {
+    const modIdx = state.currentModuleIdx;
+    const saved = state.moduleAnswers[modIdx][q.id] || { A: '', B: '', C: '', D: '' };
+    const sol = q.solution || {};
+    const vars = ['A', 'B'];
+    if (sol.C !== undefined) vars.push('C');
+    if (sol.D !== undefined) vars.push('D');
+
+    const eqHtml = (q.equations || []).map(eq => `<div class="equation-line">${escapeHtml(eq)}</div>`).join('');
+    const inputsHtml = vars.map(v => `
+      <div class="var-input-group">
+        <label for="off-math-${v}">${v} =</label>
+        <input type="number" inputmode="numeric" id="off-math-${v}" data-var="${v}" value="${saved[v] !== undefined ? escapeHtml(String(saved[v])) : ''}" placeholder="?"/>
+      </div>
+    `).join('');
+
+    dom.qDynamicBody.innerHTML = `
+      <p style="color:#a1a1aa; font-size:13px; margin:0 0 12px;">Solve the linear system for each variable:</p>
+      <div class="equations-display-box">${eqHtml}</div>
+      <div class="inputs-row-grid" style="margin-top:16px;">${inputsHtml}</div>
+    `;
+
+    dom.qDynamicBody.querySelectorAll('input[data-var]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const cur = { ...(state.moduleAnswers[modIdx][q.id] || {}) };
+        cur[inp.getAttribute('data-var')] = inp.value.trim();
+        state.moduleAnswers[modIdx][q.id] = cur;
+        saveExamSession();
+        updateAllPaletteItems();
+      });
+    });
+  }
+
+  function renderLatinQuestion(q) {
+    const modIdx = state.currentModuleIdx;
+    const selected = state.moduleAnswers[modIdx][q.id] || '';
+    const cols = ['α', 'β', 'γ', 'δ', 'ε'];
+    const target = q.target || [0, 0];
+
+    let rowsHtml = `<tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr>`;
+    (q.grid || []).forEach((row, rIdx) => {
+      rowsHtml += `<tr><th>${rIdx + 1}</th>`;
+      row.forEach((cell, cIdx) => {
+        const isTarget = (rIdx === target[0] && cIdx === target[1]);
+        if (isTarget) {
+          rowsHtml += `<td class="latin-cell-target">?</td>`;
+        } else {
+          rowsHtml += `<td class="latin-cell">${escapeHtml(cell || '')}</td>`;
+        }
+      });
+      rowsHtml += `</tr>`;
+    });
+
+    const optsHtml = ['A', 'B', 'C', 'D', 'E'].map(letter => `
+      <button type="button" class="latin-opt-btn ${selected === letter ? 'selected' : ''}" data-letter="${letter}">${letter}</button>
+    `).join('');
+
+    dom.qDynamicBody.innerHTML = `
+      <p style="color:#a1a1aa; font-size:13px; margin:0 0 8px;">Each letter A–E appears once per row and column. Choose the letter for the highlighted <strong>?</strong> cell:</p>
+      <div class="latin-grid-wrap"><table class="latin-table">${rowsHtml}</table></div>
+      <div class="latin-options-row">${optsHtml}</div>
+    `;
+
+    dom.qDynamicBody.querySelectorAll('.latin-opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.moduleAnswers[modIdx][q.id] = btn.getAttribute('data-letter');
+        saveExamSession();
+        renderLatinQuestion(q);
+        updateAllPaletteItems();
+      });
+    });
+  }
+
+  function handleManualSectionSubmit() {
+    const modIdx = state.currentModuleIdx;
+    const qs = state.moduleQuestions[modIdx] || [];
+    const answers = state.moduleAnswers[modIdx] || {};
+    const modKey = MODULES[modIdx].key;
+    let unans = 0;
+    qs.forEach(q => {
+      if (getAnswerStatus(modKey, q, answers[q.id]) !== 'full') unans++;
+    });
+
+    const actionLabel = modIdx < 2 ? `finish Module ${modIdx + 1} and move to Module ${modIdx + 2}` : 'finish and submit your Official Exam';
+    const msg = unans > 0
+      ? `You have ${unans} incomplete question(s) in Module ${modIdx + 1}. Are you sure you want to ${actionLabel}?`
+      : `Are you ready to ${actionLabel}?`;
+
+    if (confirm(msg)) {
+      completeCurrentModule('Completed');
+    }
+  }
+
+  function gradeModule(modIdx, status) {
+    const mod = MODULES[modIdx];
+    const qs = state.moduleQuestions[modIdx] || [];
+    const answers = state.moduleAnswers[modIdx] || {};
+    const secondsTaken = modIdx === state.currentModuleIdx
+      ? Math.max(0, state.timerTotalSeconds - state.timerRemainingSeconds)
+      : 0;
+
+    let correctCount = 0;
+    const details = qs.map(q => {
+      if (mod.key === 'figures') {
+        const u = answers[q.id] || {};
+        const sol = q.solution || {};
+        const ok5 = parseInt(u.m5, 10) === sol.m5;
+        const ok6 = parseInt(u.m6, 10) === sol.m6;
+        const ok = ok5 && ok6;
+        if (ok) correctCount++;
+        return {
+          questionId: q.id, ref: q.ref || '', setKey: q.setKey || '', origIndex: q.origIndex, origQNum: q.origQNum,
+          subtest: 'figures', title: `Question ${q.id}`,
+          sequence: q.matrices || q.sequence || [], matrices: q.matrices || q.sequence || [],
+          optionsM5: q.optionsM5 || [], optionsM6: q.optionsM6 || [],
+          solution: { m5: parseInt(sol.m5, 10), m6: parseInt(sol.m6, 10) },
+          userAnswer: { m5: u.m5 ? parseInt(u.m5, 10) : '', m6: u.m6 ? parseInt(u.m6, 10) : '' },
+          isCorrect: ok, explanation: q.ruleExplanation || q.explanation || ''
+        };
+      }
+      if (mod.key === 'math') {
+        const u = answers[q.id] || {};
+        const sol = q.solution || {};
+        const hasC = sol.C !== undefined;
+        const hasD = sol.D !== undefined;
+        const ok = parseInt(u.A, 10) === sol.A &&
+                   parseInt(u.B, 10) === sol.B &&
+                   (hasC ? parseInt(u.C, 10) === sol.C : true) &&
+                   (hasD ? parseInt(u.D, 10) === sol.D : true);
+        if (ok) correctCount++;
+        return {
+          questionId: q.id, ref: q.ref || '', setKey: q.setKey || '', origIndex: q.origIndex, origQNum: q.origQNum,
+          subtest: 'math', equations: q.equations || [], solution: sol, userAnswer: u, isCorrect: ok
+        };
+      }
+      const u = answers[q.id] || '';
+      const sol = q.solution || '';
+      const ok = u === sol;
+      if (ok) correctCount++;
+      return {
+        questionId: q.id, ref: q.ref || '', setKey: q.setKey || '', origIndex: q.origIndex, origQNum: q.origQNum,
+        subtest: 'latin', grid: q.grid, target: q.target, solution: sol, userAnswer: u, isCorrect: ok,
+        explanation: q.explanation || ''
+      };
+    });
+
+    return {
+      moduleKey: mod.key,
+      moduleTitle: mod.title,
+      score: correctCount,
+      total: qs.length,
+      percentage: qs.length ? Math.round((correctCount / qs.length) * 100) : 0,
+      timeTakenSeconds: secondsTaken,
+      timeTakenFormatted: formatDuration(secondsTaken),
+      status: status || 'Completed',
+      details
+    };
+  }
+
+  function completeCurrentModule(status) {
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    const modIdx = state.currentModuleIdx;
+    state.moduleResults[modIdx] = gradeModule(modIdx, status);
+
+    if (modIdx < 2) {
+      const nextMod = MODULES[modIdx + 1];
+      if (dom.transBadge) dom.transBadge.textContent = `Module ${modIdx + 1} (${MODULES[modIdx].title}) Complete`;
+      if (dom.transTitle) dom.transTitle.textContent = `Next: Module ${modIdx + 2} – ${nextMod.title}`;
+      if (dom.transDesc) dom.transDesc.textContent = '20 Questions (5 Easy, 5 Medium, 10 Hard) · Fresh 25:00 timer.';
+      if (dom.btnStartNextText) dom.btnStartNextText.textContent = `Start Module ${modIdx + 2} (25:00)`;
+      showView('transition');
+    } else {
+      finalizeOfficialExam(status);
+    }
+  }
+
+  function startNextModuleFromTransition() {
+    const nextIdx = state.currentModuleIdx + 1;
+    if (nextIdx <= 2) startModule(nextIdx);
+  }
+
+  function finalizeOfficialExam(status) {
+    if (state.isExamSubmitted) return;
+    state.isExamSubmitted = true;
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+
+    for (let i = 0; i < 3; i++) {
+      if (!state.moduleResults[i]) {
+        state.moduleResults[i] = gradeModule(i, i === state.currentModuleIdx ? status : 'Not Attempted');
+      }
+    }
+
+    const totalCorrect = state.moduleResults.reduce((s, r) => s + (r ? r.score : 0), 0);
+    const totalQuestions = 60;
+    const rawPct = Math.round((totalCorrect / totalQuestions) * 100);
+    const scaled200 = Math.round((totalCorrect / totalQuestions) * 200);
+    const totalSeconds = state.moduleResults.reduce((s, r) => s + (r ? r.timeTakenSeconds : 0), 0);
+
+    // Broadcast each module's 20Q Simulation result to CloudSync & Admin Dashboard
+    const nowStr = formatDateTime(new Date());
+    const baseTs = Date.now();
+    state.moduleResults.forEach((mr, idx) => {
+      if (!mr || mr.status === 'Not Attempted') return;
+      const label = mr.moduleKey === 'figures'
+        ? 'Figure Sequences – Simulation (Official)'
+        : (mr.moduleKey === 'math'
+          ? 'Equations – Simulation (Official)'
+          : 'Latin Squares – Simulation (Official)');
+      const subObj = {
+        id: `sub-off-${baseTs}-${idx}`,
+        candidateName: state.candidateName,
+        difficulty: label,
+        difficultyKey: 'sim',
+        subtest: mr.moduleKey,
+        questionCount: mr.total,
+        score: mr.score,
+        total: mr.total,
+        percentage: mr.percentage,
+        timeTakenSeconds: mr.timeTakenSeconds,
+        timeTakenFormatted: mr.timeTakenFormatted,
+        timeLeftFormatted: formatDuration(Math.max(0, MODULE_SECONDS - mr.timeTakenSeconds)),
+        submittedAt: nowStr,
+        status: mr.status,
+        details: mr.details
+      };
+      if (typeof CloudSync !== 'undefined' && CloudSync.broadcastSubmission) {
+        CloudSync.broadcastSubmission(subObj).catch(() => {});
+      }
+    });
+
+    if (dom.resCandidate) dom.resCandidate.textContent = state.candidateName;
+    if (dom.resScaledMarks) dom.resScaledMarks.textContent = `${scaled200} / 200`;
+    if (dom.resRawScore) dom.resRawScore.textContent = `${totalCorrect} / 60`;
+    if (dom.resPercent) dom.resPercent.textContent = `${rawPct}%`;
+    if (dom.resTimeTaken) dom.resTimeTaken.textContent = formatDuration(totalSeconds);
+
+    if (dom.resModuleCards) {
+      dom.resModuleCards.innerHTML = state.moduleResults.map((mr, i) => `
+        <div class="official-mod-card">
+          <span class="official-mod-num">Module ${i + 1}</span>
+          <span class="official-mod-title">${escapeHtml(mr.moduleTitle)}</span>
+          <span class="official-mod-spec" style="color:${mr.percentage >= 75 ? '#10b981' : '#f59e0b'};">${mr.score} / ${mr.total} (${mr.percentage}%)</span>
+          <span class="official-mod-sub">Time: ${escapeHtml(mr.timeTakenFormatted)}</span>
+        </div>
+      `).join('');
+    }
+
+    state.activeResultTab = 0;
+    if (dom.resModuleTabs) {
+      dom.resModuleTabs.querySelectorAll('.res-tab-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+    }
+    renderBreakdownForTab(0);
+    renderSubmissionsCount();
+    showView('results');
+  }
+
+  function renderBreakdownForTab(modIdx) {
+    if (!dom.resBreakdownList) return;
+    const mr = state.moduleResults[modIdx];
+    if (!mr) return;
+    dom.resBreakdownList.innerHTML = '';
+
+    mr.details.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = `breakdown-item ${item.isCorrect ? 'correct' : 'incorrect'}`;
+      if (mr.moduleKey === 'figures' && typeof FiguresRender !== 'undefined') {
+        card.innerHTML = FiguresRender.renderBreakdownItem(item, idx);
+      } else if (mr.moduleKey === 'math') {
+        const eqText = (item.equations || []).map(e => `<div>${escapeHtml(e)}</div>`).join('');
+        const uStr = Object.entries(item.userAnswer || {}).map(([k, v]) => `${k}=${v || '—'}`).join(', ');
+        const sStr = Object.entries(item.solution || {}).map(([k, v]) => `${k}=${v}`).join(', ');
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <strong>Question ${idx + 1}</strong>
+            <span style="color:${item.isCorrect ? '#10b981' : '#ef4444'};font-weight:800;">${item.isCorrect ? 'Correct' : 'Incorrect'}</span>
+          </div>
+          <div style="font-size:13px;color:#d4d4d8;margin-bottom:6px;">${eqText}</div>
+          <div style="font-size:12px;color:#a1a1aa;">Your Answer: <strong>${escapeHtml(uStr || '—')}</strong> · Solution: <strong style="color:#10b981;">${escapeHtml(sStr)}</strong></div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <strong>Question ${idx + 1}</strong>
+            <span style="color:${item.isCorrect ? '#10b981' : '#ef4444'};font-weight:800;">${item.isCorrect ? 'Correct' : 'Incorrect'}</span>
+          </div>
+          <div style="font-size:12px;color:#a1a1aa;">Your Answer: <strong>${escapeHtml(item.userAnswer || '—')}</strong> · Correct: <strong style="color:#10b981;">${escapeHtml(item.solution || '—')}</strong></div>
+        `;
+      }
+      dom.resBreakdownList.appendChild(card);
+    });
+  }
+
+  function renderSubmissionsCount() {
+    if (!dom.subCountBadge) return;
+    if (typeof CloudSync !== 'undefined' && CloudSync.getLocalList) {
+      dom.subCountBadge.textContent = CloudSync.getLocalList().length;
+    }
+  }
+
+  function formatDuration(sec) {
+    if (!sec || sec < 0) sec = 0;
+    return `${Math.floor(sec / 60)}m ${(sec % 60).toString().padStart(2, '0')}s`;
+  }
+
+  function formatDateTime(d) {
+    const pad = n => n.toString().padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();

@@ -97,7 +97,7 @@
     // After sign-out, redirect auth-gated pages back to themselves (triggers gate screen)
     const isGated =
       path.includes('learn.html') || path.includes('practice.html') || path.includes('assessment.html') ||
-      path.includes('math.html') || path.includes('figures.html') || path.includes('latin.html');
+      path.includes('math.html') || path.includes('figures.html') || path.includes('latin.html') || path.includes('official_exam.html');
     if (isGated) {
       window.location.reload();
     }
@@ -773,7 +773,7 @@
 
     // 1. Gated Pages: German Learn, Practice, Assessment + dMAT Test Pages
     const isGermanGated = path.includes('learn.html') || path.includes('practice.html') || path.includes('assessment.html');
-    const isDmatGated = path.includes('math.html') || path.includes('figures.html') || path.includes('latin.html');
+    const isDmatGated = path.includes('math.html') || path.includes('figures.html') || path.includes('latin.html') || path.includes('official_exam.html');
     if ((isGermanGated || isDmatGated) && !isLoggedIn()) {
       renderPageGateScreen();
       return;

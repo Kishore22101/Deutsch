@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <title>Official dMAT Exam Pattern (Modules 1–3 · 200 Marks)</title>
+  <meta name="description" content="Official dMAT Exam Simulation: Module 1 Figure Sequences, Module 2 Mathematic Equations, Module 3 Latin Squares. 20 Q (5 Easy, 5 Medium, 10 Hard) and 25 minutes per module. 200 Marks."/>
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="stylesheet" href="dmat.css"/>
+  <link rel="stylesheet" href="auth.css"/>
+  <style>
+    /* Monochrome Exam & Official Pattern Styles */
+    .official-hero-card {
+      max-width: 880px;
+      margin: 28px auto 24px;
+      padding: 32px 28px;
+      border-radius: 18px;
+      background: #0a0a0c;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .official-modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .official-mod-card {
+      background: #141416;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .official-mod-num {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a1a1aa;
+    }
+
+    .official-mod-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .official-mod-spec {
+      font-size: 12px;
+      color: #d4d4d8;
+      font-weight: 600;
+    }
+
+    .official-mod-sub {
+      font-size: 11px;
+      color: #71717a;
+    }
+
+    .official-note-box {
+      background: #111114;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #a1a1aa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .official-note-box strong {
+      color: #ffffff;
+    }
+
+    .btn-white-solid {
+      background: #ffffff !important;
+      color: #09090b !important;
+      font-weight: 800 !important;
+      border: none !important;
+      padding: 13px 26px !important;
+      border-radius: 12px !important;
+      font-size: 15px !important;
+      cursor: pointer !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      transition: background 0.15s ease, transform 0.15s ease !important;
+    }
+
+    .btn-white-solid:hover {
+      background: #e4e4e7 !important;
+      transform: translateY(-1px);
+    }
+
+    /* Palette & Exam Stage */
+    .exam-layout {
+      display: grid !important;
+      grid-template-columns: 210px 1fr !important;
+      gap: 18px !important;
+      align-items: start !important;
+    }
+
+    .exam-palette-sidebar {
+      background: #0a0a0c !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 12px !important;
+      padding: 12px 14px !important;
+      box-sizing: border-box !important;
+      position: sticky !important;
+      top: 120px !important;
+    }
+
+    .palette-head {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding-bottom: 6px !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+      margin-bottom: 8px !important;
+    }
+
+    .palette-title-text {
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.05em !important;
+      text-transform: uppercase !important;
+      color: #94a3b8 !important;
+    }
+
+    .palette-sub-text {
+      font-size: 10px !important;
+      color: #64748b !important;
+    }
+
+    .palette-grid {
+      display: grid !important;
+      grid-template-columns: repeat(5, 1fr) !important;
+      gap: 5px !important;
+      margin: 8px 0 !important;
+    }
+
+    .palette-btn {
+      width: 100% !important;
+      height: 32px !important;
+      min-width: 0 !important;
+      border-radius: 6px !important;
+      background: #161618 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: #94a3b8 !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      position: relative !important;
+    }
+
+    .palette-btn.current {
+      background: #ffffff !important;
+      color: #000000 !important;
+      font-weight: 900 !important;
+      border-color: #ffffff !important;
+    }
+
+    .palette-btn.answered {
+      background: rgba(255, 255, 255, 0.16) !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.55) !important;
+    }
+
+    .palette-btn.partial {
+      background: rgba(161, 161, 170, 0.16) !important;
+      color: #d4d4d8 !important;
+      border-color: #71717a !important;
+    }
+
+    .palette-btn.flagged::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d4d4d8;
+    }
+
+    .palette-legend {
+      display: flex !important;
+      gap: 10px !important;
+      justify-content: space-between !important;
+      margin-top: 8px !important;
+      padding-top: 8px !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+      font-size: 10px !important;
+      color: #94a3b8 !important;
+    }
+
+    .legend-item { display: flex !important; align-items: center !important; gap: 4px !important; }
+    .leg-box { width: 8px !important; height: 8px !important; border-radius: 2px !important; display: inline-block !important; }
+    .leg-answered { background: #a1a1aa !important; }
+    .leg-flagged { background: #71717a !important; }
+    .leg-current { background: #ffffff !important; }
+
+    /* Figure options & strip */
+    .figures-sequence-strip {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
+      background: rgba(255, 255, 255, 0.02) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 14px !important;
+      padding: 16px 12px !important;
+    }
+
+    .fig-seq-item {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 5px !important;
+    }
+
+    .fig-seq-label {
+      font-size: 10px !important;
+      font-weight: 800 !important;
+      color: #94a3b8 !important;
+      text-transform: uppercase !important;
+    }
+
+    .fig-seq-arrow { color: #52525b !important; font-size: 16px !important; font-weight: 800 !important; }
+
+    .fig-target-placeholder {
+      width: 106px !important;
+      height: 106px !important;
+      border-radius: 10px !important;
+      border: 2px dashed rgba(255, 255, 255, 0.35) !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+    }
+
+    .fig-qmark { font-size: 26px !important; font-weight: 900 !important; color: #ffffff !important; }
+    .fig-sub { font-size: 9px !important; color: #a1a1aa !important; font-weight: 700 !important; }
+
+    .figures-options-grid {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 16px !important;
+      margin-top: 16px !important;
+    }
+
+    .fig-opt-group {
+      background: rgba(255, 255, 255, 0.02) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 14px !important;
+      padding: 14px !important;
+    }
+
+    .fig-opt-header {
+      display: flex !important;
+      justify-content: space-between !important;
+      margin-bottom: 10px !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      color: #ffffff !important;
+    }
+
+    .fig-opt-cards {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 10px !important;
+    }
+
+    .fig-opt-card {
+      background: #141416 !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.1) !important;
+      border-radius: 10px !important;
+      padding: 10px 6px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 6px !important;
+      cursor: pointer !important;
+      transition: all 0.15s ease !important;
+    }
+
+    .fig-opt-card.selected {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border-color: #ffffff !important;
+    }
+
+    .fig-opt-num {
+      width: 24px !important;
+      height: 24px !important;
+      border-radius: 50% !important;
+      background: #27272a !important;
+      color: #e4e4e7 !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    .fig-opt-card.selected .fig-opt-num {
+      background: #ffffff !important;
+      color: #09090b !important;
+    }
+
+    /* Latin 5x5 grid */
+    .latin-grid-wrap { display: flex; justify-content: center; margin: 16px 0; }
+    .latin-table { border-collapse: separate; border-spacing: 5px; background: #141416; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); }
+    .latin-table th, .latin-table td { width: 46px; height: 46px; text-align: center; vertical-align: middle; font-size: 17px; font-weight: 800; border-radius: 8px; }
+    .latin-table th { color: #a1a1aa; font-size: 14px; }
+    .latin-cell { background: #1c1c20; border: 1px solid rgba(255,255,255,0.08); color: #ffffff; }
+    .latin-cell-target { background: #ffffff; color: #09090b; font-size: 20px; font-weight: 900; }
+
+    .latin-options-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .latin-opt-btn {
+      width: 54px; height: 54px; border-radius: 12px;
+      background: #141416; border: 1.5px solid rgba(255,255,255,0.14);
+      color: #ffffff; font-size: 18px; font-weight: 800; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .latin-opt-btn.selected { background: #ffffff; color: #09090b; border-color: #ffffff; }
+
+    /* Transition & Results */
+    .transition-card {
+      max-width: 560px;
+      margin: 48px auto;
+      padding: 36px 28px;
+      border-radius: 18px;
+      background: #0a0a0c;
+      border: 1px solid rgba(255,255,255,0.14);
+      text-align: center;
+    }
+
+    .results-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+
+    .res-tab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #141416;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #a1a1aa;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .res-tab-btn.active {
+      background: #ffffff;
+      color: #09090b;
+      border-color: #ffffff;
+    }
+
+    @media (max-width: 860px) {
+      .official-modules-grid { grid-template-columns: 1fr; }
+      .exam-container { padding: 10px 10px 30px !important; }
+      .exam-layout { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; }
+      .exam-palette-sidebar {
+        position: static !important; order: -1 !important;
+        padding: 8px 10px !important; border-radius: 10px !important;
+        margin-bottom: 2px !important; min-width: 0 !important;
+        max-width: 100% !important; width: 100% !important; overflow: hidden !important;
+      }
+      .palette-head { margin-bottom: 4px !important; padding-bottom: 4px !important; }
+      .palette-title-text { font-size: 10px !important; }
+      .palette-sub-text { font-size: 9px !important; }
+      .palette-grid {
+        display: flex !important; overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important; gap: 6px !important;
+        margin: 4px 0 !important; padding-bottom: 4px !important; scrollbar-width: none !important;
+      }
+      .palette-grid::-webkit-scrollbar { display: none !important; }
+      .palette-btn { min-width: 34px !important; width: 34px !important; height: 34px !important; flex-shrink: 0 !important; font-size: 12px !important; border-radius: 8px !important; }
+      .palette-legend { display: none !important; }
+      .figures-options-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+  <link rel="icon" type="image/png" href="logo.png"/>
+</head>
+<body>
+
+<!-- SVG Defs -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+</svg>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"><img src="logo.png" alt="Learning Portal" style="width:100%;height:100%;object-fit:cover;border-radius:7px;display:block;"/></div>
+        <span class="logo-text">Learning Portal</span>
+      </a>
+      <span class="portal-badge" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.18); color:#e4e4e7;">Official Exam</span>
+    </div>
+
+    <div class="header-actions">
+      <a href="dmat.html#submissions" class="dmat-btn-sub" title="Submissions">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-users"/></svg>
+        <span>Submissions</span>
+        <span class="badge-count sub-count-display" id="sub-count-badge">0</span>
+      </a>
+      <a href="dmat.html" class="back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#ic-back"/></svg>
+        dMAT Hub
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- VIEW 1: OFFICIAL EXAM OVERVIEW -->
+  <section class="dmat-view" id="view-overview">
+    <div class="container">
+      <div class="official-hero-card">
+        <div class="badge" style="margin-bottom:12px;">Official dMAT Simulation · Modules 1–3</div>
+        <h1 style="font-size:clamp(1.7rem,3.5vw,2.5rem); font-weight:900; color:#fff; margin:0 0 10px;">Official dMAT Exam Pattern</h1>
+        <p style="color:#a1a1aa; font-size:15px; line-height:1.6; margin:0;">
+          Full 3-module timed examination. Each module samples <strong style="color:#fff;">5 Easy, 5 Medium &amp; 10 Hard</strong> questions (20 Q) with its own <strong style="color:#fff;">25-minute</strong> timer.
+        </p>
+
+        <div class="official-modules-grid">
+          <div class="official-mod-card">
+            <span class="official-mod-num">Module 1</span>
+            <span class="official-mod-title">Figure Sequences</span>
+            <span class="official-mod-spec">20 Q · 25 mins</span>
+            <span class="official-mod-sub">5 Easy · 5 Med · 10 Hard</span>
+          </div>
+          <div class="official-mod-card">
+            <span class="official-mod-num">Module 2</span>
+            <span class="official-mod-title">Mathematic Equations</span>
+            <span class="official-mod-spec">20 Q · 25 mins</span>
+            <span class="official-mod-sub">5 Easy · 5 Med · 10 Hard</span>
+          </div>
+          <div class="official-mod-card">
+            <span class="official-mod-num">Module 3</span>
+            <span class="official-mod-title">Latin Squares</span>
+            <span class="official-mod-spec">20 Q · 25 mins</span>
+            <span class="official-mod-sub">5 Easy · 5 Med · 10 Hard</span>
+          </div>
+        </div>
+
+        <div class="official-note-box">
+          <div><strong>Modules 1–3 Score:</strong> Scaled to <strong>200 Marks</strong> (60 Questions · 75 mins total)</div>
+          <div><strong>Module 4 (Subject Modules):</strong> 200 Marks (Not included yet)</div>
+        </div>
+
+        <button type="button" class="btn-white-solid" id="btn-start-official">
+          <span>Start Official Exam (60 Q · 75 mins)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ACTIVE EXAM STAGE -->
+  <section class="dmat-view hidden" id="view-exam">
+    <div class="exam-topbar">
+      <div class="exam-topbar-inner">
+        <div class="exam-meta">
+          <span class="exam-badge" id="exam-title">Module 1 of 3 · Figure Sequences</span>
+          <div class="candidate-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-users"/></svg>
+            <span id="exam-candidate-name">Candidate</span>
+          </div>
+        </div>
+
+        <div class="exam-timer-box">
+          <div class="timer-display" id="exam-timer">25:00</div>
+          <div class="timer-progress-wrap">
+            <div class="timer-progress-bar" id="exam-timer-progress"></div>
+          </div>
+        </div>
+
+        <div class="exam-topbar-actions">
+          <button class="btn-submit-exam" id="btn-submit-section">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#ic-check"/></svg>
+            <span id="btn-submit-section-text">Finish Module 1</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="exam-container">
+      <div class="exam-layout">
+        <aside class="exam-palette-sidebar">
+          <div class="palette-head">
+            <span class="palette-title-text">Questions (1–20)</span>
+            <span class="palette-sub-text">Tap to jump</span>
+          </div>
+          <div class="palette-grid" id="q-palette"></div>
+          <div class="palette-legend">
+            <div class="legend-item"><span class="leg-box leg-answered"></span>Done</div>
+            <div class="legend-item"><span class="leg-box leg-flagged"></span>Flag</div>
+            <div class="legend-item"><span class="leg-box leg-current"></span>Current</div>
+          </div>
+        </aside>
+
+        <div class="exam-stage">
+          <div class="exam-stage-card">
+            <div class="q-stage-head">
+              <div>
+                <div class="q-stage-sub" id="q-stage-sub">MODULE 1 OF 3 · FIGURE SEQUENCES</div>
+                <h2 id="q-current-number">Question 1 of 20</h2>
+              </div>
+              <button class="btn-flag-q" id="btn-flag-q">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                <span>Flag for Review</span>
+              </button>
+            </div>
+
+            <div id="q-dynamic-body"></div>
+
+            <div class="q-stage-nav">
+              <button class="btn-nav-q" id="btn-prev-q">← Previous</button>
+              <button class="btn-nav-q btn-nav-primary" id="btn-next-q">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: MODULE TRANSITION -->
+  <section class="dmat-view hidden" id="view-transition">
+    <div class="container">
+      <div class="transition-card">
+        <div class="badge" style="margin-bottom:14px;" id="trans-badge">Module 1 Completed</div>
+        <h2 style="font-size:24px; font-weight:900; color:#fff; margin:0 0 10px;" id="trans-title">Next: Module 2 – Mathematic Equations</h2>
+        <p style="color:#a1a1aa; font-size:14px; line-height:1.6; margin:0 0 24px;" id="trans-desc">
+          20 Questions (5 Easy, 5 Medium, 10 Hard) · Fresh 25:00 timer.
+        </p>
+        <button type="button" class="btn-white-solid" id="btn-start-next-module">
+          <span id="btn-start-next-text">Start Module 2 (25:00)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: OFFICIAL RESULTS -->
+  <section class="dmat-view hidden" id="view-results">
+    <div class="container results-container">
+      <div class="glass-card results-hero-card">
+        <div class="results-badge">Official dMAT Score Report (Modules 1–3)</div>
+        <h1>Official Exam Complete</h1>
+        <p class="results-candidate-tag">Candidate: <strong id="res-candidate-name">Candidate</strong></p>
+
+        <div class="results-stats-grid">
+          <div class="res-stat-box highlight-score">
+            <span class="res-stat-lbl">Official Marks (M1–M3)</span>
+            <span class="res-stat-val" id="res-scaled-marks">0 / 200</span>
+          </div>
+          <div class="res-stat-box">
+            <span class="res-stat-lbl">Raw Score (60 Q)</span>
+            <span class="res-stat-val" id="res-raw-score">0 / 60</span>
+          </div>
+          <div class="res-stat-box">
+            <span class="res-stat-lbl">Accuracy</span>
+            <span class="res-stat-val" id="res-percent">0%</span>
+          </div>
+          <div class="res-stat-box">
+            <span class="res-stat-lbl">Total Time Taken</span>
+            <span class="res-stat-val" id="res-time-taken">0m 00s</span>
+          </div>
+        </div>
+
+        <div class="official-modules-grid" id="res-module-cards" style="text-align:left;"></div>
+
+        <div class="results-actions">
+          <button class="btn-primary" id="btn-retake-official">Retake Official Exam</button>
+          <a href="dmat.html" class="btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center;">Back to dMAT Hub</a>
+        </div>
+      </div>
+
+      <div class="glass-card breakdown-card" style="margin-top:20px;">
+        <div class="breakdown-head">
+          <h2>Question-by-Question Review (60 Questions)</h2>
+          <p>Switch module tabs below to inspect your answers across all 3 modules.</p>
+        </div>
+        <div class="results-tabs" id="res-module-tabs">
+          <button type="button" class="res-tab-btn active" data-mod="0">Module 1: Figures (20)</button>
+          <button type="button" class="res-tab-btn" data-mod="1">Module 2: Math (20)</button>
+          <button type="button" class="res-tab-btn" data-mod="2">Module 3: Latin (20)</button>
+        </div>
+        <div class="breakdown-list" id="res-breakdown-list"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal: Candidate Name -->
+<div class="dmat-modal-overlay hidden" id="modal-candidate-name">
+  <div class="dmat-modal-card">
+    <div class="modal-header">
+      <h3>Start Official dMAT Exam</h3>
+      <p id="modal-start-desc">3 Modules × 20 Q × 25 mins (200 Marks)</p>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="input-candidate-name">Candidate Full Name <span class="req">*</span></label>
+        <input type="text" id="input-candidate-name" placeholder="e.g., Kishore" autocomplete="name"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="btn-cancel-start">Cancel</button>
+      <button class="btn-primary" id="btn-confirm-start">Begin Module 1 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="figures_data.js"></script>
+<script src="figures_render.js"></script>
+<script src="dmat_data.js"></script>
+<script src="latin_data.js"></script>
+<script src="cloud_sync.js"></script>
+<script src="official_exam.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
