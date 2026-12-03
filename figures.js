@@ -1048,7 +1048,7 @@
       card.className = `breakdown-item ${item.isCorrect ? 'correct' : 'incorrect'}`;
 
       if (typeof FiguresRender !== 'undefined') {
-        card.innerHTML = FiguresRender.renderBreakdownItem(item, idx);
+        card.innerHTML = FiguresRender.renderBreakdownItem(item, idx, res.details.length);
       }
       dom.resBreakdown.appendChild(card);
     });

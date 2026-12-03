@@ -913,7 +913,7 @@
 
       if (mr.moduleKey === 'figures' && typeof FiguresRender !== 'undefined') {
         card.className = `breakdown-item ${item.isCorrect ? 'correct' : 'incorrect'}`;
-        card.innerHTML = FiguresRender.renderBreakdownItem(item, idx);
+        card.innerHTML = FiguresRender.renderBreakdownItem(item, idx, mr.details.length);
       } else if (mr.moduleKey === 'math') {
         card.className = `breakdown-card ${item.isCorrect ? 'correct-card' : 'wrong-card'}`;
         const eqList = (item.equations || []).map(eq => `<div>${escapeHtml(eq)}</div>`).join('');

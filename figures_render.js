@@ -219,8 +219,9 @@
     `;
   }
 
-  function renderBreakdownItem(item, idx) {
+  function renderBreakdownItem(item, idx, totalCount) {
     const qNum = idx + 1;
+    const total = totalCount || 20;
     const isCorrect = !!item.isCorrect;
     const user = item.userAnswer || {};
     const sol = item.solution || {};
@@ -245,10 +246,13 @@
     return `
       <div class="breakdown-card-head">
         <div class="bd-title-wrap">
-          <span class="bd-qnum">Question ${qNum}</span>
           <span class="bd-badge ${isCorrect ? 'bd-correct' : 'bd-incorrect'}">
-            ${isCorrect ? '✓ Correct (+1 pt)' : '✕ Incorrect (0 pt)'}
+            ${isCorrect ? '✓ CORRECT' : '✕ INCORRECT'}
           </span>
+          <span class="bd-qnum">Question ${qNum} of ${total}</span>
+        </div>
+        <div style="font-size:12px; font-weight:800; color:var(--t-45);">
+          Score: ${isCorrect ? '1 / 1' : '0 / 1'}
         </div>
       </div>
 
