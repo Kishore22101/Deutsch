@@ -632,9 +632,11 @@
     const inputsHtml = vars.map(v => `
       <div class="var-input-group">
         <label for="off-math-${v}">${v} =</label>
-        <input type="number" inputmode="numeric" id="off-math-${v}" data-var="${v}" value="${saved[v] !== undefined ? escapeHtml(String(saved[v])) : ''}" placeholder="?"/>
+        <input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="20" id="off-math-${v}" data-var="${v}" value="${saved[v] !== undefined ? escapeHtml(String(saved[v])) : ''}" placeholder="?" autocomplete="off"/>
       </div>
     `).join('');
+
+    const gridClass = vars.length === 2 ? 'inputs-row-grid has-2-vars' : (vars.length === 3 ? 'inputs-row-grid has-3-vars' : 'inputs-row-grid');
 
     dom.qDynamicBody.innerHTML = `
       <div class="equations-stage-box">${eqHtml}</div>
@@ -643,7 +645,7 @@
           <h4>Type the value for each letter in numbers:</h4>
           <span class="entry-note">Whole numbers 1 to 20</span>
         </div>
-        <div class="inputs-row-grid">${inputsHtml}</div>
+        <div class="${gridClass}">${inputsHtml}</div>
       </div>
     `;
 
@@ -662,13 +664,15 @@
     const modIdx = state.currentModuleIdx;
     const selected = state.moduleAnswers[modIdx][q.id] || '';
     const cols = ['α', 'β', 'γ', 'δ', 'ε'];
-    const target = q.target || [0, 0];
+    const target = q.target || { row: 0, col: 0 };
+    const tRow = Array.isArray(target) ? target[0] : target.row;
+    const tCol = Array.isArray(target) ? target[1] : target.col;
 
     let rowsHtml = `<tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr>`;
     (q.grid || []).forEach((row, rIdx) => {
       rowsHtml += `<tr><th>${rIdx + 1}</th>`;
       row.forEach((cell, cIdx) => {
-        const isTarget = (rIdx === target[0] && cIdx === target[1]);
+        const isTarget = (rIdx === tRow && cIdx === tCol);
         if (isTarget) {
           rowsHtml += `<td class="latin-cell-target">?</td>`;
         } else {
@@ -754,14 +758,17 @@
         const sol = q.solution || {};
         const hasC = sol.C !== undefined;
         const hasD = sol.D !== undefined;
-        const ok = parseInt(u.A, 10) === sol.A &&
-                   parseInt(u.B, 10) === sol.B &&
-                   (hasC ? parseInt(u.C, 10) === sol.C : true) &&
-                   (hasD ? parseInt(u.D, 10) === sol.D : true);
+        const okA = parseInt(u.A, 10) === sol.A;
+        const okB = parseInt(u.B, 10) === sol.B;
+        const okC = hasC ? (parseInt(u.C, 10) === sol.C) : true;
+        const okD = hasD ? (parseInt(u.D, 10) === sol.D) : true;
+        const ok = okA && okB && okC && okD;
         if (ok) correctCount++;
         return {
           questionId: q.id, ref: q.ref || '', setKey: q.setKey || '', origIndex: q.origIndex, origQNum: q.origQNum,
-          subtest: 'math', equations: q.equations || [], solution: sol, userAnswer: u, isCorrect: ok
+          subtest: 'math', equations: q.equations || [], solution: sol, userAnswer: u, isCorrect: ok,
+          fieldCorrectness: { A: okA, B: okB, C: okC, D: okD },
+          stepByStep: q.stepByStep || []
         };
       }
       const u = answers[q.id] || '';
@@ -886,32 +893,113 @@
     const mr = state.moduleResults[modIdx];
     if (!mr) return;
     dom.resBreakdownList.innerHTML = '';
+    const colLabels = ['α', 'β', 'γ', 'δ', 'ε'];
 
     mr.details.forEach((item, idx) => {
       const card = document.createElement('div');
-      card.className = `breakdown-item ${item.isCorrect ? 'correct' : 'incorrect'}`;
+
       if (mr.moduleKey === 'figures' && typeof FiguresRender !== 'undefined') {
+        card.className = `breakdown-item ${item.isCorrect ? 'correct' : 'incorrect'}`;
         card.innerHTML = FiguresRender.renderBreakdownItem(item, idx);
       } else if (mr.moduleKey === 'math') {
-        const eqText = (item.equations || []).map(e => `<div>${escapeHtml(e)}</div>`).join('');
-        const uStr = Object.entries(item.userAnswer || {}).map(([k, v]) => `${k}=${v || '—'}`).join(', ');
-        const sStr = Object.entries(item.solution || {}).map(([k, v]) => `${k}=${v}`).join(', ');
+        card.className = `breakdown-card ${item.isCorrect ? 'correct-card' : 'wrong-card'}`;
+        const eqList = (item.equations || []).map(eq => `<div>${escapeHtml(eq)}</div>`).join('');
+        const sol = item.solution || {};
+        const u = item.userAnswer || {};
+        const fc = item.fieldCorrectness || {};
+        const hasC = (sol.C !== undefined);
+        const hasD = (sol.D !== undefined);
+        const steps = (item.stepByStep || []).map(s => `<li>${escapeHtml(s)}</li>`).join('');
+        const userCPill = hasC ? `<span class="${fc.C ? 'var-correct' : 'var-wrong'}">C = ${u.C !== '' && u.C !== undefined ? escapeHtml(String(u.C)) : '—'}</span>` : '';
+        const solCPill = hasC ? `<span class="var-sol">C = ${sol.C}</span>` : '';
+        const userDPill = hasD ? `<span class="${fc.D ? 'var-correct' : 'var-wrong'}">D = ${u.D !== '' && u.D !== undefined ? escapeHtml(String(u.D)) : '—'}</span>` : '';
+        const solDPill = hasD ? `<span class="var-sol">D = ${sol.D}</span>` : '';
+
         card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-            <strong>Question ${idx + 1}</strong>
-            <span style="color:${item.isCorrect ? '#10b981' : '#ef4444'};font-weight:800;">${item.isCorrect ? 'Correct' : 'Incorrect'}</span>
+          <div class="breakdown-header">
+            <div class="breakdown-q-title">
+              <span class="breakdown-status-badge ${item.isCorrect ? 'badge-correct' : 'badge-wrong'}">
+                ${item.isCorrect ? '✓ Correct' : '✕ Incorrect'}
+              </span>
+              <strong>Question ${idx + 1} of ${mr.details.length}</strong>
+            </div>
+            <div style="font-size:12px; font-weight:800; color:var(--t-45);">
+              Score: ${item.isCorrect ? '1 / 1' : '0 / 1'}
+            </div>
           </div>
-          <div style="font-size:13px;color:#d4d4d8;margin-bottom:6px;">${eqText}</div>
-          <div style="font-size:12px;color:#a1a1aa;">Your Answer: <strong>${escapeHtml(uStr || '—')}</strong> · Solution: <strong style="color:#10b981;">${escapeHtml(sStr)}</strong></div>
-        `;
+          <div class="breakdown-body">
+            <div class="breakdown-eqs">${eqList}</div>
+            <div class="breakdown-comparison">
+              <div class="user-col">
+                <span class="col-title">Your Answers:</span>
+                <div class="ans-grid">
+                  <span class="${fc.A ? 'var-correct' : 'var-wrong'}">A = ${u.A !== '' && u.A !== undefined ? escapeHtml(String(u.A)) : '—'}</span>
+                  <span class="${fc.B ? 'var-correct' : 'var-wrong'}">B = ${u.B !== '' && u.B !== undefined ? escapeHtml(String(u.B)) : '—'}</span>
+                  ${userCPill}
+                  ${userDPill}
+                </div>
+              </div>
+              <div class="correct-col">
+                <span class="col-title">Official Solution:</span>
+                <div class="ans-grid">
+                  <span class="var-sol">A = ${sol.A}</span>
+                  <span class="var-sol">B = ${sol.B}</span>
+                  ${solCPill}
+                  ${solDPill}
+                </div>
+              </div>
+            </div>
+            ${steps ? `<details class="breakdown-steps"><summary>Step-by-step Solution Logic</summary><ol>${steps}</ol></details>` : ''}
+          </div>`;
       } else {
+        card.className = `breakdown-card ${item.isCorrect ? 'correct-card' : 'wrong-card'}`;
+        const tObj = item.target;
+        const tRow = tObj ? (Array.isArray(tObj) ? tObj[0] : tObj.row) : -1;
+        const tCol = tObj ? (Array.isArray(tObj) ? tObj[1] : tObj.col) : -1;
+        const targetPos = (tRow >= 0 && tCol >= 0) ? `Row ${tRow + 1}, Col ${colLabels[tCol]}` : '';
+
+        let miniGridHtml = `<table class="latin-breakdown-grid"><thead><tr><th></th>${colLabels.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+        for (let r = 0; r < 5; r++) {
+          miniGridHtml += `<tr><th>${r + 1}</th>`;
+          for (let c = 0; c < 5; c++) {
+            const val = item.grid ? item.grid[r][c] : '';
+            if (r === tRow && c === tCol) miniGridHtml += `<td class="cell-target">${escapeHtml(item.solution)}</td>`;
+            else miniGridHtml += `<td>${escapeHtml(val || '')}</td>`;
+          }
+          miniGridHtml += `</tr>`;
+        }
+        miniGridHtml += `</tbody></table>`;
+
         card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-            <strong>Question ${idx + 1}</strong>
-            <span style="color:${item.isCorrect ? '#10b981' : '#ef4444'};font-weight:800;">${item.isCorrect ? 'Correct' : 'Incorrect'}</span>
+          <div class="breakdown-header">
+            <div class="breakdown-q-title">
+              <span class="breakdown-status-badge ${item.isCorrect ? 'badge-correct' : 'badge-wrong'}">
+                ${item.isCorrect ? '✓ Correct' : '✕ Incorrect'}
+              </span>
+              <strong>Question ${idx + 1}</strong>
+              <span style="color:var(--t-45); font-size:12px; margin-left:8px;">Target: ${targetPos}</span>
+            </div>
           </div>
-          <div style="font-size:12px;color:#a1a1aa;">Your Answer: <strong>${escapeHtml(item.userAnswer || '—')}</strong> · Correct: <strong style="color:#10b981;">${escapeHtml(item.solution || '—')}</strong></div>
-        `;
+          <div class="breakdown-body" style="display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap;">
+            <div>${miniGridHtml}</div>
+            <div style="flex:1; min-width:240px;">
+              <div class="breakdown-comparison" style="margin-bottom:12px;">
+                <div class="comparison-col">
+                  <span class="comp-label">Candidate Choice</span>
+                  <div class="comp-values">
+                    <span class="${item.isCorrect ? 'var-correct' : 'var-wrong'}">? = ${escapeHtml(item.userAnswer || '—')}</span>
+                  </div>
+                </div>
+                <div class="comparison-col">
+                  <span class="comp-label">Official Solution</span>
+                  <div class="comp-values">
+                    <span class="var-sol">? = ${escapeHtml(item.solution)}</span>
+                  </div>
+                </div>
+              </div>
+              ${item.explanation ? `<details class="breakdown-steps" style="margin-top:8px;"><summary>Step-by-step Deduction Logic</summary><p style="padding-top:8px; color:var(--t-70); font-size:13px; line-height:1.5;">${escapeHtml(item.explanation)}</p></details>` : ''}
+            </div>
+          </div>`;
       }
       dom.resBreakdownList.appendChild(card);
     });

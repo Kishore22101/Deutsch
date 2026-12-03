@@ -399,6 +399,25 @@
       border-color: #ffffff;
     }
 
+    /* Breakdown Styles matching figures.html / math.html / latin.html */
+    .breakdown-card-head { display: flex !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 12px !important; }
+    .bd-title-wrap { display: flex !important; align-items: center !important; gap: 10px !important; }
+    .bd-qnum { font-size: 14px !important; font-weight: 800 !important; color: #f8fafc !important; }
+    .bd-badge { padding: 3px 10px !important; border-radius: 999px !important; font-size: 11px !important; font-weight: 700 !important; }
+    .bd-badge.bd-correct { background: rgba(16, 185, 129, 0.15) !important; color: #34d399 !important; border: 1px solid rgba(16, 185, 129, 0.3) !important; }
+    .bd-badge.bd-incorrect { background: rgba(239, 68, 68, 0.15) !important; color: #f87171 !important; border: 1px solid rgba(239, 68, 68, 0.3) !important; }
+    .bd-seq-strip { display: flex !important; align-items: center !important; gap: 8px !important; overflow-x: auto !important; padding: 10px 0 !important; margin-bottom: 12px !important; }
+    .bd-matrix-item { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important; }
+    .bd-matrix-lbl { font-size: 10px !important; font-weight: 700 !important; color: #64748b !important; }
+    .bd-answers-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px !important; margin: 12px 0 !important; }
+    .bd-ans-block { padding: 10px 12px !important; border-radius: 8px !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; background: rgba(15, 23, 42, 0.4) !important; }
+    .bd-ans-block.ans-pass { border-color: rgba(16, 185, 129, 0.3) !important; background: rgba(16, 185, 129, 0.06) !important; }
+    .bd-ans-block.ans-fail { border-color: rgba(239, 68, 68, 0.3) !important; background: rgba(239, 68, 68, 0.06) !important; }
+    .bd-ans-head { display: flex !important; justify-content: space-between !important; font-size: 12px !important; margin-bottom: 4px !important; }
+    .bd-ans-correct { font-size: 12px !important; color: #94a3b8 !important; }
+    .bd-explanation-box { margin-top: 12px !important; padding: 10px 14px !important; border-radius: 8px !important; background: #141416 !important; border: 1px solid rgba(255, 255, 255, 0.06) !important; font-size: 12px !important; line-height: 1.5 !important; color: #cbd5e1 !important; }
+    .bd-explanation-box p { margin: 0 !important; }
+
     @media (max-width: 860px) {
       .official-modules-grid { grid-template-columns: 1fr; }
       .exam-container { padding: 10px 10px 30px !important; }
@@ -596,32 +615,32 @@
 
   <!-- VIEW 4: OFFICIAL RESULTS -->
   <section class="dmat-view hidden" id="view-results">
-    <div class="container results-container">
-      <div class="glass-card results-hero-card">
-        <div class="results-badge">Official dMAT Score Report (Modules 1–3)</div>
+    <div class="container" style="max-width: 900px; padding: 40px 20px 80px;">
+      <div class="results-hero-card">
+        <div class="res-badge">Official dMAT Score Report (Modules 1–3)</div>
         <h1>Official Exam Complete</h1>
-        <p class="results-candidate-tag">Candidate: <strong id="res-candidate-name">Candidate</strong></p>
+        <p class="res-candidate-name">Candidate: <strong id="res-candidate-name">Candidate</strong></p>
 
-        <div class="results-stats-grid">
-          <div class="res-stat-box highlight-score">
-            <span class="res-stat-lbl">Official Marks (M1–M3)</span>
-            <span class="res-stat-val" id="res-scaled-marks">0 / 200</span>
+        <div class="results-metrics-grid">
+          <div class="metric-card highlight-score">
+            <span class="m-label">Official Marks (M1–M3)</span>
+            <span class="m-val" id="res-scaled-marks">0 / 200</span>
           </div>
-          <div class="res-stat-box">
-            <span class="res-stat-lbl">Raw Score (60 Q)</span>
-            <span class="res-stat-val" id="res-raw-score">0 / 60</span>
+          <div class="metric-card">
+            <span class="m-label">Raw Score (60 Q)</span>
+            <span class="m-val" id="res-raw-score">0 / 60</span>
           </div>
-          <div class="res-stat-box">
-            <span class="res-stat-lbl">Accuracy</span>
-            <span class="res-stat-val" id="res-percent">0%</span>
+          <div class="metric-card">
+            <span class="m-label">Accuracy</span>
+            <span class="m-val" id="res-percent">0%</span>
           </div>
-          <div class="res-stat-box">
-            <span class="res-stat-lbl">Total Time Taken</span>
-            <span class="res-stat-val" id="res-time-taken">0m 00s</span>
+          <div class="metric-card">
+            <span class="m-label">Total Time Taken</span>
+            <span class="m-val" id="res-time-taken">0m 00s</span>
           </div>
         </div>
 
-        <div class="official-modules-grid" id="res-module-cards" style="text-align:left;"></div>
+        <div class="official-modules-grid" id="res-module-cards" style="text-align:left; margin-top:20px;"></div>
 
         <div class="results-actions">
           <button class="btn-primary" id="btn-retake-official">Retake Official Exam</button>
@@ -629,7 +648,7 @@
         </div>
       </div>
 
-      <div class="glass-card breakdown-card" style="margin-top:20px;">
+      <div class="results-breakdown-section" style="margin-top:28px;">
         <div class="breakdown-head">
           <h2>Question-by-Question Review (60 Questions)</h2>
           <p>Switch module tabs below to inspect your answers across all 3 modules.</p>
