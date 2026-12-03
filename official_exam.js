@@ -599,20 +599,22 @@
       </div>
     `;
 
-    dom.qDynamicBody.querySelectorAll('#off-m5-cards .fig-opt-card').forEach(card => {
+    dom.qDynamicBody.querySelectorAll('#off-m5-cards .figure-opt-card').forEach(card => {
       card.addEventListener('click', () => {
         const val = card.getAttribute('data-opt');
-        state.moduleAnswers[modIdx][q.id] = { ...(state.moduleAnswers[modIdx][q.id] || {}), m5: val };
+        const cur = state.moduleAnswers[modIdx][q.id] || {};
+        state.moduleAnswers[modIdx][q.id] = { ...cur, m5: cur.m5 === val ? '' : val };
         saveExamSession();
         renderFigureQuestion(q);
         updateAllPaletteItems();
       });
     });
 
-    dom.qDynamicBody.querySelectorAll('#off-m6-cards .fig-opt-card').forEach(card => {
+    dom.qDynamicBody.querySelectorAll('#off-m6-cards .figure-opt-card').forEach(card => {
       card.addEventListener('click', () => {
         const val = card.getAttribute('data-opt');
-        state.moduleAnswers[modIdx][q.id] = { ...(state.moduleAnswers[modIdx][q.id] || {}), m6: val };
+        const cur = state.moduleAnswers[modIdx][q.id] || {};
+        state.moduleAnswers[modIdx][q.id] = { ...cur, m6: cur.m6 === val ? '' : val };
         saveExamSession();
         renderFigureQuestion(q);
         updateAllPaletteItems();
@@ -668,37 +670,45 @@
     const tRow = Array.isArray(target) ? target[0] : target.row;
     const tCol = Array.isArray(target) ? target[1] : target.col;
 
-    let rowsHtml = `<tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr>`;
+    let rowsHtml = `<thead><tr><th class="row-idx"></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
     (q.grid || []).forEach((row, rIdx) => {
-      rowsHtml += `<tr><th>${rIdx + 1}</th>`;
+      rowsHtml += `<tr><th class="row-idx">${rIdx + 1}</th>`;
       row.forEach((cell, cIdx) => {
         const isTarget = (rIdx === tRow && cIdx === tCol);
         if (isTarget) {
-          rowsHtml += `<td class="latin-cell-target">?</td>`;
+          rowsHtml += `<td class="cell-target">${escapeHtml(selected || '?')}</td>`;
+        } else if (cell) {
+          rowsHtml += `<td class="cell-filled">${escapeHtml(cell)}</td>`;
         } else {
-          rowsHtml += `<td class="latin-cell">${escapeHtml(cell || '')}</td>`;
+          rowsHtml += `<td class="cell-empty"></td>`;
         }
       });
       rowsHtml += `</tr>`;
     });
+    rowsHtml += `</tbody>`;
 
     const optsHtml = ['A', 'B', 'C', 'D', 'E'].map(letter => `
-      <button type="button" class="latin-opt-btn ${selected === letter ? 'selected' : ''}" data-letter="${letter}">${letter}</button>
+      <button type="button" class="latin-opt-btn ${selected === letter ? 'selected' : ''}" data-sym="${letter}">${letter}</button>
     `).join('');
 
     dom.qDynamicBody.innerHTML = `
-      <div class="latin-grid-wrap" style="margin:10px 0;"><table class="latin-table">${rowsHtml}</table></div>
+      <div style="margin:10px 0;">
+        <div class="latin-grid-wrapper">
+          <table class="latin-grid-table">${rowsHtml}</table>
+        </div>
+      </div>
       <div class="answer-entry-card" style="text-align:center;">
         <div class="entry-header" style="justify-content:center;">
           <h4>Choose the letter for the highlighted ? cell:</h4>
         </div>
-        <div class="latin-options-row">${optsHtml}</div>
+        <div class="latin-options-bar">${optsHtml}</div>
       </div>
     `;
 
     dom.qDynamicBody.querySelectorAll('.latin-opt-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.moduleAnswers[modIdx][q.id] = btn.getAttribute('data-letter');
+        const sym = btn.getAttribute('data-sym');
+        state.moduleAnswers[modIdx][q.id] = (state.moduleAnswers[modIdx][q.id] === sym) ? '' : sym;
         saveExamSession();
         renderLatinQuestion(q);
         updateAllPaletteItems();
