@@ -294,7 +294,31 @@
       { key: 'simulation', label: 'Simulation' }
     ];
 
-    dom.topPerfBody.innerHTML = modules.map(mod => {
+    const topOfficial = pickTopPerformer(all.filter(s => getModuleKey(s) === 'official'));
+    const officialTime = topOfficial ? (topOfficial.timeTakenFormatted || formatDuration(topOfficial.timeTakenSeconds || 0)) : '';
+    const officialHtml = `
+      <div style="margin-bottom:20px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <span style="font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px; background:#ffffff; color:#09090b;">OFFICIAL</span>
+          <h4 style="margin:0; font-size:15px; font-weight:800; color:#fff;">Official dMAT Exam (Modules 1–3 · 200 Marks)</h4>
+        </div>
+        ${topOfficial ? `
+          <div style="background:#141416; border:1px solid rgba(255,255,255,0.22); border-radius:10px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div style="font-size:11px; font-weight:700; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.05em;">Top Official Score · #1</div>
+              <div style="font-size:17px; font-weight:800; color:#ffffff; margin-top:4px;">${escapeHtml(topOfficial.candidateName || '—')}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:15px; color:#10b981; font-weight:800;">${topOfficial.score}/${topOfficial.total} (${topOfficial.percentage}%)</div>
+              <div style="font-size:12px; color:#d4d4d8; font-weight:600; margin-top:2px;">Time: ${escapeHtml(officialTime)}</div>
+            </div>
+          </div>` : `
+          <div style="background:#111; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px 14px;">
+            <div style="font-size:14px; font-weight:800; color:#52525b;">— · No Official Exam submissions yet</div>
+          </div>`}
+      </div>`;
+
+    dom.topPerfBody.innerHTML = officialHtml + modules.map(mod => {
       const modSubs = all.filter(s => getModuleKey(s) === mod.key);
       const cardsHtml = levels.map(lvl => {
         const top = pickTopPerformer(modSubs.filter(s => getLevelKey(s) === lvl.key));
@@ -361,7 +385,7 @@
       { key: 'simulation', label: 'SIMULATION' }
     ];
 
-    const W = 1040, H = 668, scale = 2;
+    const W = 1040, H = 768, scale = 2;
     const canvas = document.createElement('canvas');
     canvas.width = W * scale;
     canvas.height = H * scale;
@@ -386,7 +410,47 @@
     ctx.font = '500 13px Outfit, Inter, system-ui, sans-serif';
     ctx.fillText('Learning Portal · Ranked by highest score, then fastest completion time', 42, 86);
 
-    let y = 116;
+    let y = 112;
+    const topOfficial = pickTopPerformer(all.filter(s => getModuleKey(s) === 'official'));
+    roundRectPath(ctx, 42, y, 956, 76, 12);
+    ctx.fillStyle = '#141418';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    roundRectPath(ctx, 56, y + 14, 68, 22, 6);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.fillStyle = '#09090b';
+    ctx.font = '800 11px Outfit, Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('OFFICIAL', 90, y + 29);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#a1a1aa';
+    ctx.font = '700 12px Outfit, Inter, system-ui, sans-serif';
+    ctx.fillText('Official dMAT Exam (Modules 1–3 · 200 Marks)', 134, y + 29);
+
+    if (topOfficial) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 18px Outfit, Inter, system-ui, sans-serif';
+      ctx.fillText(topOfficial.candidateName || '—', 56, y + 58);
+
+      const offTime = topOfficial.timeTakenFormatted || formatDuration(topOfficial.timeTakenSeconds || 0);
+      const offScore = `${topOfficial.score}/${topOfficial.total} (${topOfficial.percentage}%)`;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#10b981';
+      ctx.font = '800 15px Outfit, Inter, system-ui, sans-serif';
+      ctx.fillText(`${offScore} · ${offTime}`, 982, y + 48);
+      ctx.textAlign = 'left';
+    } else {
+      ctx.fillStyle = '#52525b';
+      ctx.font = '700 14px Outfit, Inter, system-ui, sans-serif';
+      ctx.fillText('No Official Exam submissions yet', 56, y + 56);
+    }
+
+    y += 98;
     modules.forEach(mod => {
       const modSubs = all.filter(s => getModuleKey(s) === mod.key);
 
