@@ -258,15 +258,19 @@
     return 'math';
   }
 
-  function pickTopPerformer(list) {
-    if (!list || !list.length) return null;
+  function pickTopPerformers(list, count) {
+    if (!list || !list.length) return [];
     return [...list].sort((a, b) => {
       const pctDiff = (b.percentage || 0) - (a.percentage || 0);
       if (pctDiff !== 0) return pctDiff;
       const timeA = (typeof a.timeTakenSeconds === 'number' && a.timeTakenSeconds > 0) ? a.timeTakenSeconds : 999999;
       const timeB = (typeof b.timeTakenSeconds === 'number' && b.timeTakenSeconds > 0) ? b.timeTakenSeconds : 999999;
       return timeA - timeB;
-    })[0];
+    }).slice(0, count || 1);
+  }
+
+  function pickTopPerformer(list) {
+    return pickTopPerformers(list, 1)[0] || null;
   }
 
   function getLevelKey(item) {
@@ -294,28 +298,39 @@
       { key: 'simulation', label: 'Simulation' }
     ];
 
-    const topOfficial = pickTopPerformer(all.filter(s => getModuleKey(s) === 'official'));
-    const officialTime = topOfficial ? (topOfficial.timeTakenFormatted || formatDuration(topOfficial.timeTakenSeconds || 0)) : '';
+    const top3Official = pickTopPerformers(all.filter(s => getModuleKey(s) === 'official'), 3);
+    const officialCardsHtml = [0, 1, 2].map(rank => {
+      const rec = top3Official[rank];
+      const rankColors = ['#fbbf24', '#d4d4d8', '#cd7f32'];
+      if (!rec) {
+        return `
+          <div style="background:#111; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px;">
+            <div style="font-size:11px; font-weight:800; color:#71717a;">#${rank + 1}</div>
+            <div style="font-size:15px; font-weight:800; color:#52525b; margin-top:6px;">—</div>
+            <div style="font-size:11px; color:#52525b; margin-top:2px;">No submissions</div>
+          </div>`;
+      }
+      const timeStr = rec.timeTakenFormatted || formatDuration(rec.timeTakenSeconds || 0);
+      return `
+        <div style="background:#141416; border:1px solid rgba(255,255,255,${rank === 0 ? '0.24' : '0.12'}); border-radius:10px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; font-weight:700; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.05em;">Official Rank</span>
+            <span style="font-size:11px; font-weight:900; color:${rankColors[rank]};">#${rank + 1}</span>
+          </div>
+          <div style="font-size:15px; font-weight:800; color:#ffffff; margin-top:6px;">${escapeHtml(rec.candidateName || '—')}</div>
+          <div style="font-size:12px; color:#10b981; font-weight:700; margin-top:3px;">${rec.score}/${rec.total} (${rec.percentage}%) · <span style="color:#d4d4d8;">${escapeHtml(timeStr)}</span></div>
+        </div>`;
+    }).join('');
+
     const officialHtml = `
       <div style="margin-bottom:20px;">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
           <span style="font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px; background:#ffffff; color:#09090b;">OFFICIAL</span>
-          <h4 style="margin:0; font-size:15px; font-weight:800; color:#fff;">Official dMAT Exam (Modules 1–3 · 200 Marks)</h4>
+          <h4 style="margin:0; font-size:15px; font-weight:800; color:#fff;">Official dMAT Exam (Modules 1–3 · 200 Marks · Top 3)</h4>
         </div>
-        ${topOfficial ? `
-          <div style="background:#141416; border:1px solid rgba(255,255,255,0.22); border-radius:10px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div>
-              <div style="font-size:11px; font-weight:700; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.05em;">Top Official Score · #1</div>
-              <div style="font-size:17px; font-weight:800; color:#ffffff; margin-top:4px;">${escapeHtml(topOfficial.candidateName || '—')}</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:15px; color:#10b981; font-weight:800;">${topOfficial.score}/${topOfficial.total} (${topOfficial.percentage}%)</div>
-              <div style="font-size:12px; color:#d4d4d8; font-weight:600; margin-top:2px;">Time: ${escapeHtml(officialTime)}</div>
-            </div>
-          </div>` : `
-          <div style="background:#111; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px 14px;">
-            <div style="font-size:14px; font-weight:800; color:#52525b;">— · No Official Exam submissions yet</div>
-          </div>`}
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;">
+          ${officialCardsHtml}
+        </div>
       </div>`;
 
     dom.topPerfBody.innerHTML = officialHtml + modules.map(mod => {
@@ -385,7 +400,7 @@
       { key: 'simulation', label: 'SIMULATION' }
     ];
 
-    const W = 1040, H = 768, scale = 2;
+    const W = 1040, H = 820, scale = 2;
     const canvas = document.createElement('canvas');
     canvas.width = W * scale;
     canvas.height = H * scale;
@@ -411,46 +426,67 @@
     ctx.fillText('Learning Portal · Ranked by highest score, then fastest completion time', 42, 86);
 
     let y = 112;
-    const topOfficial = pickTopPerformer(all.filter(s => getModuleKey(s) === 'official'));
-    roundRectPath(ctx, 42, y, 956, 76, 12);
-    ctx.fillStyle = '#141418';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
+    const top3Official = pickTopPerformers(all.filter(s => getModuleKey(s) === 'official'), 3);
 
-    roundRectPath(ctx, 56, y + 14, 68, 22, 6);
+    roundRectPath(ctx, 42, y, 68, 22, 6);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
     ctx.fillStyle = '#09090b';
     ctx.font = '800 11px Outfit, Inter, system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('OFFICIAL', 90, y + 29);
+    ctx.fillText('OFFICIAL', 76, y + 15);
     ctx.textAlign = 'left';
 
-    ctx.fillStyle = '#a1a1aa';
-    ctx.font = '700 12px Outfit, Inter, system-ui, sans-serif';
-    ctx.fillText('Official dMAT Exam (Modules 1–3 · 200 Marks)', 134, y + 29);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 16px Outfit, Inter, system-ui, sans-serif';
+    ctx.fillText('Official dMAT Exam (Modules 1–3 · 200 Marks · Top 3)', 120, y + 16);
 
-    if (topOfficial) {
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 18px Outfit, Inter, system-ui, sans-serif';
-      ctx.fillText(topOfficial.candidateName || '—', 56, y + 58);
+    const offCardY = y + 32;
+    const offCardW = 309, offCardH = 104, offGap = 14;
+    const rankColors = ['#fbbf24', '#d4d4d8', '#cd7f32'];
+    [0, 1, 2].forEach(rank => {
+      const cardX = 42 + rank * (offCardW + offGap);
+      const rec = top3Official[rank];
+      roundRectPath(ctx, cardX, offCardY, offCardW, offCardH, 10);
+      ctx.fillStyle = rec ? '#141418' : '#101013';
+      ctx.fill();
+      ctx.strokeStyle = rec ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.07)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
-      const offTime = topOfficial.timeTakenFormatted || formatDuration(topOfficial.timeTakenSeconds || 0);
-      const offScore = `${topOfficial.score}/${topOfficial.total} (${topOfficial.percentage}%)`;
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#10b981';
-      ctx.font = '800 15px Outfit, Inter, system-ui, sans-serif';
-      ctx.fillText(`${offScore} · ${offTime}`, 982, y + 48);
-      ctx.textAlign = 'left';
-    } else {
-      ctx.fillStyle = '#52525b';
-      ctx.font = '700 14px Outfit, Inter, system-ui, sans-serif';
-      ctx.fillText('No Official Exam submissions yet', 56, y + 56);
-    }
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '700 11px Outfit, Inter, system-ui, sans-serif';
+      ctx.fillText(`RANK #${rank + 1}`, cardX + 14, offCardY + 24);
 
-    y += 98;
+      if (rec) {
+        ctx.fillStyle = rankColors[rank];
+        ctx.font = '800 11px Outfit, Inter, system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`#${rank + 1}`, cardX + offCardW - 14, offCardY + 24);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 16px Outfit, Inter, system-ui, sans-serif';
+        ctx.fillText((rec.candidateName || '—').slice(0, 24), cardX + 14, offCardY + 56);
+
+        const offTime = rec.timeTakenFormatted || formatDuration(rec.timeTakenSeconds || 0);
+        const offScore = `${rec.score}/${rec.total} (${rec.percentage}%)`;
+        ctx.fillStyle = '#10b981';
+        ctx.font = '700 12px Outfit, Inter, system-ui, sans-serif';
+        ctx.fillText(offScore, cardX + 14, offCardY + 80);
+        const sw = ctx.measureText(offScore).width;
+        ctx.fillStyle = '#d4d4d8';
+        ctx.fillText(` · ${offTime}`, cardX + 14 + sw, offCardY + 80);
+      } else {
+        ctx.fillStyle = '#52525b';
+        ctx.font = '800 16px Outfit, Inter, system-ui, sans-serif';
+        ctx.fillText('—', cardX + 14, offCardY + 56);
+        ctx.font = '500 11px Outfit, Inter, system-ui, sans-serif';
+        ctx.fillText('No submissions', cardX + 14, offCardY + 80);
+      }
+    });
+
+    y += 160;
     modules.forEach(mod => {
       const modSubs = all.filter(s => getModuleKey(s) === mod.key);
 
