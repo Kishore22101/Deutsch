@@ -840,37 +840,37 @@
     const scaled200 = Math.round((totalCorrect / totalQuestions) * 200);
     const totalSeconds = state.moduleResults.reduce((s, r) => s + (r ? r.timeTakenSeconds : 0), 0);
 
-    // Broadcast each module's 20Q Simulation result to CloudSync & Admin Dashboard
+    // Broadcast 1 single combined Official Exam submission to CloudSync & Admin Dashboard
     const nowStr = formatDateTime(new Date());
-    const baseTs = Date.now();
-    state.moduleResults.forEach((mr, idx) => {
-      if (!mr || mr.status === 'Not Attempted') return;
-      const label = mr.moduleKey === 'figures'
-        ? 'Figure Sequences – Simulation (Official)'
-        : (mr.moduleKey === 'math'
-          ? 'Equations – Simulation (Official)'
-          : 'Latin Squares – Simulation (Official)');
-      const subObj = {
-        id: `sub-off-${baseTs}-${idx}`,
-        candidateName: state.candidateName,
-        difficulty: label,
-        difficultyKey: 'sim',
-        subtest: mr.moduleKey,
-        questionCount: mr.total,
-        score: mr.score,
-        total: mr.total,
-        percentage: mr.percentage,
-        timeTakenSeconds: mr.timeTakenSeconds,
-        timeTakenFormatted: mr.timeTakenFormatted,
-        timeLeftFormatted: formatDuration(Math.max(0, MODULE_SECONDS - mr.timeTakenSeconds)),
-        submittedAt: nowStr,
-        status: mr.status,
-        details: mr.details
-      };
-      if (typeof CloudSync !== 'undefined' && CloudSync.broadcastSubmission) {
-        CloudSync.broadcastSubmission(subObj).catch(() => {});
-      }
-    });
+    const allDetails = [
+      ...(state.moduleResults[0] ? state.moduleResults[0].details : []).map((d, i) => ({ ...d, questionId: i + 1, moduleLabel: 'Module 1 · Figures' })),
+      ...(state.moduleResults[1] ? state.moduleResults[1].details : []).map((d, i) => ({ ...d, questionId: 20 + i + 1, moduleLabel: 'Module 2 · Math' })),
+      ...(state.moduleResults[2] ? state.moduleResults[2].details : []).map((d, i) => ({ ...d, questionId: 40 + i + 1, moduleLabel: 'Module 3 · Latin' }))
+    ];
+    const subObj = {
+      id: `sub-official-${Date.now()}`,
+      candidateName: state.candidateName,
+      difficulty: `Official Exam (${scaled200}/200 Marks)`,
+      difficultyKey: 'official',
+      subtest: 'official',
+      questionCount: totalQuestions,
+      score: totalCorrect,
+      total: totalQuestions,
+      scaledMarks: scaled200,
+      percentage: rawPct,
+      timeTakenSeconds: totalSeconds,
+      timeTakenFormatted: formatDuration(totalSeconds),
+      timeLeftFormatted: formatDuration(Math.max(0, 3 * MODULE_SECONDS - totalSeconds)),
+      submittedAt: nowStr,
+      status: status || 'Completed',
+      moduleSummary: state.moduleResults.map(r => ({
+        key: r.moduleKey, title: r.moduleTitle, score: r.score, total: r.total, percentage: r.percentage, time: r.timeTakenFormatted
+      })),
+      details: allDetails
+    };
+    if (typeof CloudSync !== 'undefined' && CloudSync.broadcastSubmission) {
+      CloudSync.broadcastSubmission(subObj).catch(() => {});
+    }
 
     if (dom.resCandidate) dom.resCandidate.textContent = state.candidateName;
     if (dom.resScaledMarks) dom.resScaledMarks.textContent = `${scaled200} / 200`;

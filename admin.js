@@ -250,6 +250,7 @@
 
   function getModuleKey(item) {
     if (!item) return 'math';
+    if (item.subtest === 'official') return 'official';
     if (item.subtest === 'figures' || item.subtest === 'math' || item.subtest === 'latin') return item.subtest;
     const d = (item.difficulty || '').toLowerCase();
     if (d.includes('figure')) return 'figures';
