@@ -210,6 +210,22 @@ html, body {
   transform: translateX(4px);
   color: var(--t-100);
 }
+#cat-figures:hover {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 25px rgba(59, 130, 246, 0.18);
+}
+#cat-math:hover {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.18);
+}
+#cat-latin:hover {
+  border-color: rgba(168, 85, 247, 0.7) !important;
+  box-shadow: 0 0 25px rgba(168, 85, 247, 0.18);
+}
+#cat-official:hover {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+}
 .tag-primary {
   background: var(--t-100);
   color: #000 !important;
