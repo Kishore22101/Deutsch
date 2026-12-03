@@ -648,17 +648,23 @@
       dom.detailsBody.innerHTML = `<div style="text-align:center;padding:24px;color:var(--t-45);">No question-by-question breakdown recorded.</div>`;
     } else {
       item.details.forEach((d, i) => {
+        if (item.subtest === 'official' && (i === 0 || i === 20 || i === 40)) {
+          const modHdr = document.createElement('div');
+          modHdr.style.cssText = 'font-size:13px;font-weight:800;color:#ffffff;background:#141416;border:1px solid rgba(255,255,255,0.12);padding:8px 14px;border-radius:8px;margin:12px 0 8px;';
+          modHdr.textContent = i === 0 ? 'Module 1 · Figure Sequences (Q1–Q20)' : (i === 20 ? 'Module 2 · Mathematic Equations (Q21–Q40)' : 'Module 3 · Latin Squares (Q41–Q60)');
+          dom.detailsBody.appendChild(modHdr);
+        }
         const card = document.createElement('div');
         card.className = `sub-q-detail ${d.isCorrect ? 'q-correct' : 'q-wrong'}`;
         const userAns = d.userAnswer || {};
         const sol     = d.solution   || {};
 
-        const isFigure = (d.subtest === 'figures') || (item.subtest === 'figures') || (String(item.difficulty || '').toLowerCase().includes('figure'));
+        const isFigure = (d.subtest === 'figures') || (item.subtest === 'figures') || (item.subtest !== 'official' && String(item.difficulty || '').toLowerCase().includes('figure'));
         if (isFigure) {
           d.subtest = 'figures';
           card.className = `breakdown-item ${d.isCorrect ? 'correct' : 'incorrect'}`;
           if (typeof FiguresRender !== 'undefined') {
-            card.innerHTML = FiguresRender.renderBreakdownItem(d, i);
+            card.innerHTML = FiguresRender.renderBreakdownItem(d, i, item.details.length);
           }
         } else if (d.subtest === 'latin') {
           const colLabels = ['α', 'β', 'γ', 'δ', 'ε'];

@@ -2716,8 +2716,9 @@
     if (!Array.isArray(sub.details) || sub.details.length === 0) return sub;
 
     let rawKey = (sub.difficultyKey || sub.difficulty || 'hard').toLowerCase();
-    const isFigures = (sub.subtest === 'figures') || rawKey.includes('figure') || (sub.details[0] && sub.details[0].subtest === 'figures');
-    const isLatin = (sub.subtest === 'latin') || rawKey.includes('latin') || (sub.details[0] && sub.details[0].subtest === 'latin');
+    const isOfficial = (sub.subtest === 'official') || rawKey.includes('official');
+    const isFigures = !isOfficial && ((sub.subtest === 'figures') || rawKey.includes('figure') || (sub.details[0] && sub.details[0].subtest === 'figures'));
+    const isLatin = !isOfficial && ((sub.subtest === 'latin') || rawKey.includes('latin') || (sub.details[0] && sub.details[0].subtest === 'latin'));
 
     let diffKey = 'hard';
     if (isFigures || isLatin) {
