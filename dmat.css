@@ -2561,9 +2561,11 @@ body.exam-active .site-footer { display: none; }
 }
 .breakdown-item.correct {
   border-color: rgba(255, 255, 255, 0.28);
+  border-left: 4px solid #ffffff !important;
 }
 .breakdown-item.incorrect {
   border-color: rgba(255, 255, 255, 0.08);
+  border-left: 4px solid #52525b !important;
 }
 .breakdown-card-head {
   display: flex;
