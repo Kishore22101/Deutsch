@@ -3058,10 +3058,19 @@
       const existing = JSON.parse(localStorage.getItem(DELETED_KEY) || '[]');
       if (!existing.includes(id)) { existing.push(id); localStorage.setItem(DELETED_KEY, JSON.stringify(existing)); }
     } catch(e) {}
-    // Broadcast delete event via ntfy
+    // Broadcast delete event via /api/submissions and ntfy
+    try {
+      fetch('/api/submissions', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ __delete__: true, id: id })
+      }).catch(() => {});
+    } catch (e) {}
     try {
       await fetch(NTFY_BASE, {
         method: 'POST',
+        keepalive: true,
         headers: { 'Title': 'dMAT Delete', 'Tags': 'x,wastebasket' },
         body: JSON.stringify({ __delete__: true, id: id })
       });
@@ -3171,27 +3180,43 @@
     _inFlightFetch = (async () => {
     try {
       notifyStatus('syncing', 'Syncing from cloud...');
-      const pollUrl = `${NTFY_BASE}/json?poll=1`;
-      const res = await fetch(pollUrl);
-      if (!res.ok) throw new Error('Poll failed: ' + res.status);
-
-      const text = await res.text();
-      const lines = text.trim().split('\n').filter(Boolean);
       const remoteSubmissions = [];
+      let ntfyOk = false;
 
-      for (const line of lines) {
-        try {
-          const parsed = JSON.parse(line);
-          const sub = await parseNtfyEntry(parsed);
-          if (sub) remoteSubmissions.push(sub);
-        } catch (e) {}
-      }
+      try {
+        const pollUrl = `${NTFY_BASE}/json?poll=1`;
+        const res = await fetch(pollUrl);
+        if (res.ok) {
+          ntfyOk = true;
+          const text = await res.text();
+          const lines = text.trim().split('\n').filter(Boolean);
+          for (const line of lines) {
+            try {
+              const parsed = JSON.parse(line);
+              const sub = await parseNtfyEntry(parsed);
+              if (sub) remoteSubmissions.push(sub);
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
 
-      // Also try fetching from /api/submissions fallback
+      // Also fetch from /api/submissions (always runs even if ntfy returns 429)
+      let apiOk = false;
       try {
         const apiRes = await fetch('/api/submissions');
         if (apiRes.ok) {
+          apiOk = true;
           const apiData = await apiRes.json();
+          if (apiData && Array.isArray(apiData.deletedIds) && apiData.deletedIds.length) {
+            try {
+              const existingDel = JSON.parse(localStorage.getItem(DELETED_KEY) || '[]');
+              let changed = false;
+              apiData.deletedIds.forEach(delId => {
+                if (delId && !existingDel.includes(delId)) { existingDel.push(delId); changed = true; }
+              });
+              if (changed) localStorage.setItem(DELETED_KEY, JSON.stringify(existingDel));
+            } catch (e) {}
+          }
           if (apiData && Array.isArray(apiData.submissions)) {
             apiData.submissions.forEach(s => {
               if (s && s.id) remoteSubmissions.push(enrichSubmissionDetails(s));
@@ -3199,6 +3224,8 @@
           }
         }
       } catch (e) {}
+
+      if (!ntfyOk && !apiOk) throw new Error('All cloud sync endpoints unavailable');
 
       // Filter out __delete__ signals (tombstone already applied inside parseNtfyEntry)
       const realRemote = remoteSubmissions.filter(s => !s.__delete__);
@@ -3269,7 +3296,7 @@
         // Auto reconnect fallback
         sseReconnectTimer = setTimeout(() => {
           subscribeRealTime(onNewSubmission);
-        }, 8000);
+        }, 30000);
       };
     } catch (err) {
       console.warn('SSE not supported or blocked:', err);
