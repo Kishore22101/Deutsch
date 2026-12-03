@@ -748,7 +748,7 @@
       const nextMod = MODULES[modIdx + 1];
       if (dom.transBadge) dom.transBadge.textContent = `Module ${modIdx + 1} (${MODULES[modIdx].title}) Complete`;
       if (dom.transTitle) dom.transTitle.textContent = `Next: Module ${modIdx + 2} – ${nextMod.title}`;
-      if (dom.transDesc) dom.transDesc.textContent = '20 Questions (5 Easy, 5 Medium, 10 Hard) · Fresh 25:00 timer.';
+      if (dom.transDesc) dom.transDesc.textContent = '20 Questions · Fresh 25:00 timer.';
       if (dom.btnStartNextText) dom.btnStartNextText.textContent = `Start Module ${modIdx + 2} (25:00)`;
       showView('transition');
     } else {
