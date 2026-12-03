@@ -77,7 +77,14 @@
       resModuleTabs: document.getElementById('res-module-tabs'),
       resBreakdownList: document.getElementById('res-breakdown-list'),
       btnRetakeOfficial: document.getElementById('btn-retake-official'),
-      subCountBadge: document.getElementById('sub-count-badge')
+      subCountBadge: document.getElementById('sub-count-badge'),
+      btnNavSubmissions: document.getElementById('btn-nav-submissions'),
+      modalSubmissions: document.getElementById('modal-submissions'),
+      btnCloseSubmissions: document.getElementById('btn-close-submissions'),
+      subSearchInput: document.getElementById('sub-search-input'),
+      btnExportCsv: document.getElementById('btn-export-csv'),
+      submissionsTableBody: document.getElementById('submissions-table-body'),
+      submissionsEmptyState: document.getElementById('submissions-empty-state')
     };
   }
 
@@ -151,6 +158,10 @@
     if (dom.btnSubmitSection) dom.btnSubmitSection.addEventListener('click', handleManualSectionSubmit);
     if (dom.btnStartNextModule) dom.btnStartNextModule.addEventListener('click', startNextModuleFromTransition);
     if (dom.btnRetakeOfficial) dom.btnRetakeOfficial.addEventListener('click', openStartModal);
+    if (dom.btnNavSubmissions) dom.btnNavSubmissions.addEventListener('click', openSubmissionsModal);
+    if (dom.btnCloseSubmissions) dom.btnCloseSubmissions.addEventListener('click', closeSubmissionsModal);
+    if (dom.subSearchInput) dom.subSearchInput.addEventListener('input', renderSubmissionsTable);
+    if (dom.btnExportCsv) dom.btnExportCsv.addEventListener('click', exportSubmissionsCsv);
 
     if (dom.resModuleTabs) {
       dom.resModuleTabs.querySelectorAll('.res-tab-btn').forEach(btn => {
@@ -1018,11 +1029,88 @@
     });
   }
 
+  function getSubmissions() {
+    if (typeof CloudSync !== 'undefined' && CloudSync.getLocalList) {
+      return CloudSync.getLocalList();
+    }
+    try {
+      const raw = localStorage.getItem('dmat_submissions');
+      if (raw) {
+        const deleted = JSON.parse(localStorage.getItem('dmat_deleted_ids') || '[]');
+        return JSON.parse(raw).filter(s => s && s.id && !s.id.startsWith('sub-live-') && !deleted.includes(s.id));
+      }
+    } catch (e) {}
+    return [];
+  }
+
   function renderSubmissionsCount() {
     if (!dom.subCountBadge) return;
-    if (typeof CloudSync !== 'undefined' && CloudSync.getLocalList) {
-      dom.subCountBadge.textContent = CloudSync.getLocalList().length;
+    dom.subCountBadge.textContent = getSubmissions().length;
+  }
+
+  function openSubmissionsModal() {
+    renderSubmissionsTable();
+    if (dom.modalSubmissions) dom.modalSubmissions.classList.remove('hidden');
+  }
+
+  function closeSubmissionsModal() {
+    if (dom.modalSubmissions) dom.modalSubmissions.classList.add('hidden');
+  }
+
+  function renderSubmissionsTable() {
+    if (!dom.submissionsTableBody) return;
+    const filter = (dom.subSearchInput ? dom.subSearchInput.value : '').toLowerCase().trim();
+    let list = getSubmissions();
+    if (filter) {
+      list = list.filter(s =>
+        (s.candidateName || '').toLowerCase().includes(filter) ||
+        (s.difficulty || '').toLowerCase().includes(filter) ||
+        (s.submittedAt || '').toLowerCase().includes(filter)
+      );
     }
+    if (list.length === 0) {
+      dom.submissionsTableBody.innerHTML = '';
+      if (dom.submissionsEmptyState) dom.submissionsEmptyState.classList.remove('hidden');
+      return;
+    }
+    if (dom.submissionsEmptyState) dom.submissionsEmptyState.classList.add('hidden');
+    dom.submissionsTableBody.innerHTML = list.map((s, idx) => `
+      <tr>
+        <td style="color:var(--t-45);">${idx + 1}</td>
+        <td><strong>${escapeHtml(s.candidateName || '—')}</strong></td>
+        <td><span class="sub-diff-pill">${escapeHtml(s.difficulty || '—')}</span></td>
+        <td><strong style="color:${(s.percentage !== undefined ? s.percentage >= 75 : s.score >= 15) ? '#10b981' : '#f59e0b'};">${s.score} / ${s.total}</strong> <span style="font-size:11px;color:var(--t-45);">(${s.percentage}%)</span></td>
+        <td>${escapeHtml(s.timeTakenFormatted || '—')}</td>
+        <td style="color:var(--t-70); font-size:12px;">${escapeHtml(s.submittedAt || '—')}</td>
+      </tr>
+    `).join('');
+  }
+
+  function exportSubmissionsCsv() {
+    const list = getSubmissions();
+    if (!list.length) {
+      alert('No submissions recorded to export.');
+      return;
+    }
+    const headers = ['#', 'Candidate Name', 'Test Set', 'Score', 'Total', 'Percentage', 'Time Taken', 'Date & Time'];
+    const rows = list.map((s, idx) => [
+      idx + 1,
+      `"${(s.candidateName || '').replace(/"/g, '""')}"`,
+      `"${(s.difficulty || '').replace(/"/g, '""')}"`,
+      s.score,
+      s.total,
+      `${s.percentage}%`,
+      `"${s.timeTakenFormatted || ''}"`,
+      `"${s.submittedAt || ''}"`
+    ]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dmat_submissions_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   function formatDuration(sec) {

@@ -471,11 +471,11 @@
     </div>
 
     <div class="header-actions">
-      <a href="dmat.html#submissions" class="dmat-btn-sub" title="Submissions">
+      <button class="dmat-btn-sub" id="btn-nav-submissions">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-users"/></svg>
         <span>Submissions</span>
         <span class="badge-count sub-count-display" id="sub-count-badge">0</span>
-      </a>
+      </button>
       <a href="dmat.html" class="back-btn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#ic-back"/></svg>
         dMAT Hub
@@ -487,44 +487,56 @@
 <main>
   <!-- VIEW 1: OFFICIAL EXAM OVERVIEW -->
   <section class="dmat-view" id="view-overview">
-    <div class="container">
-      <div class="official-hero-card">
-        <div class="badge" style="margin-bottom:12px;">Official dMAT Simulation · Modules 1–3</div>
-        <h1 style="font-size:clamp(1.7rem,3.5vw,2.5rem); font-weight:900; color:#fff; margin:0 0 10px;">Official dMAT Exam Pattern</h1>
-        <p style="color:#a1a1aa; font-size:15px; line-height:1.6; margin:0;">
-          Full 3-module timed examination. Each module includes <strong style="color:#fff;">20 questions</strong> with its own <strong style="color:#fff;">25-minute</strong> timer.
-        </p>
+    <div class="page-hero container">
+      <h1>Official dMAT Exam</h1>
+      <p>Full 3-module timed examination across Figure Sequences, Mathematic Equations, and Latin Squares. 20 questions and 25 minutes per module.</p>
 
-        <div class="official-modules-grid">
-          <div class="official-mod-card">
-            <span class="official-mod-num">Module 1</span>
-            <span class="official-mod-title">Figure Sequences</span>
-            <span class="official-mod-spec">20 Q · 25 mins</span>
-            <span class="official-mod-sub">Timed Official Section</span>
-          </div>
-          <div class="official-mod-card">
-            <span class="official-mod-num">Module 2</span>
-            <span class="official-mod-title">Mathematic Equations</span>
-            <span class="official-mod-spec">20 Q · 25 mins</span>
-            <span class="official-mod-sub">Timed Official Section</span>
-          </div>
-          <div class="official-mod-card">
-            <span class="official-mod-num">Module 3</span>
-            <span class="official-mod-title">Latin Squares</span>
-            <span class="official-mod-spec">20 Q · 25 mins</span>
-            <span class="official-mod-sub">Timed Official Section</span>
-          </div>
+      <div class="hero-stats-row" style="margin-top: 20px;">
+        <div class="h-stat-item">
+          <span class="h-stat-num">3 Modules</span>
+          <span class="h-stat-lbl">Figures · Math · Latin</span>
         </div>
-
-        <div class="official-note-box">
-          <div><strong>Modules 1–3 Score:</strong> Scaled to <strong>200 Marks</strong> (60 Questions · 75 mins total)</div>
-          <div><strong>Module 4 (Subject Modules):</strong> 200 Marks (Not included yet)</div>
+        <div class="h-stat-item">
+          <span class="h-stat-num">60 Q</span>
+          <span class="h-stat-lbl">200 Marks (M1–M3)</span>
         </div>
-
-        <button type="button" class="btn-white-solid" id="btn-start-official">
-          <span>Start Official Exam (60 Q · 75 mins)</span>
-        </button>
+        <div class="h-stat-item">
+          <span class="h-stat-num">25 min</span>
+          <span class="h-stat-lbl">Per Module Timer</span>
+        </div>
       </div>
+    </div>
+
+    <div class="container" style="padding-bottom: 48px;">
+      <div class="official-modules-grid" style="margin-top: 0;">
+        <div class="official-mod-card">
+          <span class="official-mod-num">Module 1</span>
+          <span class="official-mod-title">Figure Sequences</span>
+          <span class="official-mod-spec">20 Q · 25 mins</span>
+          <span class="official-mod-sub">Timed Official Section</span>
+        </div>
+        <div class="official-mod-card">
+          <span class="official-mod-num">Module 2</span>
+          <span class="official-mod-title">Mathematic Equations</span>
+          <span class="official-mod-spec">20 Q · 25 mins</span>
+          <span class="official-mod-sub">Timed Official Section</span>
+        </div>
+        <div class="official-mod-card">
+          <span class="official-mod-num">Module 3</span>
+          <span class="official-mod-title">Latin Squares</span>
+          <span class="official-mod-spec">20 Q · 25 mins</span>
+          <span class="official-mod-sub">Timed Official Section</span>
+        </div>
+      </div>
+
+      <div class="official-note-box">
+        <div><strong>Modules 1–3 Score:</strong> Scaled to <strong>200 Marks</strong> (60 Questions · 75 mins total)</div>
+        <div><strong>Module 4 (Subject Modules):</strong> 200 Marks (Not included yet)</div>
+      </div>
+
+      <button type="button" class="btn-white-solid" id="btn-start-official">
+        <span>Start Official Exam (60 Q · 75 mins)</span>
+      </button>
     </div>
   </section>
 
@@ -712,6 +724,47 @@
       <div class="gen-progress-fill" id="gen-progress-fill"></div>
     </div>
     <div class="gen-countdown" id="gen-countdown">Starting in 5s...</div>
+  </div>
+</div>
+
+<!-- Modal: Submissions & Times Dashboard -->
+<div class="dmat-modal-overlay hidden" id="modal-submissions">
+  <div class="dmat-modal-card modal-large">
+    <div class="modal-header modal-header-flex">
+      <div>
+        <h3 style="margin:0;">Candidate Submissions &amp; Completion Times</h3>
+        <span class="modal-sub">All recorded exam attempts &amp; scores</span>
+      </div>
+      <button class="modal-close-x" id="btn-close-submissions">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="sub-controls">
+        <input type="text" id="sub-search-input" class="sub-search-input" placeholder="Search candidate name, test set, or date…"/>
+        <button class="btn-secondary" id="btn-export-csv">Export CSV</button>
+      </div>
+
+      <div class="sub-table-wrap">
+        <table class="sub-table">
+          <thead>
+            <tr>
+              <th style="width: 45px;">#</th>
+              <th>Candidate Name</th>
+              <th>Test Set</th>
+              <th>Score</th>
+              <th>Time Taken</th>
+              <th>Date &amp; Time</th>
+            </tr>
+          </thead>
+          <tbody id="submissions-table-body"></tbody>
+        </table>
+
+        <div class="sub-empty hidden" id="submissions-empty-state">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><use href="#ic-users"/></svg>
+          <p>No candidate submissions found yet. Take a test to record your results!</p>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
