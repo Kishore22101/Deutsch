@@ -223,8 +223,8 @@
   function openStartModal() {
     if (dom.inputName) {
       let prefill = localStorage.getItem('dmat_last_candidate') || '';
-      if (typeof PortalAuth !== 'undefined' && PortalAuth.getCurrentUser) {
-        const u = PortalAuth.getCurrentUser();
+      if (typeof AuthManager !== 'undefined' && AuthManager.getUser) {
+        const u = AuthManager.getUser();
         if (u && u.name) prefill = u.name;
       }
       dom.inputName.value = prefill;
@@ -850,6 +850,7 @@
     const subObj = {
       id: `sub-official-${Date.now()}`,
       candidateName: state.candidateName,
+      candidateEmail: (typeof AuthManager !== 'undefined' && AuthManager.getUser()) ? (AuthManager.getUser().email || '') : '',
       difficulty: 'Official Exam',
       difficultyKey: 'official',
       subtest: 'official',
@@ -997,7 +998,7 @@
             <div style="flex:1; min-width:240px;">
               <div class="breakdown-comparison" style="margin-bottom:12px;">
                 <div class="comparison-col">
-                  <span class="comp-label">Candidate Choice</span>
+                  <span class="comp-label">Your Answers:</span>
                   <div class="comp-values">
                     <span class="${item.isCorrect ? 'var-correct' : 'var-wrong'}">? = ${escapeHtml(item.userAnswer || '—')}</span>
                   </div>

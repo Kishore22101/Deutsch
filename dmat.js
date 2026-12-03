@@ -1332,7 +1332,7 @@
             </div>
             ${stripHtml}
             <div class="q-detail-ans">
-              <div>Candidate Choice: <strong>M5 = Option ${userAns.m5 || '—'}, M6 = Option ${userAns.m6 || '—'}</strong></div>
+              <div>Your Answers: <strong>M5 = Option ${userAns.m5 || '—'}, M6 = Option ${userAns.m6 || '—'}</strong></div>
               <div>Official Solution: <strong style="color:#10b981;">M5 = Option ${sol.m5 || '—'}, M6 = Option ${sol.m6 || '—'}</strong></div>
             </div>
             ${d.explanation ? `<div class="step-by-step" style="margin-top:8px;font-size:12px;color:var(--t-80);background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:6px;border-left:2px solid #10b981;">• <strong>Pattern Rule:</strong> ${escapeHtml(d.explanation)}</div>` : ''}

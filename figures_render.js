@@ -205,7 +205,7 @@
     return `
       <div class="bd-compare-block ${isCorrect ? 'ans-pass' : 'ans-fail'}">
         <div class="bd-compare-row bd-candidate-row">
-          <span class="bd-compare-label">Candidate Choice:</span>
+          <span class="bd-compare-label">Your Answers:</span>
           <span class="bd-compare-matrix">${label} = Option ${userOptNum || '—'}</span>
           <div class="bd-fig-box">${userSvg}</div>
           <span class="bd-verdict ${isCorrect ? 'verdict-pass' : 'verdict-fail'}">${isCorrect ? '✓' : '✕'}</span>

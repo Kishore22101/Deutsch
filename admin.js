@@ -740,7 +740,7 @@
             <div style="display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; margin:10px 0;">
               <div>${miniGrid}</div>
               <div class="q-detail-ans" style="flex:1; min-width:200px;">
-                <div>Candidate Choice: <strong>? = ${userChoice}</strong> ${d.isCorrect ? '<span style="color:#10b981;font-weight:800;">✓ Correct</span>' : '<span style="color:#ef4444;font-weight:800;">✕ Incorrect</span>'}</div>
+                <div>Your Answers: <strong>? = ${userChoice}</strong> ${d.isCorrect ? '<span style="color:#10b981;font-weight:800;">✓ Correct</span>' : '<span style="color:#ef4444;font-weight:800;">✕ Incorrect</span>'}</div>
                 <div>Official Solution: <strong style="color:#10b981;">? = ${solChoice}</strong></div>
               </div>
             </div>
