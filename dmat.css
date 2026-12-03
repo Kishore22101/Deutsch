@@ -226,6 +226,18 @@ html, body {
   border-color: #ffffff !important;
   box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
 }
+@media (min-width: 901px) {
+  .official-hero-box {
+    width: 293px;
+    justify-self: end;
+  }
+}
+@media (max-width: 900px) {
+  .official-hero-box {
+    width: 100%;
+    justify-self: stretch;
+  }
+}
 .tag-primary {
   background: var(--t-100);
   color: #000 !important;
