@@ -254,7 +254,31 @@
     state.moduleFlagged = [new Set(), new Set(), new Set()];
     state.moduleResults = [null, null, null];
 
-    startModule(0);
+    const genModal = document.getElementById('modal-generating-questions');
+    const genFill = document.getElementById('gen-progress-fill');
+    const genCount = document.getElementById('gen-countdown');
+    if (genModal && genFill && genCount) {
+      genModal.classList.remove('hidden');
+      genFill.style.transition = 'none';
+      genFill.style.width = '0%';
+      void genFill.offsetWidth;
+      genFill.style.transition = 'width 5s linear';
+      genFill.style.width = '100%';
+      let sec = 5;
+      genCount.textContent = `Starting in ${sec}s...`;
+      const genTimer = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          genCount.textContent = `Starting in ${sec}s...`;
+        } else {
+          clearInterval(genTimer);
+          genModal.classList.add('hidden');
+          startModule(0);
+        }
+      }, 1000);
+    } else {
+      startModule(0);
+    }
   }
 
   function startModule(modIdx) {

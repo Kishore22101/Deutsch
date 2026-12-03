@@ -617,18 +617,43 @@
   <div class="dmat-modal-card">
     <div class="modal-header">
       <h3>Start Official dMAT Exam</h3>
-      <p id="modal-start-desc">3 Modules × 20 Q × 25 mins (200 Marks)</p>
+      <span class="modal-sub" id="modal-start-desc">Modules 1–3 · 60 Questions · 200 Marks</span>
     </div>
     <div class="modal-body">
-      <div class="form-group">
-        <label for="input-candidate-name">Candidate Full Name <span class="req">*</span></label>
-        <input type="text" id="input-candidate-name" placeholder="e.g., Kishore" autocomplete="name"/>
+      <div class="modal-specs-strip">
+        <div><span>Questions:</span> <strong>3 Modules × 20 Q</strong></div>
+        <div><span>Countdown:</span> <strong>25 Mins / Module</strong></div>
       </div>
+
+      <div class="form-group" style="margin-top: 20px;">
+        <label for="input-candidate-name">Enter Candidate / Student Name:</label>
+        <input type="text" id="input-candidate-name" class="modal-input" placeholder="e.g. Kishore" autocomplete="name"/>
+        <div class="error-msg" id="name-modal-error"></div>
+      </div>
+
+      <p class="modal-note">
+        Your completion time, final score, and detailed answers will be recorded in the test submissions log.
+      </p>
     </div>
     <div class="modal-footer">
       <button class="btn-secondary" id="btn-cancel-start">Cancel</button>
-      <button class="btn-primary" id="btn-confirm-start">Begin Module 1 →</button>
+      <button class="btn-primary" id="btn-confirm-start">Begin Test →</button>
     </div>
+  </div>
+</div>
+
+<!-- Generating Questions Popup (5s) -->
+<div class="dmat-modal-overlay hidden" id="modal-generating-questions">
+  <div class="dmat-modal-card gen-modal-card">
+    <div class="gen-spinner-wrap">
+      <div class="gen-spinner"></div>
+    </div>
+    <h3 class="gen-title">Generating Your Questions...</h3>
+    <p class="gen-subtitle">Please wait while we prepare your Official dMAT Exam.</p>
+    <div class="gen-progress-track">
+      <div class="gen-progress-fill" id="gen-progress-fill"></div>
+    </div>
+    <div class="gen-countdown" id="gen-countdown">Starting in 5s...</div>
   </div>
 </div>
 
