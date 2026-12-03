@@ -211,75 +211,101 @@
     .leg-flagged { background: #71717a !important; }
     .leg-current { background: #ffffff !important; }
 
-    /* Figure options & strip */
+    /* Figure options & strip — exact match to figures.html */
+    .figures-stage-wrap {
+      margin: 18px 0 !important;
+    }
+
     .figures-sequence-strip {
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
       gap: 10px !important;
       flex-wrap: wrap !important;
-      background: rgba(255, 255, 255, 0.02) !important;
+      padding: 16px !important;
+      background: #0a0a0c !important;
       border: 1px solid rgba(255, 255, 255, 0.08) !important;
       border-radius: 14px !important;
-      padding: 16px 12px !important;
     }
 
-    .fig-seq-item {
+    .matrix-seq-item {
       display: flex !important;
       flex-direction: column !important;
       align-items: center !important;
-      gap: 5px !important;
+      gap: 6px !important;
     }
 
-    .fig-seq-label {
-      font-size: 10px !important;
-      font-weight: 800 !important;
+    .matrix-seq-title {
+      font-size: 11px !important;
+      font-weight: 700 !important;
       color: #94a3b8 !important;
       text-transform: uppercase !important;
+      letter-spacing: 0.5px !important;
     }
 
-    .fig-seq-arrow { color: #52525b !important; font-size: 16px !important; font-weight: 800 !important; }
-
-    .fig-target-placeholder {
-      width: 106px !important;
-      height: 106px !important;
-      border-radius: 10px !important;
-      border: 2px dashed rgba(255, 255, 255, 0.35) !important;
-      background: rgba(255, 255, 255, 0.04) !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      cursor: pointer !important;
+    .matrix-seq-item.highlight-unknown .matrix-seq-title {
+      color: #ffffff !important;
     }
 
-    .fig-qmark { font-size: 26px !important; font-weight: 900 !important; color: #ffffff !important; }
-    .fig-sub { font-size: 9px !important; color: #a1a1aa !important; font-weight: 700 !important; }
+    .seq-arrow-divider {
+      color: #475569 !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      user-select: none !important;
+    }
+
+    .seq-choice-pill {
+      font-size: 10px !important;
+      font-weight: 700 !important;
+      padding: 2px 8px !important;
+      border-radius: 999px !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+      color: #64748b !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .seq-choice-pill.pill-selected {
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.4) !important;
+    }
 
     .figures-options-grid {
       display: grid !important;
       grid-template-columns: 1fr 1fr !important;
-      gap: 16px !important;
-      margin-top: 16px !important;
+      gap: 20px !important;
+      margin-top: 20px !important;
     }
 
-    .fig-opt-group {
-      background: rgba(255, 255, 255, 0.02) !important;
+    .figures-opt-col {
+      background: #0a0a0c !important;
       border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      border-radius: 14px !important;
+      border-radius: 12px !important;
       padding: 14px !important;
     }
 
-    .fig-opt-header {
+    .figures-opt-col-head {
       display: flex !important;
+      align-items: center !important;
       justify-content: space-between !important;
-      margin-bottom: 10px !important;
-      font-size: 13px !important;
-      font-weight: 800 !important;
-      color: #ffffff !important;
+      margin-bottom: 12px !important;
+      padding-bottom: 8px !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
     }
 
-    .fig-opt-cards {
+    .figures-opt-col-head h4 {
+      margin: 0 !important;
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      color: #f8fafc !important;
+    }
+
+    .figures-opt-col-head .opt-hint {
+      font-size: 11px !important;
+      color: #94a3b8 !important;
+    }
+
+    .figures-opts-list {
       display: grid !important;
       grid-template-columns: repeat(3, 1fr) !important;
       gap: 10px !important;
@@ -523,21 +549,28 @@
         <div class="exam-stage">
           <div class="exam-stage-card">
             <div class="q-stage-head">
-              <div>
-                <div class="q-stage-sub" id="q-stage-sub">MODULE 1 OF 3 · FIGURE SEQUENCES</div>
-                <h2 id="q-current-number">Question 1 of 20</h2>
-              </div>
-              <button class="btn-flag-q" id="btn-flag-q">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                <span>Flag for Review</span>
-              </button>
+              <div class="q-stage-sub" id="q-stage-sub">MODULE 1 OF 3 · FIGURE SEQUENCES</div>
+              <h2 class="q-stage-title" id="q-current-number">Question 1 of 20</h2>
+              <p class="q-stage-instruction" id="q-stage-instruction"></p>
             </div>
 
             <div id="q-dynamic-body"></div>
 
-            <div class="q-stage-nav">
-              <button class="btn-nav-q" id="btn-prev-q">← Previous</button>
-              <button class="btn-nav-q btn-nav-primary" id="btn-next-q">Next →</button>
+            <div class="exam-actions-bar" style="margin-top: 24px;">
+              <button class="exam-btn" id="btn-prev-q">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#ic-back"/></svg>
+                <span>Previous</span>
+              </button>
+
+              <button class="exam-btn btn-flag" id="btn-flag-q">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                <span>Flag for Review</span>
+              </button>
+
+              <button class="exam-btn btn-next" id="btn-next-q">
+                <span>Next</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="transform:rotate(180deg);"><use href="#ic-back"/></svg>
+              </button>
             </div>
           </div>
         </div>

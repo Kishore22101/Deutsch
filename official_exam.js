@@ -56,6 +56,7 @@
       qPalette: document.getElementById('q-palette'),
       qStageSub: document.getElementById('q-stage-sub'),
       qCurrentNumber: document.getElementById('q-current-number'),
+      qStageInstruction: document.getElementById('q-stage-instruction'),
       btnFlagQ: document.getElementById('btn-flag-q'),
       qDynamicBody: document.getElementById('q-dynamic-body'),
       btnPrevQ: document.getElementById('btn-prev-q'),
@@ -540,6 +541,13 @@
 
     if (dom.qStageSub) dom.qStageSub.textContent = `MODULE ${modIdx + 1} OF 3 · ${mod.title.toUpperCase()}`;
     if (dom.qCurrentNumber) dom.qCurrentNumber.textContent = `Question ${idx + 1} of ${qs.length}`;
+    if (dom.qStageInstruction) {
+      dom.qStageInstruction.textContent = mod.key === 'figures'
+        ? 'Study Matrices 1–4, then choose the correct option for Matrix 5 and for Matrix 6. Both options must be correct to score the point.'
+        : (mod.key === 'math'
+          ? 'Solve the system. Every letter is a whole number from 1 to 20; there is exactly one solution.'
+          : 'Each letter from A to E appears at most once in each row and column. Choose the letter from the response row (A–E) that belongs in the highlighted ? cell.');
+    }
     if (dom.btnPrevQ) dom.btnPrevQ.disabled = idx === 0;
     if (dom.btnNextQ) dom.btnNextQ.disabled = idx === qs.length - 1;
 
@@ -570,15 +578,23 @@
     ).join('');
 
     dom.qDynamicBody.innerHTML = `
-      <div class="figures-stage-wrap">${stripHtml}</div>
+      <div class="figures-stage-wrap">
+        <div class="figures-sequence-strip">${stripHtml}</div>
+      </div>
       <div class="figures-options-grid">
-        <div class="fig-opt-group">
-          <div class="fig-opt-header"><span>Options for Matrix 5</span><span>Choose 1, 2, or 3</span></div>
-          <div class="fig-opt-cards" id="off-m5-cards">${m5Cards}</div>
+        <div class="figures-opt-col">
+          <div class="figures-opt-col-head">
+            <h4>Options for Matrix 5</h4>
+            <span class="opt-hint">Choose 1, 2, or 3</span>
+          </div>
+          <div class="figures-opts-list" id="off-m5-cards">${m5Cards}</div>
         </div>
-        <div class="fig-opt-group">
-          <div class="fig-opt-header"><span>Options for Matrix 6</span><span>Choose 1, 2, or 3</span></div>
-          <div class="fig-opt-cards" id="off-m6-cards">${m6Cards}</div>
+        <div class="figures-opt-col">
+          <div class="figures-opt-col-head">
+            <h4>Options for Matrix 6</h4>
+            <span class="opt-hint">Choose 1, 2, or 3</span>
+          </div>
+          <div class="figures-opts-list" id="off-m6-cards">${m6Cards}</div>
         </div>
       </div>
     `;
@@ -621,9 +637,14 @@
     `).join('');
 
     dom.qDynamicBody.innerHTML = `
-      <p style="color:#a1a1aa; font-size:13px; margin:0 0 12px;">Solve the linear system for each variable:</p>
-      <div class="equations-display-box">${eqHtml}</div>
-      <div class="inputs-row-grid" style="margin-top:16px;">${inputsHtml}</div>
+      <div class="equations-stage-box">${eqHtml}</div>
+      <div class="answer-entry-card">
+        <div class="entry-header">
+          <h4>Type the value for each letter in numbers:</h4>
+          <span class="entry-note">Whole numbers 1 to 20</span>
+        </div>
+        <div class="inputs-row-grid">${inputsHtml}</div>
+      </div>
     `;
 
     dom.qDynamicBody.querySelectorAll('input[data-var]').forEach(inp => {
@@ -662,9 +683,13 @@
     `).join('');
 
     dom.qDynamicBody.innerHTML = `
-      <p style="color:#a1a1aa; font-size:13px; margin:0 0 8px;">Each letter A–E appears once per row and column. Choose the letter for the highlighted <strong>?</strong> cell:</p>
-      <div class="latin-grid-wrap"><table class="latin-table">${rowsHtml}</table></div>
-      <div class="latin-options-row">${optsHtml}</div>
+      <div class="latin-grid-wrap" style="margin:10px 0;"><table class="latin-table">${rowsHtml}</table></div>
+      <div class="answer-entry-card" style="text-align:center;">
+        <div class="entry-header" style="justify-content:center;">
+          <h4>Choose the letter for the highlighted ? cell:</h4>
+        </div>
+        <div class="latin-options-row">${optsHtml}</div>
+      </div>
     `;
 
     dom.qDynamicBody.querySelectorAll('.latin-opt-btn').forEach(btn => {
@@ -769,12 +794,7 @@
     state.moduleResults[modIdx] = gradeModule(modIdx, status);
 
     if (modIdx < 2) {
-      const nextMod = MODULES[modIdx + 1];
-      if (dom.transBadge) dom.transBadge.textContent = `Module ${modIdx + 1} (${MODULES[modIdx].title}) Complete`;
-      if (dom.transTitle) dom.transTitle.textContent = `Next: Module ${modIdx + 2} – ${nextMod.title}`;
-      if (dom.transDesc) dom.transDesc.textContent = '20 Questions · Fresh 25:00 timer.';
-      if (dom.btnStartNextText) dom.btnStartNextText.textContent = `Start Module ${modIdx + 2} (25:00)`;
-      showView('transition');
+      startModule(modIdx + 1);
     } else {
       finalizeOfficialExam(status);
     }
