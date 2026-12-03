@@ -659,14 +659,19 @@
         const userAns = d.userAnswer || {};
         const sol     = d.solution   || {};
 
-        const isFigure = (d.subtest === 'figures') || (item.subtest === 'figures') || (item.subtest !== 'official' && String(item.difficulty || '').toLowerCase().includes('figure'));
+        const isFigure = (item.subtest === 'official' && item.details.length === 60)
+          ? (i < 20)
+          : ((d.subtest === 'figures') || (item.subtest === 'figures') || (item.subtest !== 'official' && String(item.difficulty || '').toLowerCase().includes('figure')));
+        const isLatinItem = (item.subtest === 'official' && item.details.length === 60)
+          ? (i >= 40)
+          : (d.subtest === 'latin');
         if (isFigure) {
           d.subtest = 'figures';
           card.className = `breakdown-item ${d.isCorrect ? 'correct' : 'incorrect'}`;
           if (typeof FiguresRender !== 'undefined') {
             card.innerHTML = FiguresRender.renderBreakdownItem(d, i, item.details.length);
           }
-        } else if (d.subtest === 'latin') {
+        } else if (isLatinItem) {
           const colLabels = ['α', 'β', 'γ', 'δ', 'ε'];
 
           // Extract choices cleanly
@@ -761,8 +766,8 @@
             </div>
             <div class="q-detail-eqs">${eqs.map(e => `<div>${escapeHtml(e)}</div>`).join('')}</div>
             <div class="q-detail-ans">
-              <div>Candidate Answer: <strong>A=${userAns.A || '—'}, B=${userAns.B || '—'}, C=${userAns.C || '—'}, D=${userAns.D || '—'}</strong></div>
-              <div>Solution: <strong>A=${sol.A !== undefined ? sol.A : '—'}, B=${sol.B !== undefined ? sol.B : '—'}, C=${sol.C !== undefined ? sol.C : '—'}, D=${sol.D !== undefined ? sol.D : '—'}</strong></div>
+              <div>Your Answers: <strong>A=${userAns.A || '—'}, B=${userAns.B || '—'}${sol.C !== undefined ? `, C=${userAns.C || '—'}` : ''}${sol.D !== undefined ? `, D=${userAns.D || '—'}` : ''}</strong></div>
+              <div>Official Solution: <strong>A=${sol.A !== undefined ? sol.A : '—'}, B=${sol.B !== undefined ? sol.B : '—'}${sol.C !== undefined ? `, C=${sol.C}` : ''}${sol.D !== undefined ? `, D=${sol.D}` : ''}</strong></div>
             </div>
             ${d.stepByStep && d.stepByStep.length ? `<div class="step-by-step">${d.stepByStep.map(s => `• ${escapeHtml(s)}`).join('<br/>')}</div>` : ''}
           `;

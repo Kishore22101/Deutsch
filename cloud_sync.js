@@ -2790,8 +2790,11 @@
 
       const qId = d.q || d.questionId;
       let qData = {};
+      const itemSubtest = (isOfficial && sub.details.length === 60)
+        ? (idx < 20 ? 'figures' : (idx < 40 ? 'math' : 'latin'))
+        : (d.subtest || (isFigures ? 'figures' : (isLatin ? 'latin' : 'math')));
 
-      if (isFigures || d.subtest === 'figures') {
+      if (itemSubtest === 'figures') {
         const figData = (typeof window !== 'undefined' && window.FIGURES_DATA) ? window.FIGURES_DATA : ((typeof FIGURES_DATA !== 'undefined') ? FIGURES_DATA : {});
         const targetSet = d.setKey || (d.ref ? d.ref.split('_').slice(0, 2).join('_') : '');
         if (targetSet && Array.isArray(figData[targetSet])) {
@@ -2815,7 +2818,7 @@
         return d;
       } else {
         const targetSet = d.setKey || (d.ref ? d.ref.split('_').slice(0, 2).join('_') : '');
-        if (isLatin || d.subtest === 'latin') {
+        if (itemSubtest === 'latin') {
           const latinData = (typeof window !== 'undefined' && window.LATIN_DATA) ? window.LATIN_DATA : ((typeof LATIN_DATA !== 'undefined') ? LATIN_DATA : {});
           if (targetSet && Array.isArray(latinData[targetSet])) {
             if (typeof d.origIndex === 'number' && latinData[targetSet][d.origIndex]) {
@@ -2848,7 +2851,7 @@
       const user = d.u || d.userAnswer || {};
       const isCorrect = typeof d.c === 'boolean' ? d.c : (typeof d.isCorrect === 'boolean' ? d.isCorrect : false);
 
-      if (isLatin || qData.subtest === 'latin' || d.subtest === 'latin') {
+      if (itemSubtest === 'latin' || (!isOfficial && qData.subtest === 'latin')) {
         const latinSol = (typeof d.solution === 'string' && d.solution.trim()) ? d.solution.trim() :
                          (typeof d.s === 'string' && d.s.trim()) ? d.s.trim() :
                          (typeof qData.solution === 'string' ? qData.solution : '');
@@ -2871,7 +2874,7 @@
         };
       }
 
-      if (isFigures || qData.subtest === 'figures' || d.subtest === 'figures') {
+      if (itemSubtest === 'figures' || (!isOfficial && qData.subtest === 'figures')) {
         return {
           questionId: qId || qData.id || ('fig-' + (idx + 1)),
           subtest: 'figures',
@@ -2893,7 +2896,7 @@
 
       return {
         questionId: qId || qData.id || ('q-' + (idx + 1)),
-        subtest: d.subtest || sub.subtest || 'math',
+        subtest: itemSubtest,
         setKey: d.setKey || '',
         origIndex: d.origIndex,
         origQNum: d.origQNum || '',
