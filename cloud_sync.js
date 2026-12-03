@@ -2918,22 +2918,26 @@
     return sub;
   }
 
-  // Optimize payload for ultra-fast wire transmission (<2KB)
+  // Optimize payload for ultra-fast wire transmission (<4KB inline)
   function packForBroadcast(sub) {
     if (!sub) return null;
     const packed = { ...sub };
+    delete packed.moduleSummary;
     if (Array.isArray(packed.details)) {
-      packed.details = packed.details.map((d, idx) => ({
-        q: d.questionId || d.q || `q-${idx + 1}`,
-        subtest: d.subtest || sub.subtest || '',
-        ref: d.ref || '',
-        setKey: d.setKey || '',
-        origQNum: d.origQNum || '',
-        origIndex: (typeof d.origIndex === 'number') ? d.origIndex : '',
-        u: d.userAnswer || d.u || {},
-        s: d.solution || d.s || {},
-        c: typeof d.isCorrect === 'boolean' ? d.isCorrect : (d.c || false)
-      }));
+      packed.details = packed.details.map((d, idx) => {
+        const item = {
+          q: d.questionId || d.q || (idx + 1),
+          subtest: d.subtest || sub.subtest || '',
+          u: d.userAnswer || d.u || {},
+          s: d.solution || d.s || {},
+          c: typeof d.isCorrect === 'boolean' ? d.isCorrect : (d.c || false)
+        };
+        if (d.setKey) item.setKey = d.setKey;
+        if (typeof d.origIndex === 'number') item.origIndex = d.origIndex;
+        if (d.origQNum) item.origQNum = d.origQNum;
+        if (d.ref && !d.setKey) item.ref = d.ref;
+        return item;
+      });
     }
     return packed;
   }
@@ -3157,8 +3161,14 @@
     return null;
   }
 
+  let _inFlightFetch = null;
+  let _lastFetchAt = 0;
+
   // Fetch all remote submissions submitted from other devices
   async function fetchRemoteSubmissions() {
+    if (_inFlightFetch) return _inFlightFetch;
+    if (Date.now() - _lastFetchAt < 8000) return getLocalList();
+    _inFlightFetch = (async () => {
     try {
       notifyStatus('syncing', 'Syncing from cloud...');
       const pollUrl = `${NTFY_BASE}/json?poll=1`;
@@ -3196,13 +3206,18 @@
       const local = getLocalList();
       const merged = mergeSubmissions(local, realRemote);
       saveLocalList(merged);
+      _lastFetchAt = Date.now();
       notifyStatus('connected', `Live Synced (${merged.length} candidate records)`);
       return merged;
     } catch (err) {
       console.warn('Failed to poll cloud submissions:', err);
       notifyStatus('offline', 'Cached data mode');
       return getLocalList();
+    } finally {
+      _inFlightFetch = null;
     }
+    })();
+    return _inFlightFetch;
   }
 
   // Subscribe to real-time incoming submissions via Server-Sent Events (SSE)

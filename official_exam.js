@@ -103,6 +103,9 @@
     if (!checkPersistentSession()) showView('overview');
     if (typeof CloudSync !== 'undefined' && CloudSync.fetchRemoteSubmissions) {
       CloudSync.fetchRemoteSubmissions().then(renderSubmissionsCount).catch(() => {});
+      if (CloudSync.subscribeRealTime) {
+        CloudSync.subscribeRealTime(() => renderSubmissionsCount());
+      }
     }
   }
 
@@ -664,8 +667,15 @@
 
     dom.qDynamicBody.querySelectorAll('input[data-var]').forEach(inp => {
       inp.addEventListener('input', () => {
+        let v = inp.value.replace(/[^0-9]/g, '');
+        if (v !== '') {
+          const n = parseInt(v, 10);
+          if (n > 20) v = '20';
+          else if (n < 1) v = '';
+        }
+        if (inp.value !== v) inp.value = v;
         const cur = { ...(state.moduleAnswers[modIdx][q.id] || {}) };
-        cur[inp.getAttribute('data-var')] = inp.value.trim();
+        cur[inp.getAttribute('data-var')] = v;
         state.moduleAnswers[modIdx][q.id] = cur;
         saveExamSession();
         updateAllPaletteItems();

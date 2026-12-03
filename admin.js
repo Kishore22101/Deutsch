@@ -160,8 +160,10 @@
     });
 
     setInterval(() => {
-      CloudSync.fetchRemoteSubmissions().then(() => renderDashboard()).catch(() => {});
-    }, 10000);
+      if (document.visibilityState === 'visible') {
+        CloudSync.fetchRemoteSubmissions().then(() => renderDashboard()).catch(() => {});
+      }
+    }, 120000);
   }
 
   /* ───── TOAST ───── */
