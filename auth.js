@@ -631,8 +631,14 @@
     }
   }
 
-  function handleSuccessfulLogin(user) {
+  async function handleSuccessfulLogin(user) {
     saveUserSession(user);
+    try {
+      await Promise.race([
+        syncOrdersFromServer(),
+        new Promise(resolve => setTimeout(resolve, 2500))
+      ]);
+    } catch (e) {}
     closeModal();
 
     if (typeof activeCallback === 'function') {
@@ -1236,8 +1242,18 @@
       if (itemKey && !hasItemAccess(itemKey)) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        openDmatPaymentModal(itemKey, () => {
-          targetEl.click();
+        syncOrdersFromServer().then(() => {
+          if (hasItemAccess(itemKey)) {
+            targetEl.click();
+          } else {
+            openDmatPaymentModal(itemKey, () => {
+              targetEl.click();
+            });
+          }
+        }).catch(() => {
+          openDmatPaymentModal(itemKey, () => {
+            targetEl.click();
+          });
         });
       }
     }, true);

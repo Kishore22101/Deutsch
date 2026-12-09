@@ -12,13 +12,19 @@ async function kvGetOrders(emailKey) {
   const kv = getKvConfig();
   if (!kv) return memoryOrders.get(emailKey) || [];
   try {
-    const res = await fetch(`${kv.url}/get/${encodeURIComponent(emailKey)}`, {
-      headers: { Authorization: `Bearer ${kv.token}` }
+    const res = await fetch(kv.url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${kv.token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(['GET', emailKey])
     });
     if (!res.ok) return memoryOrders.get(emailKey) || [];
     const data = await res.json();
     if (!data || !data.result) return [];
-    const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+    let parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+    if (typeof parsed === 'string') parsed = JSON.parse(parsed);
     return Array.isArray(parsed) ? parsed : [];
   } catch (e) {
     return memoryOrders.get(emailKey) || [];
@@ -30,13 +36,13 @@ async function kvSaveOrders(emailKey, orders) {
   const kv = getKvConfig();
   if (!kv) return false;
   try {
-    const res = await fetch(`${kv.url}/set/${encodeURIComponent(emailKey)}`, {
+    const res = await fetch(kv.url, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${kv.token}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(JSON.stringify(orders))
+      body: JSON.stringify(['SET', emailKey, JSON.stringify(orders)])
     });
     return res.ok;
   } catch (e) {
