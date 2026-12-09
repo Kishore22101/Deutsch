@@ -780,7 +780,7 @@
 
   const DMAT_PAID_KEY = 'dmat_paid_unlock_v1';
   const DMAT_ORDERS_KEY = 'dmat_orders_cache_v1';
-  const RAZORPAY_DMAT_URL = 'https://razorpay.me/@learningportal7544/5';
+  const RAZORPAY_DMAT_URL = 'https://razorpay.me/@learningportal7544';
 
   function getCachedOrders() {
     try {
