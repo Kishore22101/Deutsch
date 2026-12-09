@@ -955,10 +955,10 @@
 
   function getModuleFromPath() {
     const p = window.location.pathname.toLowerCase();
-    if (p.includes('figures.html')) return 'figures';
-    if (p.includes('math.html')) return 'math';
-    if (p.includes('latin.html')) return 'latin';
-    if (p.includes('official_exam.html')) return 'official';
+    if (p.includes('figures')) return 'figures';
+    if (p.includes('math')) return 'math';
+    if (p.includes('latin')) return 'latin';
+    if (p.includes('official_exam')) return 'official';
     return '';
   }
 
@@ -967,10 +967,10 @@
     const mod = getModuleFromPath();
     if (!mod) return '';
     if (el.id === 'btn-start-official' || mod === 'official') return 'official:exam';
-    if (el.id === 'btn-start-easy') return `${mod}:easy`;
-    if (el.id === 'btn-start-med') return `${mod}:medium`;
-    if (el.id === 'btn-start-hard') return `${mod}:hard`;
-    if (el.id === 'btn-start-sim') return `${mod}:simulation`;
+    if (el.id === 'btn-start-easy' || el.id === 'diff-card-easy') return `${mod}:easy`;
+    if (el.id === 'btn-start-med' || el.id === 'diff-card-medium') return `${mod}:medium`;
+    if (el.id === 'btn-start-hard' || el.id === 'diff-card-hard') return `${mod}:hard`;
+    if (el.id === 'btn-start-sim' || el.id === 'diff-card-sim') return `${mod}:simulation`;
     const setAttr = (el.getAttribute('data-start-set') || el.getAttribute('data-start-fig-set') || '').toLowerCase();
     if (setAttr.startsWith('easy')) return `${mod}:easy`;
     if (setAttr.startsWith('med')) return `${mod}:medium`;
@@ -1196,8 +1196,8 @@
     const path = window.location.pathname.toLowerCase();
 
     // 1. Gated Pages: German Learn, Practice, Assessment + dMAT Test Pages
-    const isGermanGated = path.includes('learn.html') || path.includes('practice.html') || path.includes('assessment.html');
-    const isDmatGated = path.includes('math.html') || path.includes('figures.html') || path.includes('latin.html') || path.includes('official_exam.html');
+    const isGermanGated = path.includes('learn') || path.includes('practice') || path.includes('assessment');
+    const isDmatGated = path.includes('math') || path.includes('figures') || path.includes('latin') || path.includes('official_exam');
     if ((isGermanGated || isDmatGated) && !isLoggedIn()) {
       renderPageGateScreen();
       return;
@@ -1219,28 +1219,28 @@
       }
     });
 
-    // 3. Intercept dMAT Level / Official Exam Starts (Per-level ₹5 / Official ₹10 Lifetime)
-    const dmatStartSelectors = '#btn-start-easy, #btn-start-med, #btn-start-hard, #btn-start-sim, #btn-start-official, [data-start-set], [data-start-fig-set]';
-    document.querySelectorAll(dmatStartSelectors).forEach(el => {
-      el.addEventListener('click', (e) => {
-        if (!isLoggedIn()) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          requireAuth(() => {
-            el.click();
-          }, 'Please sign in to attend this dMAT test.');
-          return;
-        }
-        const itemKey = getItemKeyForElement(el);
-        if (itemKey && !hasItemAccess(itemKey)) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          openDmatPaymentModal(itemKey, () => {
-            el.click();
-          });
-        }
-      }, true);
-    });
+    // 3. Intercept dMAT Level / Official Exam Starts at document capture phase
+    const dmatStartSelectors = '#diff-card-easy, #diff-card-medium, #diff-card-hard, #diff-card-sim, #btn-start-easy, #btn-start-med, #btn-start-hard, #btn-start-sim, #btn-start-official, [data-start-set], [data-start-fig-set]';
+    document.addEventListener('click', (e) => {
+      const targetEl = e.target && e.target.closest ? e.target.closest(dmatStartSelectors) : null;
+      if (!targetEl) return;
+      if (!isLoggedIn()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        requireAuth(() => {
+          targetEl.click();
+        }, 'Please sign in to attend this dMAT test.');
+        return;
+      }
+      const itemKey = getItemKeyForElement(targetEl);
+      if (itemKey && !hasItemAccess(itemKey)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openDmatPaymentModal(itemKey, () => {
+          targetEl.click();
+        });
+      }
+    }, true);
 
     if (isDmatGated && isLoggedIn()) {
       refreshDmatLockBadges();
