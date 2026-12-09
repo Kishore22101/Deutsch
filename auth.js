@@ -10,6 +10,87 @@
   const STORAGE_KEY = 'learning_portal_user';
   const USERS_DB_KEY = 'learning_portal_registered_users';
   const CLIENT_ID_KEY = 'google_oauth_client_id';
+  const DEVICE_SESSION_KEY = 'learning_portal_device_session';
+
+  function getOrCreateDeviceSessionId(forceNew) {
+    if (!forceNew) {
+      const cur = localStorage.getItem(DEVICE_SESSION_KEY);
+      if (cur) return cur;
+    }
+    const id = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    try { localStorage.setItem(DEVICE_SESSION_KEY, id); } catch (e) {}
+    return id;
+  }
+
+  async function registerDeviceSession(email, sessionId) {
+    if (!email || !sessionId) return;
+    try {
+      await fetch('/api/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, sessionId, action: 'register' })
+      });
+    } catch (e) {}
+  }
+
+  let _forcedLogoutShown = false;
+  function handleForcedLogoutElsewhere() {
+    if (_forcedLogoutShown) return;
+    _forcedLogoutShown = true;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(DEVICE_SESSION_KEY);
+      localStorage.removeItem('dmat_unlocked_items_v2');
+      localStorage.removeItem('dmat_orders_cache_v1');
+    } catch (e) {}
+    updateHeaderUI();
+
+    const modal = document.createElement('div');
+    modal.className = 'auth-modal-backdrop active';
+    modal.style.zIndex = '100000';
+    modal.innerHTML = `
+      <div class="auth-modal-card" style="max-width:420px; text-align:center;">
+        <div class="auth-gate-icon" style="margin:0 auto 14px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </div>
+        <div style="display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); font-size:11px; font-weight:800; color:#fff; letter-spacing:0.06em; margin-bottom:12px;">
+          SESSION ENDED
+        </div>
+        <h2 class="auth-modal-title" style="margin-bottom:8px;">Signed In Elsewhere</h2>
+        <p class="auth-modal-subtitle" style="margin-bottom:20px;">
+          Your account was signed in on another device, so this device has been logged out.
+        </p>
+        <button type="button" id="btn-forced-relogin" class="auth-btn-google" style="width:100%; justify-content:center; background:#ffffff; color:#09090b; font-weight:800;">
+          <span>Continue</span>
+        </button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const btn = document.getElementById('btn-forced-relogin');
+    if (btn) btn.addEventListener('click', () => window.location.reload());
+  }
+
+  async function checkDeviceSession() {
+    const user = getUser();
+    if (!user || !user.email) return true;
+    const sessionId = localStorage.getItem(DEVICE_SESSION_KEY);
+    if (!sessionId) {
+      // Legacy session without device id: register one now
+      const newId = getOrCreateDeviceSessionId(true);
+      await registerDeviceSession(user.email, newId);
+      return true;
+    }
+    try {
+      const res = await fetch(`/api/session?email=${encodeURIComponent(user.email)}&sessionId=${encodeURIComponent(sessionId)}`);
+      if (!res.ok) return true;
+      const data = await res.json();
+      if (data && data.valid === false) {
+        handleForcedLogoutElsewhere();
+        return false;
+      }
+    } catch (e) {}
+    return true;
+  }
 
   /* ───── LOAD GOOGLE IDENTITY SERVICES ───── */
   function loadGoogleScript() {
@@ -633,9 +714,13 @@
 
   async function handleSuccessfulLogin(user) {
     saveUserSession(user);
+    const sessId = getOrCreateDeviceSessionId(true);
     try {
       await Promise.race([
-        syncOrdersFromServer(),
+        Promise.all([
+          registerDeviceSession(user && user.email, sessId),
+          syncOrdersFromServer()
+        ]),
         new Promise(resolve => setTimeout(resolve, 2500))
       ]);
     } catch (e) {}
@@ -1336,6 +1421,17 @@
     autoProtectFeatures();
     if (isLoggedIn()) {
       syncOrdersFromServer().catch(() => {});
+      checkDeviceSession().catch(() => {});
+      setInterval(() => {
+        if (isLoggedIn() && document.visibilityState === 'visible') {
+          checkDeviceSession().catch(() => {});
+        }
+      }, 15000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isLoggedIn()) {
+          checkDeviceSession().catch(() => {});
+        }
+      });
     }
   }
 

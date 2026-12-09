@@ -2748,7 +2748,8 @@ const server = http.createServer((req, res) => {
   const apiRoutes = {
     '/api/orders': './api/orders.js',
     '/api/create-order': './api/create-order.js',
-    '/api/verify-payment': './api/verify-payment.js'
+    '/api/verify-payment': './api/verify-payment.js',
+    '/api/session': './api/session.js'
   };
   if (apiRoutes[pathname]) {
     let rawBody = '';
