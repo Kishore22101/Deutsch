@@ -790,9 +790,24 @@
     }
   }
 
-  const DMAT_PAID_KEY = 'dmat_paid_unlock_v1';
+  const DMAT_UNLOCKED_KEY = 'dmat_unlocked_items_v2';
   const DMAT_ORDERS_KEY = 'dmat_orders_cache_v1';
-  const RAZORPAY_DMAT_URL = 'https://razorpay.me/@learningportal7544';
+
+  const DMAT_PRODUCTS = {
+    'figures:easy': { title: 'Figure Sequences – Easy', amount: 5 },
+    'figures:medium': { title: 'Figure Sequences – Medium', amount: 5 },
+    'figures:hard': { title: 'Figure Sequences – Hard', amount: 5 },
+    'figures:simulation': { title: 'Figure Sequences – Simulation', amount: 5 },
+    'math:easy': { title: 'Mathematic Equations – Easy', amount: 5 },
+    'math:medium': { title: 'Mathematic Equations – Medium', amount: 5 },
+    'math:hard': { title: 'Mathematic Equations – Hard', amount: 5 },
+    'math:simulation': { title: 'Mathematic Equations – Simulation', amount: 5 },
+    'latin:easy': { title: 'Latin Squares – Easy', amount: 5 },
+    'latin:medium': { title: 'Latin Squares – Medium', amount: 5 },
+    'latin:hard': { title: 'Latin Squares – Hard', amount: 5 },
+    'latin:simulation': { title: 'Latin Squares – Simulation', amount: 5 },
+    'official:exam': { title: 'Official Exam Pattern', amount: 10 }
+  };
 
   function getCachedOrders() {
     try {
@@ -801,55 +816,74 @@
     } catch (e) { return []; }
   }
 
+  function getUnlockedItemsSet() {
+    const user = getUser();
+    const set = new Set();
+    if (!user) return set;
+    try {
+      const raw = localStorage.getItem(DMAT_UNLOCKED_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (!user.email || !parsed.email || parsed.email.toLowerCase() === user.email.toLowerCase())) {
+          (parsed.items || []).forEach(k => set.add(k));
+        }
+      }
+    } catch (e) {}
+    getCachedOrders().forEach(o => {
+      if (o && o.status === 'paid' && (!user.email || !o.email || o.email.toLowerCase() === user.email.toLowerCase())) {
+        const k = o.itemKey || o.product;
+        if (k) set.add(k);
+      }
+    });
+    return set;
+  }
+
+  function hasItemAccess(itemKey) {
+    if (!isLoggedIn() || !itemKey) return false;
+    return getUnlockedItemsSet().has(itemKey);
+  }
+
   async function syncOrdersFromServer() {
     const user = getUser();
-    if (!user || !user.email) return { paid: hasDmatAccess(), orders: getCachedOrders() };
+    if (!user || !user.email) return { paid: false, paidItems: [], orders: getCachedOrders() };
     try {
       const res = await fetch(`/api/orders?email=${encodeURIComponent(user.email)}`);
-      if (!res.ok) return { paid: hasDmatAccess(), orders: getCachedOrders() };
+      if (!res.ok) return { paid: false, paidItems: Array.from(getUnlockedItemsSet()), orders: getCachedOrders() };
       const data = await res.json();
       if (data && Array.isArray(data.orders)) {
         try { localStorage.setItem(DMAT_ORDERS_KEY, JSON.stringify(data.orders)); } catch (e) {}
+        const items = Array.from(new Set(
+          data.orders.filter(o => o && o.status === 'paid').map(o => o.itemKey || o.product).filter(Boolean)
+        ));
+        try {
+          localStorage.setItem(DMAT_UNLOCKED_KEY, JSON.stringify({ email: user.email, items }));
+        } catch (e) {}
+        refreshDmatLockBadges();
       }
-      if (data && data.paid && data.orders && data.orders.length) {
-        saveDmatPayment(data.orders[0].paymentRef || 'verified', data.orders[0]);
-      }
-      return { paid: !!(data && data.paid), orders: (data && data.orders) || [] };
+      return { paid: !!(data && data.paid), paidItems: (data && data.paidItems) || [], orders: (data && data.orders) || [] };
     } catch (e) {
-      return { paid: hasDmatAccess(), orders: getCachedOrders() };
+      return { paid: false, paidItems: Array.from(getUnlockedItemsSet()), orders: getCachedOrders() };
     }
-  }
-
-  function hasDmatAccess() {
-    try {
-      const user = getUser();
-      if (!user) return false;
-      const raw = localStorage.getItem(DMAT_PAID_KEY);
-      if (!raw) return false;
-      const data = JSON.parse(raw);
-      if (data && data.paid === true) {
-        if (!user.email || !data.email) return true;
-        return data.email.toLowerCase() === user.email.toLowerCase();
-      }
-    } catch (e) {}
-    return false;
   }
 
   function saveDmatPayment(paymentRef, orderObj) {
     const user = getUser() || {};
-    localStorage.setItem(DMAT_PAID_KEY, JSON.stringify({
-      paid: true,
-      amount: 5,
-      currency: 'INR',
-      email: user.email || '',
-      name: user.name || '',
-      paymentRef: paymentRef,
-      unlockedAt: (orderObj && orderObj.createdAt) || new Date().toISOString()
-    }));
+    const itemKey = (orderObj && (orderObj.itemKey || orderObj.product)) || '';
+    if (itemKey) {
+      const set = getUnlockedItemsSet();
+      set.add(itemKey);
+      try {
+        localStorage.setItem(DMAT_UNLOCKED_KEY, JSON.stringify({
+          email: user.email || '',
+          items: Array.from(set)
+        }));
+      } catch (e) {}
+    }
     if (orderObj) {
-      const cur = getCachedOrders().filter(o => o.paymentRef !== orderObj.paymentRef);
+      const cur = getCachedOrders().filter(o => !(o.paymentRef === orderObj.paymentRef && (o.itemKey || o.product) === itemKey));
       try { localStorage.setItem(DMAT_ORDERS_KEY, JSON.stringify([orderObj, ...cur])); } catch (e) {}
     }
+    refreshDmatLockBadges();
   }
 
   async function openOrderHistoryModal() {
@@ -919,45 +953,117 @@
     });
   }
 
-  function renderDmatPaymentGate() {
-    const main = document.querySelector('main') || document.body;
+  function getModuleFromPath() {
+    const p = window.location.pathname.toLowerCase();
+    if (p.includes('figures.html')) return 'figures';
+    if (p.includes('math.html')) return 'math';
+    if (p.includes('latin.html')) return 'latin';
+    if (p.includes('official_exam.html')) return 'official';
+    return '';
+  }
+
+  function getItemKeyForElement(el) {
+    if (!el) return '';
+    const mod = getModuleFromPath();
+    if (!mod) return '';
+    if (el.id === 'btn-start-official' || mod === 'official') return 'official:exam';
+    if (el.id === 'btn-start-easy') return `${mod}:easy`;
+    if (el.id === 'btn-start-med') return `${mod}:medium`;
+    if (el.id === 'btn-start-hard') return `${mod}:hard`;
+    if (el.id === 'btn-start-sim') return `${mod}:simulation`;
+    const setAttr = (el.getAttribute('data-start-set') || el.getAttribute('data-start-fig-set') || '').toLowerCase();
+    if (setAttr.startsWith('easy')) return `${mod}:easy`;
+    if (setAttr.startsWith('med')) return `${mod}:medium`;
+    if (setAttr.startsWith('hard')) return `${mod}:hard`;
+    if (setAttr.startsWith('sim')) return `${mod}:simulation`;
+    return '';
+  }
+
+  function refreshDmatLockBadges() {
+    const mod = getModuleFromPath();
+    if (!mod) return;
+    const selectors = '#btn-start-easy, #btn-start-med, #btn-start-hard, #btn-start-sim, #btn-start-official, button[data-start-set], button[data-start-fig-set]';
+    document.querySelectorAll(selectors).forEach(btn => {
+      const key = getItemKeyForElement(btn);
+      const product = DMAT_PRODUCTS[key];
+      if (!product) return;
+      let tag = btn.querySelector('.dmat-lock-tag');
+      if (hasItemAccess(key)) {
+        if (tag) tag.remove();
+        return;
+      }
+      if (!tag) {
+        tag = document.createElement('span');
+        tag.className = 'dmat-lock-tag';
+        tag.style.cssText = 'display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:0.03em;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);color:inherit;vertical-align:middle;';
+        btn.appendChild(tag);
+      }
+      tag.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>₹${product.amount}</span>`;
+    });
+  }
+
+  function openDmatPaymentModal(itemKey, onSuccess) {
+    const product = DMAT_PRODUCTS[itemKey] || { title: 'dMAT Module', amount: 5 };
     const user = getUser() || {};
-    const gateHtml = `
-      <div class="auth-gate-wrapper" style="max-width:460px; margin:48px auto; text-align:center;">
-        <div class="auth-gate-icon">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </div>
-        <div style="display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); font-size:11px; font-weight:800; color:#fff; margin-bottom:12px;">
-          ONE-TIME ACCESS · ₹5
-        </div>
-        <h2 class="auth-gate-title">Unlock dMAT Modules (₹5)</h2>
-        <p class="auth-gate-desc">Pay ₹5 once via Razorpay to unlock <strong>Figure Sequences, Mathematic Equations, Latin Squares</strong> &amp; <strong>Official Exam</strong>${user.email ? ` for <strong>${escapeHtml(user.email)}</strong>` : ''}.</p>
 
-        <div style="max-width:320px; margin:0 auto;">
-          <div id="dmat-pay-error" style="color:#ef4444; font-size:12px; font-weight:600; margin-bottom:10px; display:none;"></div>
-          <button type="button" id="btn-pay-razorpay-checkout" class="auth-btn-google" style="width:100%; justify-content:center; background:#ffffff; color:#09090b; font-weight:800;">
-            <span>Pay ₹5 with Razorpay →</span>
-          </button>
+    let backdrop = document.getElementById('portal-dmat-pay-modal');
+    if (backdrop) backdrop.remove();
+
+    backdrop = document.createElement('div');
+    backdrop.id = 'portal-dmat-pay-modal';
+    backdrop.className = 'auth-modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="auth-modal-card" style="max-width:440px; text-align:center;">
+        <button type="button" class="auth-modal-close" id="btn-close-dmat-pay" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+
+        <div class="auth-gate-icon" style="margin:0 auto 14px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
 
-        <div style="margin-top:18px;">
-          <a href="dmat.html" style="color:#94a3b8; font-size:13px; text-decoration:none;">← Back to dMAT Hub</a>
+        <div style="display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); font-size:11px; font-weight:800; color:#ffffff; letter-spacing:0.06em; margin-bottom:12px;">
+          LIFETIME ACCESS · ₹${product.amount}
         </div>
+
+        <h2 class="auth-modal-title" style="margin-bottom:8px;">Unlock ${escapeHtml(product.title)}</h2>
+        <p class="auth-modal-subtitle" style="margin-bottom:20px;">
+          Pay ₹${product.amount} once via Razorpay for <strong>lifetime access</strong> to <strong>${escapeHtml(product.title)}</strong>${user.email ? ` for <strong>${escapeHtml(user.email)}</strong>` : ''}.
+        </p>
+
+        <div id="dmat-pay-error" style="display:none; align-items:center; gap:10px; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.28); border-radius:10px; padding:10px 14px; color:#fca5a5; font-size:12.5px; font-weight:600; text-align:left; margin-bottom:14px; line-height:1.4;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="dmat-pay-error-text"></span>
+        </div>
+
+        <button type="button" id="btn-pay-razorpay-checkout" class="auth-btn-google" style="width:100%; justify-content:center; background:#ffffff; color:#09090b; font-weight:800;">
+          <span>Pay ₹${product.amount} with Razorpay →</span>
+        </button>
+
+        <p style="font-size:11px; color:#71717a; margin:14px 0 0;">
+          Synced to your account across all devices
+        </p>
       </div>
     `;
-    main.innerHTML = gateHtml;
+    document.body.appendChild(backdrop);
+    requestAnimationFrame(() => backdrop.classList.add('active'));
 
-    // Auto-check server orders in case user already paid on another device
-    syncOrdersFromServer().then(res => {
-      if (res && res.paid) window.location.reload();
-    }).catch(() => {});
+    const closePayModal = () => {
+      backdrop.classList.remove('active');
+      setTimeout(() => { if (backdrop.parentNode) backdrop.remove(); }, 200);
+    };
+
+    const closeBtn = document.getElementById('btn-close-dmat-pay');
+    if (closeBtn) closeBtn.addEventListener('click', closePayModal);
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closePayModal(); });
 
     const btnPay = document.getElementById('btn-pay-razorpay-checkout');
     const errBox = document.getElementById('dmat-pay-error');
+    const errText = document.getElementById('dmat-pay-error-text');
     const showPayError = (msg) => {
-      if (errBox) {
-        errBox.textContent = msg;
-        errBox.style.display = 'block';
+      if (errBox && errText) {
+        errText.textContent = msg;
+        errBox.style.display = 'flex';
       }
     };
 
@@ -977,7 +1083,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              amount: 500,
+              amount: product.amount * 100,
               currency: 'INR',
               receipt: `dmat_${Date.now()}`
             })
@@ -992,7 +1098,7 @@
             amount: orderData.amount,
             currency: orderData.currency || 'INR',
             name: 'Learning Portal',
-            description: 'dMAT Modules (Figures, Math, Latin & Official)',
+            description: `${product.title} (Lifetime Access)`,
             order_id: orderData.order_id,
             prefill: {
               name: user.name || '',
@@ -1002,8 +1108,8 @@
             modal: {
               ondismiss: () => {
                 btnPay.disabled = false;
-                btnPay.innerHTML = '<span>Pay ₹5 with Razorpay →</span>';
-                showPayError('Payment cancelled. Click Pay ₹5 with Razorpay to try again.');
+                btnPay.innerHTML = `<span>Pay ₹${product.amount} with Razorpay →</span>`;
+                showPayError(`Payment cancelled. Click Pay ₹${product.amount} with Razorpay to try again.`);
               }
             },
             handler: async (response) => {
@@ -1032,7 +1138,10 @@
                     body: JSON.stringify({
                       email: user.email || '',
                       name: user.name || '',
-                      paymentRef: response.razorpay_payment_id
+                      paymentRef: response.razorpay_payment_id,
+                      itemKey,
+                      title: product.title,
+                      amount: product.amount
                     })
                   });
                   if (r.ok) {
@@ -1045,17 +1154,21 @@
                   id: response.razorpay_order_id || `ord_${Date.now()}`,
                   email: user.email || '',
                   name: user.name || '',
-                  title: 'dMAT Modules (Figures, Math, Latin & Official)',
-                  amount: 5,
+                  itemKey,
+                  product: itemKey,
+                  title: product.title,
+                  amount: product.amount,
                   currency: 'INR',
                   paymentRef: response.razorpay_payment_id,
                   status: 'paid',
                   createdAt: new Date().toISOString()
                 });
-                window.location.reload();
+
+                closePayModal();
+                if (typeof onSuccess === 'function') onSuccess();
               } catch (err) {
                 btnPay.disabled = false;
-                btnPay.innerHTML = '<span>Pay ₹5 with Razorpay →</span>';
+                btnPay.innerHTML = `<span>Pay ₹${product.amount} with Razorpay →</span>`;
                 showPayError(err.message || 'Verification failed. Contact support.');
               }
             }
@@ -1064,14 +1177,14 @@
           const rzp = new window.Razorpay(options);
           rzp.on('payment.failed', (resp) => {
             btnPay.disabled = false;
-            btnPay.innerHTML = '<span>Pay ₹5 with Razorpay →</span>';
+            btnPay.innerHTML = `<span>Pay ₹${product.amount} with Razorpay →</span>`;
             const reason = (resp && resp.error && (resp.error.description || resp.error.reason)) || 'Payment failed.';
             showPayError(reason);
           });
           rzp.open();
         } catch (err) {
           btnPay.disabled = false;
-          btnPay.innerHTML = '<span>Pay ₹5 with Razorpay →</span>';
+          btnPay.innerHTML = `<span>Pay ₹${product.amount} with Razorpay →</span>`;
           showPayError(err.message || 'Unable to start Razorpay Checkout.');
         }
       });
@@ -1087,10 +1200,6 @@
     const isDmatGated = path.includes('math.html') || path.includes('figures.html') || path.includes('latin.html') || path.includes('official_exam.html');
     if ((isGermanGated || isDmatGated) && !isLoggedIn()) {
       renderPageGateScreen();
-      return;
-    }
-    if (isDmatGated && isLoggedIn() && !hasDmatAccess()) {
-      renderDmatPaymentGate();
       return;
     }
 
@@ -1110,33 +1219,33 @@
       }
     });
 
-    // 3. Intercept dMAT Test Starts
-    document.querySelectorAll('[data-start-set], [data-start-fig-set]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+    // 3. Intercept dMAT Level / Official Exam Starts (Per-level ₹5 / Official ₹10 Lifetime)
+    const dmatStartSelectors = '#btn-start-easy, #btn-start-med, #btn-start-hard, #btn-start-sim, #btn-start-official, [data-start-set], [data-start-fig-set]';
+    document.querySelectorAll(dmatStartSelectors).forEach(el => {
+      el.addEventListener('click', (e) => {
         if (!isLoggedIn()) {
           e.preventDefault();
           e.stopImmediatePropagation();
           requireAuth(() => {
-            btn.click();
+            el.click();
           }, 'Please sign in to attend this dMAT test.');
+          return;
+        }
+        const itemKey = getItemKeyForElement(el);
+        if (itemKey && !hasItemAccess(itemKey)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          openDmatPaymentModal(itemKey, () => {
+            el.click();
+          });
         }
       }, true);
     });
 
-    ['btn-start-easy', 'btn-start-med', 'btn-start-hard', 'btn-start-sim'].forEach(id => {
-      const btn = document.getElementById(id);
-      if (btn) {
-        btn.addEventListener('click', (e) => {
-          if (!isLoggedIn()) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            requireAuth(() => {
-              btn.click();
-            }, 'Please sign in to attend dMAT practice sets.');
-          }
-        }, true);
-      }
-    });
+    if (isDmatGated && isLoggedIn()) {
+      refreshDmatLockBadges();
+      syncOrdersFromServer().catch(() => {});
+    }
 
     prefillCandidateInputs();
   }

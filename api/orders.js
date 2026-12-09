@@ -58,11 +58,13 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const email = String((req.query && req.query.email) || '').trim().toLowerCase();
     if (!email) {
-      return res.status(400).json({ error: 'email is required', paid: false, orders: [] });
+      return res.status(400).json({ error: 'email is required', paid: false, paidItems: [], orders: [] });
     }
     const orders = await kvGetOrders(`orders:${email}`);
-    const paid = orders.some(o => o && o.status === 'paid');
-    return res.status(200).json({ paid, orders, kvConfigured: !!getKvConfig() });
+    const paidOrders = orders.filter(o => o && o.status === 'paid');
+    const paidItems = Array.from(new Set(paidOrders.map(o => o.itemKey || o.product || 'dmat_all').filter(Boolean)));
+    const paid = paidOrders.length > 0;
+    return res.status(200).json({ paid, paidItems, orders, kvConfigured: !!getKvConfig() });
   }
 
   if (req.method === 'POST') {
@@ -73,24 +75,29 @@ module.exports = async function handler(req, res) {
       const email = String((body && body.email) || '').trim().toLowerCase();
       const name = String((body && body.name) || '').trim();
       const paymentRef = String((body && body.paymentRef) || '').trim();
+      const itemKey = String((body && body.itemKey) || 'dmat_all').trim();
+      const title = String((body && body.title) || 'dMAT Module').trim();
+      const amount = Number(body && body.amount) || (itemKey === 'official:exam' ? 10 : 5);
 
       if (!email) return res.status(400).json({ error: 'email is required' });
       if (paymentRef.length < 6) return res.status(400).json({ error: 'Valid paymentRef (min 6 chars) is required' });
 
       const emailKey = `orders:${email}`;
       const existing = await kvGetOrders(emailKey);
-      const duplicate = existing.find(o => o.paymentRef === paymentRef);
+      const duplicate = existing.find(o => o.paymentRef === paymentRef && (o.itemKey || o.product) === itemKey);
       if (duplicate) {
-        return res.status(200).json({ success: true, paid: true, order: duplicate, orders: existing, kvConfigured: !!getKvConfig() });
+        const paidItems = Array.from(new Set(existing.filter(o => o && o.status === 'paid').map(o => o.itemKey || o.product || 'dmat_all')));
+        return res.status(200).json({ success: true, paid: true, paidItems, order: duplicate, orders: existing, kvConfigured: !!getKvConfig() });
       }
 
       const order = {
         id: `ord_${Date.now()}`,
         email,
         name,
-        product: 'dmat_all',
-        title: 'dMAT Modules (Figures, Math, Latin & Official)',
-        amount: 5,
+        itemKey,
+        product: itemKey,
+        title,
+        amount,
         currency: 'INR',
         paymentRef,
         status: 'paid',
@@ -99,10 +106,12 @@ module.exports = async function handler(req, res) {
 
       const updated = [order, ...existing];
       await kvSaveOrders(emailKey, updated);
+      const paidItems = Array.from(new Set(updated.filter(o => o && o.status === 'paid').map(o => o.itemKey || o.product || 'dmat_all')));
 
       return res.status(200).json({
         success: true,
         paid: true,
+        paidItems,
         order,
         orders: updated,
         kvConfigured: !!getKvConfig()
