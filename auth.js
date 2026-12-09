@@ -149,7 +149,7 @@
           <p class="auth-modal-subtitle" id="auth-modal-subtitle">Log in to attend dMAT tests and access German learning, practice &amp; assessments.</p>
         </div>
 
-        <!-- VIEW 1: Main Action Button (Continue with Google only) -->
+        <!-- VIEW 1: Main Action Buttons (Google + Email) -->
         <div class="auth-view" id="auth-view-main">
           <div class="auth-error-banner" id="auth-main-error"></div>
 
@@ -164,6 +164,18 @@
               </svg>
               <span>Continue with Google</span>
             </button>
+
+            <div class="auth-divider"><span>OR</span></div>
+
+            <!-- Continue with Email Button -->
+            <button type="button" class="auth-btn-email" id="btn-auth-email">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <span>Continue with Email</span>
+            </button>
+          </div>
+
+          <div style="text-align:center; margin-top:16px; font-size:12px; color:#94a3b8;">
+            Already have an account? <button type="button" id="link-auth-login" style="background:none;border:none;color:#ffffff;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">Log in</button>
           </div>
         </div>
 
@@ -889,6 +901,24 @@
     `).join('');
   }
 
+  function loadRazorpayScript() {
+    if (window.Razorpay) return Promise.resolve(true);
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(true));
+        existing.addEventListener('error', () => reject(new Error('Failed to load Razorpay Checkout SDK.')));
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      s.async = true;
+      s.onload = () => resolve(true);
+      s.onerror = () => reject(new Error('Failed to load Razorpay Checkout SDK.'));
+      document.head.appendChild(s);
+    });
+  }
+
   function renderDmatPaymentGate() {
     const main = document.querySelector('main') || document.body;
     const user = getUser() || {};
@@ -903,18 +933,10 @@
         <h2 class="auth-gate-title">Unlock dMAT Modules (₹5)</h2>
         <p class="auth-gate-desc">Pay ₹5 once via Razorpay to unlock <strong>Figure Sequences, Mathematic Equations, Latin Squares</strong> &amp; <strong>Official Exam</strong>${user.email ? ` for <strong>${escapeHtml(user.email)}</strong>` : ''}.</p>
 
-        <a href="${RAZORPAY_DMAT_URL}" target="_blank" rel="noopener" class="auth-btn-google" style="max-width:320px; margin:0 auto 14px; text-decoration:none; justify-content:center; background:#ffffff; color:#09090b; font-weight:800;">
-          <span>Pay ₹5 with Razorpay →</span>
-        </a>
-
-        <div style="max-width:320px; margin:16px auto 0; text-align:left;">
-          <label for="input-razorpay-ref" style="display:block; font-size:11px; font-weight:700; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">
-            After Payment, Enter Razorpay Payment ID / UTR:
-          </label>
-          <input type="text" id="input-razorpay-ref" class="auth-input" placeholder="e.g. pay_Q123456789 or UPI Ref" style="margin-bottom:10px;"/>
-          <div id="dmat-pay-error" style="color:#ef4444; font-size:12px; font-weight:600; margin-bottom:8px; display:none;"></div>
-          <button type="button" class="auth-btn-email" id="btn-verify-dmat-pay" style="width:100%;">
-            Unlock Access →
+        <div style="max-width:320px; margin:0 auto;">
+          <div id="dmat-pay-error" style="color:#ef4444; font-size:12px; font-weight:600; margin-bottom:10px; display:none;"></div>
+          <button type="button" id="btn-pay-razorpay-checkout" class="auth-btn-google" style="width:100%; justify-content:center; background:#ffffff; color:#09090b; font-weight:800;">
+            <span>Pay ₹5 with Razorpay →</span>
           </button>
         </div>
 
@@ -930,49 +952,129 @@
       if (res && res.paid) window.location.reload();
     }).catch(() => {});
 
-    const btnVerify = document.getElementById('btn-verify-dmat-pay');
-    const inpRef = document.getElementById('input-razorpay-ref');
+    const btnPay = document.getElementById('btn-pay-razorpay-checkout');
     const errBox = document.getElementById('dmat-pay-error');
-    if (btnVerify && inpRef) {
-      const unlock = async () => {
-        const ref = inpRef.value.trim();
-        if (ref.length < 6) {
-          if (errBox) {
-            errBox.textContent = 'Please enter a valid Razorpay Payment ID or UTR (min 6 characters).';
-            errBox.style.display = 'block';
-          }
-          inpRef.focus();
-          return;
-        }
-        btnVerify.disabled = true;
-        btnVerify.textContent = 'Verifying & Saving...';
-        let savedOrder = null;
+    const showPayError = (msg) => {
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+      }
+    };
+
+    if (btnPay) {
+      btnPay.addEventListener('click', async () => {
+        if (errBox) errBox.style.display = 'none';
+        btnPay.disabled = true;
+        btnPay.innerHTML = '<span>Opening Razorpay...</span>';
+
         try {
-          const r = await fetch('/api/orders', {
+          if (window.location.protocol === 'file:') {
+            throw new Error('Please run "node server.js" and open http://localhost:3000 (not file://) to test Razorpay.');
+          }
+          await loadRazorpayScript();
+
+          const orderRes = await fetch('/api/create-order', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: user.email || '', name: user.name || '', paymentRef: ref })
+            body: JSON.stringify({
+              amount: 500,
+              currency: 'INR',
+              receipt: `dmat_${Date.now()}`
+            })
           });
-          if (r.ok) {
-            const d = await r.json();
-            if (d && d.order) savedOrder = d.order;
+          const orderData = await orderRes.json().catch(() => ({}));
+          if (!orderRes.ok || !orderData.order_id) {
+            throw new Error(orderData.error || 'Could not initialize payment order.');
           }
-        } catch (e) {}
-        saveDmatPayment(ref, savedOrder || {
-          id: `ord_${Date.now()}`,
-          email: user.email || '',
-          name: user.name || '',
-          title: 'dMAT Modules (Figures, Math, Latin & Official)',
-          amount: 5,
-          currency: 'INR',
-          paymentRef: ref,
-          status: 'paid',
-          createdAt: new Date().toISOString()
-        });
-        window.location.reload();
-      };
-      btnVerify.addEventListener('click', unlock);
-      inpRef.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(); });
+
+          const options = {
+            key: orderData.key_id,
+            amount: orderData.amount,
+            currency: orderData.currency || 'INR',
+            name: 'Learning Portal',
+            description: 'dMAT Modules (Figures, Math, Latin & Official)',
+            order_id: orderData.order_id,
+            prefill: {
+              name: user.name || '',
+              email: user.email || ''
+            },
+            theme: { color: '#09090b' },
+            modal: {
+              ondismiss: () => {
+                btnPay.disabled = false;
+                btnPay.innerHTML = '<span>Pay ₹5 with Razorpay →</span>';
+                showPayError('Payment cancelled. Click Pay ₹5 with Razorpay to try again.');
+              }
+            },
+            handler: async (response) => {
+              btnPay.disabled = true;
+              btnPay.innerHTML = '<span>Verifying Payment...</span>';
+              try {
+                const verifyRes = await fetch('/api/verify-payment', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature
+                  })
+                });
+                const verifyData = await verifyRes.json().catch(() => ({}));
+                if (!verifyRes.ok || !verifyData.verified) {
+                  throw new Error(verifyData.error || 'Payment signature verification failed.');
+                }
+
+                let savedOrder = null;
+                try {
+                  const r = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      email: user.email || '',
+                      name: user.name || '',
+                      paymentRef: response.razorpay_payment_id
+                    })
+                  });
+                  if (r.ok) {
+                    const d = await r.json();
+                    if (d && d.order) savedOrder = d.order;
+                  }
+                } catch (e) {}
+
+                saveDmatPayment(response.razorpay_payment_id, savedOrder || {
+                  id: response.razorpay_order_id || `ord_${Date.now()}`,
+                  email: user.email || '',
+                  name: user.name || '',
+                  title: 'dMAT Modules (Figures, Math, Latin & Official)',
+                  amount: 5,
+                  currency: 'INR',
+                  paymentRef: response.razorpay_payment_id,
+                  status: 'paid',
+                  createdAt: new Date().toISOString()
+                });
+                window.location.reload();
+              } catch (err) {
+                btnPay.disabled = false;
+                btnPay.innerHTML = '<span>Pay ₹5 with Razorpay →</span>';
+                showPayError(err.message || 'Verification failed. Contact support.');
+              }
+            }
+          };
+
+          const rzp = new window.Razorpay(options);
+          rzp.on('payment.failed', (resp) => {
+            btnPay.disabled = false;
+            btnPay.innerHTML = '<span>Pay ₹5 with Razorpay →</span>';
+            const reason = (resp && resp.error && (resp.error.description || resp.error.reason)) || 'Payment failed.';
+            showPayError(reason);
+          });
+          rzp.open();
+        } catch (err) {
+          btnPay.disabled = false;
+          btnPay.innerHTML = '<span>Pay ₹5 with Razorpay →</span>';
+          showPayError(err.message || 'Unable to start Razorpay Checkout.');
+        }
+      });
     }
   }
 

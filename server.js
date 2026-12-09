@@ -3,6 +3,18 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
+// Load .env for local development if present
+try {
+  const envPath = path.join(__dirname, '.env');
+  if (fs.existsSync(envPath)) {
+    fs.readFileSync(envPath, 'utf8').split(/\r?\n/).forEach(line => {
+      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+      if (m && !process.env[m[1]]) {
+        process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+      }
+    });
+  }
+} catch (e) {}
 const BASE_DIR = __dirname; // Deutsch folder
 
 const MIME_TYPES = {
@@ -2729,6 +2741,46 @@ const server = http.createServer((req, res) => {
 
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ submissions: localSubmissionsMemory }));
+    return;
+  }
+
+  // Delegate Vercel serverless routes (/api/orders, /api/create-order, /api/verify-payment)
+  const apiRoutes = {
+    '/api/orders': './api/orders.js',
+    '/api/create-order': './api/create-order.js',
+    '/api/verify-payment': './api/verify-payment.js'
+  };
+  if (apiRoutes[pathname]) {
+    let rawBody = '';
+    req.on('data', chunk => { rawBody += chunk; });
+    req.on('end', async () => {
+      try {
+        req.body = rawBody ? JSON.parse(rawBody) : {};
+      } catch (e) {
+        req.body = rawBody;
+      }
+      req.query = Object.fromEntries(parsedUrl.searchParams.entries());
+      const wrappedRes = {
+        _status: 200,
+        setHeader: (k, v) => res.setHeader(k, v),
+        status(code) { this._status = code; return this; },
+        json(obj) {
+          res.writeHead(this._status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(obj));
+        },
+        end(data) {
+          res.writeHead(this._status);
+          res.end(data);
+        }
+      };
+      try {
+        const handler = require(apiRoutes[pathname]);
+        await handler(req, wrappedRes);
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message || 'Internal server error' }));
+      }
+    });
     return;
   }
 
