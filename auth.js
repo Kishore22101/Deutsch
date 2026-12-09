@@ -710,6 +710,11 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
               <span>Edit Name</span>
             </button>
+            <!-- Order History -->
+            <button type="button" class="user-dropdown-item" id="btn-header-orders">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              <span>Order History</span>
+            </button>
             <button type="button" class="user-dropdown-item logout-item" id="btn-header-logout">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               <span>Sign Out</span>
@@ -721,6 +726,7 @@
       const trigger = document.getElementById('user-profile-trigger');
       const menu = document.getElementById('user-dropdown-menu');
       const editNameBtn = document.getElementById('btn-header-edit-name');
+      const ordersBtn = document.getElementById('btn-header-orders');
       const logoutBtn = document.getElementById('btn-header-logout');
 
       if (trigger && menu) {
@@ -742,6 +748,14 @@
         });
       }
 
+      if (ordersBtn) {
+        ordersBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          menu.classList.remove('show');
+          openOrderHistoryModal();
+        });
+      }
+
       if (logoutBtn) {
         logoutBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -752,7 +766,34 @@
   }
 
   const DMAT_PAID_KEY = 'dmat_paid_unlock_v1';
+  const DMAT_ORDERS_KEY = 'dmat_orders_cache_v1';
   const RAZORPAY_DMAT_URL = 'https://razorpay.me/@learningportal7544/5';
+
+  function getCachedOrders() {
+    try {
+      const raw = localStorage.getItem(DMAT_ORDERS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+
+  async function syncOrdersFromServer() {
+    const user = getUser();
+    if (!user || !user.email) return { paid: hasDmatAccess(), orders: getCachedOrders() };
+    try {
+      const res = await fetch(`/api/orders?email=${encodeURIComponent(user.email)}`);
+      if (!res.ok) return { paid: hasDmatAccess(), orders: getCachedOrders() };
+      const data = await res.json();
+      if (data && Array.isArray(data.orders)) {
+        try { localStorage.setItem(DMAT_ORDERS_KEY, JSON.stringify(data.orders)); } catch (e) {}
+      }
+      if (data && data.paid && data.orders && data.orders.length) {
+        saveDmatPayment(data.orders[0].paymentRef || 'verified', data.orders[0]);
+      }
+      return { paid: !!(data && data.paid), orders: (data && data.orders) || [] };
+    } catch (e) {
+      return { paid: hasDmatAccess(), orders: getCachedOrders() };
+    }
+  }
 
   function hasDmatAccess() {
     try {
@@ -769,7 +810,7 @@
     return false;
   }
 
-  function saveDmatPayment(paymentRef) {
+  function saveDmatPayment(paymentRef, orderObj) {
     const user = getUser() || {};
     localStorage.setItem(DMAT_PAID_KEY, JSON.stringify({
       paid: true,
@@ -778,8 +819,61 @@
       email: user.email || '',
       name: user.name || '',
       paymentRef: paymentRef,
-      unlockedAt: new Date().toISOString()
+      unlockedAt: (orderObj && orderObj.createdAt) || new Date().toISOString()
     }));
+    if (orderObj) {
+      const cur = getCachedOrders().filter(o => o.paymentRef !== orderObj.paymentRef);
+      try { localStorage.setItem(DMAT_ORDERS_KEY, JSON.stringify([orderObj, ...cur])); } catch (e) {}
+    }
+  }
+
+  async function openOrderHistoryModal() {
+    let backdrop = document.getElementById('portal-orders-modal');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'portal-orders-modal';
+      backdrop.className = 'auth-modal-backdrop';
+      backdrop.innerHTML = `
+        <div class="auth-modal-card" style="max-width:460px;">
+          <button type="button" class="auth-modal-close" id="btn-close-orders-modal" aria-label="Close">✕</button>
+          <div class="auth-modal-header" style="margin-bottom:14px;">
+            <div class="auth-modal-badge">Order History</div>
+            <h2 class="auth-modal-title">Your Purchases</h2>
+            <p class="auth-modal-subtitle" id="orders-modal-sub">Synced across all your devices</p>
+          </div>
+          <div id="orders-modal-body" style="max-height:320px; overflow-y:auto;"></div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+      const closeBtn = document.getElementById('btn-close-orders-modal');
+      if (closeBtn) closeBtn.addEventListener('click', () => backdrop.classList.remove('active'));
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('active'); });
+    }
+    const body = document.getElementById('orders-modal-body');
+    if (body) body.innerHTML = `<div style="text-align:center;color:#a1a1aa;padding:18px;font-size:13px;">Loading order history...</div>`;
+    backdrop.classList.add('active');
+
+    const { orders } = await syncOrdersFromServer();
+    const user = getUser() || {};
+    const list = (orders || []).filter(o => !user.email || !o.email || o.email.toLowerCase() === user.email.toLowerCase());
+    if (!body) return;
+    if (!list.length) {
+      body.innerHTML = `<div style="text-align:center;color:#71717a;padding:22px;font-size:13px;">No orders found for ${escapeHtml(user.email || 'this account')}.</div>`;
+      return;
+    }
+    body.innerHTML = list.map(o => `
+      <div style="background:#141416;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div style="font-size:14px;font-weight:800;color:#fff;">${escapeHtml(o.title || 'dMAT Modules')}</div>
+          <div style="font-size:11px;color:#a1a1aa;margin-top:3px;">Ref: ${escapeHtml(o.paymentRef || '—')}</div>
+          <div style="font-size:11px;color:#71717a;margin-top:2px;">${o.createdAt ? new Date(o.createdAt).toLocaleString() : ''}</div>
+        </div>
+        <div style="text-align:right;shrink:0;">
+          <div style="font-size:15px;font-weight:900;color:#fff;">₹${o.amount || 5}</div>
+          <span style="display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.15);color:#10b981;font-size:10px;font-weight:800;text-transform:uppercase;">Paid</span>
+        </div>
+      </div>
+    `).join('');
   }
 
   function renderDmatPaymentGate() {
@@ -818,11 +912,16 @@
     `;
     main.innerHTML = gateHtml;
 
+    // Auto-check server orders in case user already paid on another device
+    syncOrdersFromServer().then(res => {
+      if (res && res.paid) window.location.reload();
+    }).catch(() => {});
+
     const btnVerify = document.getElementById('btn-verify-dmat-pay');
     const inpRef = document.getElementById('input-razorpay-ref');
     const errBox = document.getElementById('dmat-pay-error');
     if (btnVerify && inpRef) {
-      const unlock = () => {
+      const unlock = async () => {
         const ref = inpRef.value.trim();
         if (ref.length < 6) {
           if (errBox) {
@@ -832,7 +931,31 @@
           inpRef.focus();
           return;
         }
-        saveDmatPayment(ref);
+        btnVerify.disabled = true;
+        btnVerify.textContent = 'Verifying & Saving...';
+        let savedOrder = null;
+        try {
+          const r = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: user.email || '', name: user.name || '', paymentRef: ref })
+          });
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.order) savedOrder = d.order;
+          }
+        } catch (e) {}
+        saveDmatPayment(ref, savedOrder || {
+          id: `ord_${Date.now()}`,
+          email: user.email || '',
+          name: user.name || '',
+          title: 'dMAT Modules (Figures, Math, Latin & Official)',
+          amount: 5,
+          currency: 'INR',
+          paymentRef: ref,
+          status: 'paid',
+          createdAt: new Date().toISOString()
+        });
         window.location.reload();
       };
       btnVerify.addEventListener('click', unlock);
@@ -971,6 +1094,9 @@
     createModalHtml();
     updateHeaderUI();
     autoProtectFeatures();
+    if (isLoggedIn()) {
+      syncOrdersFromServer().catch(() => {});
+    }
   }
 
   if (document.readyState === 'loading') {
