@@ -149,12 +149,12 @@
           <p class="auth-modal-subtitle" id="auth-modal-subtitle">Log in to attend dMAT tests and access German learning, practice &amp; assessments.</p>
         </div>
 
-        <!-- VIEW 1: Main Action Buttons (Continue with Google / OR / Continue with Email) -->
+        <!-- VIEW 1: Main Action Button (Continue with Google only) -->
         <div class="auth-view" id="auth-view-main">
           <div class="auth-error-banner" id="auth-main-error"></div>
 
           <div class="auth-actions-group">
-            <!-- 1. Continue with Real Google Account Button -->
+            <!-- Continue with Real Google Account Button -->
             <button type="button" class="auth-btn-google" id="btn-auth-google">
               <svg class="auth-google-icon" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -164,22 +164,6 @@
               </svg>
               <span>Continue with Google</span>
             </button>
-
-            <!-- 2. Divider OR -->
-            <div class="auth-divider">
-              <span>OR</span>
-            </div>
-
-            <!-- 3. Continue with Email Button -->
-            <button type="button" class="auth-btn-email" id="btn-auth-email">
-              <span>Continue with Email</span>
-            </button>
-          </div>
-
-          <!-- Bottom Prompt -->
-          <div class="auth-modal-footer">
-            <span>Already have an account? </span>
-            <span class="auth-link-login" id="link-auth-login">Log in</span>
           </div>
         </div>
 
@@ -767,6 +751,95 @@
     }
   }
 
+  const DMAT_PAID_KEY = 'dmat_paid_unlock_v1';
+  const RAZORPAY_DMAT_URL = 'https://razorpay.me/@learningportal7544/5';
+
+  function hasDmatAccess() {
+    try {
+      const user = getUser();
+      if (!user) return false;
+      const raw = localStorage.getItem(DMAT_PAID_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (data && data.paid === true) {
+        if (!user.email || !data.email) return true;
+        return data.email.toLowerCase() === user.email.toLowerCase();
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function saveDmatPayment(paymentRef) {
+    const user = getUser() || {};
+    localStorage.setItem(DMAT_PAID_KEY, JSON.stringify({
+      paid: true,
+      amount: 5,
+      currency: 'INR',
+      email: user.email || '',
+      name: user.name || '',
+      paymentRef: paymentRef,
+      unlockedAt: new Date().toISOString()
+    }));
+  }
+
+  function renderDmatPaymentGate() {
+    const main = document.querySelector('main') || document.body;
+    const user = getUser() || {};
+    const gateHtml = `
+      <div class="auth-gate-wrapper" style="max-width:460px; margin:48px auto; text-align:center;">
+        <div class="auth-gate-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div style="display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); font-size:11px; font-weight:800; color:#fff; margin-bottom:12px;">
+          ONE-TIME ACCESS · ₹5
+        </div>
+        <h2 class="auth-gate-title">Unlock dMAT Modules (₹5)</h2>
+        <p class="auth-gate-desc">Pay ₹5 once via Razorpay to unlock <strong>Figure Sequences, Mathematic Equations, Latin Squares</strong> &amp; <strong>Official Exam</strong>${user.email ? ` for <strong>${escapeHtml(user.email)}</strong>` : ''}.</p>
+
+        <a href="${RAZORPAY_DMAT_URL}" target="_blank" rel="noopener" class="auth-btn-google" style="max-width:320px; margin:0 auto 14px; text-decoration:none; justify-content:center; background:#ffffff; color:#09090b; font-weight:800;">
+          <span>Pay ₹5 with Razorpay →</span>
+        </a>
+
+        <div style="max-width:320px; margin:16px auto 0; text-align:left;">
+          <label for="input-razorpay-ref" style="display:block; font-size:11px; font-weight:700; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">
+            After Payment, Enter Razorpay Payment ID / UTR:
+          </label>
+          <input type="text" id="input-razorpay-ref" class="auth-input" placeholder="e.g. pay_Q123456789 or UPI Ref" style="margin-bottom:10px;"/>
+          <div id="dmat-pay-error" style="color:#ef4444; font-size:12px; font-weight:600; margin-bottom:8px; display:none;"></div>
+          <button type="button" class="auth-btn-email" id="btn-verify-dmat-pay" style="width:100%;">
+            Unlock Access →
+          </button>
+        </div>
+
+        <div style="margin-top:18px;">
+          <a href="dmat.html" style="color:#94a3b8; font-size:13px; text-decoration:none;">← Back to dMAT Hub</a>
+        </div>
+      </div>
+    `;
+    main.innerHTML = gateHtml;
+
+    const btnVerify = document.getElementById('btn-verify-dmat-pay');
+    const inpRef = document.getElementById('input-razorpay-ref');
+    const errBox = document.getElementById('dmat-pay-error');
+    if (btnVerify && inpRef) {
+      const unlock = () => {
+        const ref = inpRef.value.trim();
+        if (ref.length < 6) {
+          if (errBox) {
+            errBox.textContent = 'Please enter a valid Razorpay Payment ID or UTR (min 6 characters).';
+            errBox.style.display = 'block';
+          }
+          inpRef.focus();
+          return;
+        }
+        saveDmatPayment(ref);
+        window.location.reload();
+      };
+      btnVerify.addEventListener('click', unlock);
+      inpRef.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(); });
+    }
+  }
+
   /* ───── AUTO-PROTECT GATED PAGES & TEST BUTTONS ───── */
   function autoProtectFeatures() {
     const path = window.location.pathname.toLowerCase();
@@ -776,6 +849,10 @@
     const isDmatGated = path.includes('math.html') || path.includes('figures.html') || path.includes('latin.html') || path.includes('official_exam.html');
     if ((isGermanGated || isDmatGated) && !isLoggedIn()) {
       renderPageGateScreen();
+      return;
+    }
+    if (isDmatGated && isLoggedIn() && !hasDmatAccess()) {
+      renderDmatPaymentGate();
       return;
     }
 
@@ -836,8 +913,14 @@
         </div>
         <h2 class="auth-gate-title">Sign In Required</h2>
         <p class="auth-gate-desc">You need to be logged in to learn, practice, and take assessments in the German course.</p>
-        <button type="button" class="auth-btn-email" id="btn-gate-signin" style="max-width:280px; margin:0 auto;">
-          Sign In to Continue
+        <button type="button" class="auth-btn-google" id="btn-gate-signin" style="max-width:280px; margin:0 auto;">
+          <svg class="auth-google-icon" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span>Continue with Google</span>
         </button>
         <div style="margin-top:16px;">
           <a href="index.html" style="color:#94a3b8; font-size:13px; text-decoration:none;">← Back to Home</a>
