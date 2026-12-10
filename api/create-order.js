@@ -26,6 +26,7 @@ module.exports = async function handler(req, res) {
   const amount = Math.round(Number(body.amount !== undefined ? body.amount : 500));
   const currency = String(body.currency || 'INR').toUpperCase();
   const receipt = String(body.receipt || `rcpt_${Date.now()}`).slice(0, 40);
+  const notes = (body.notes && typeof body.notes === 'object') ? body.notes : undefined;
 
   if (!Number.isFinite(amount) || amount < 100) {
     return res.status(400).json({ error: 'Invalid amount. Minimum amount is 100 paise (₹1).' });
@@ -33,13 +34,15 @@ module.exports = async function handler(req, res) {
 
   try {
     const authToken = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+    const payload = { amount, currency, receipt };
+    if (notes) payload.notes = notes;
     const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
       headers: {
         'Authorization': `Basic ${authToken}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ amount, currency, receipt })
+      body: JSON.stringify(payload)
     });
 
     const data = await rzpRes.json().catch(() => ({}));

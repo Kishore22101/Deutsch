@@ -1228,7 +1228,14 @@
             body: JSON.stringify({
               amount: product.amount * 100,
               currency: 'INR',
-              receipt: `dmat_${Date.now()}`
+              receipt: `dmat_${Date.now()}`,
+              notes: {
+                email: user.email || '',
+                name: user.name || '',
+                itemKey,
+                title: product.title,
+                amount: String(product.amount)
+              }
             })
           });
           const orderData = await orderRes.json().catch(() => ({}));
