@@ -989,7 +989,7 @@
     'kkishore@learningsportal.com': { name: 'Kishore K', password: 'Kishore@2005' },
     'akaviyan@learningsportal.com': { name: 'Kaviyan A', password: 'Kaviyan@2005' },
     'sdharun@learningsportal.com': { name: 'Dharun S', password: 'Dharun@2006' },
-    'skumaresh@learningsportal.com': { name: 'Kumaresh S', password: 'Kumaresh@2005' },
+    'skumaresh@learningsportal.com': { name: 'Kumaresh S', password: 'Kumaresh@2006' },
     'ssankara@learningsportal.com': { name: 'SankaraNarayanan S', password: 'Sankara@2005' }
   };
 
