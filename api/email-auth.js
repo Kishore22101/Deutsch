@@ -214,5 +214,72 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  if (action === 'forgot_send_otp') {
+    if (email.endsWith('@learningsportal.com')) {
+      return res.status(403).json({ error: 'Password reset is not available for reserved @learningsportal.com accounts.' });
+    }
+    const existingUser = await kvGet(`user:${email}`);
+    if (!existingUser) {
+      return res.status(404).json({ error: 'No account found with this email. Please sign up first.' });
+    }
+    const otp = String(crypto.randomInt(100000, 999999));
+    await kvSet(`reset_otp:${email}`, {
+      otp,
+      email,
+      expiresAt: Date.now() + 3 * 60 * 1000
+    }, 180);
+
+    try {
+      const mailRes = await sendOtpEmail({ toEmail: email, fullName: existingUser.name || 'Learner', otp });
+      if (!mailRes || !mailRes.sent) {
+        return res.status(500).json({ error: (mailRes && mailRes.error) || 'Failed to send verification OTP.' });
+      }
+      return res.status(200).json({ success: true, expiresInSeconds: 180, message: `6-digit reset OTP sent to ${email}` });
+    } catch (err) {
+      return res.status(500).json({ error: err && err.message ? err.message : 'Unable to send OTP email.' });
+    }
+  }
+
+  if (action === 'forgot_reset') {
+    const otp = String(body.otp || '').trim();
+    const newPassword = String(body.newPassword || '');
+    if (!/^\d{6}$/.test(otp)) {
+      return res.status(400).json({ error: 'Please enter the 6-digit verification code.' });
+    }
+    if (
+      newPassword.length < 8 ||
+      !/[A-Z]/.test(newPassword) ||
+      !/[0-9]/.test(newPassword) ||
+      !/[^A-Za-z0-9]/.test(newPassword)
+    ) {
+      return res.status(400).json({
+        error: 'Password must be at least 8 characters with 1 uppercase letter, 1 number, and 1 special character.'
+      });
+    }
+    const pending = await kvGet(`reset_otp:${email}`);
+    if (!pending || Date.now() > pending.expiresAt) {
+      await kvDel(`reset_otp:${email}`);
+      return res.status(400).json({ error: 'Verification code expired. Please request a new code.' });
+    }
+    if (pending.otp !== otp) {
+      return res.status(400).json({ error: 'Invalid verification code. Please check and try again.' });
+    }
+    const userRecord = await kvGet(`user:${email}`);
+    if (!userRecord) {
+      return res.status(404).json({ error: 'Account not found.' });
+    }
+    userRecord.passwordHash = hashPassword(newPassword);
+    userRecord.updatedAt = new Date().toISOString();
+    await kvSet(`user:${email}`, userRecord);
+    await kvDel(`reset_otp:${email}`);
+
+    const avatar = await kvGet(`avatar:${email}`);
+    const picture = userRecord.picture || (avatar && avatar.picture) || '';
+    return res.status(200).json({
+      success: true,
+      user: { name: userRecord.name, email: userRecord.email, picture, provider: 'email' }
+    });
+  }
+
   return res.status(400).json({ error: 'Invalid action.' });
 };

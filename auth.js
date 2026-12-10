@@ -255,8 +255,8 @@
             </button>
           </div>
 
-          <div style="text-align:center; margin-top:16px; font-size:12px; color:#94a3b8;">
-            Already have an account? <button type="button" id="link-auth-login" style="background:none;border:none;color:#ffffff;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">Log in</button>
+          <div style="text-align:center; margin-top:18px; font-size:14px; color:#94a3b8;">
+            Already have an account? <button type="button" id="link-auth-login" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:8px;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;padding:4px 12px;margin-left:6px;">Log in</button>
           </div>
         </div>
 
@@ -339,12 +339,16 @@
               </div>
             </div>
 
+            <div style="text-align:right; margin:-4px 0 8px;" id="field-forgot-row">
+              <button type="button" id="btn-open-forgot" style="background:none;border:none;color:#a1a1aa;font-size:12.5px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">Forgot password?</button>
+            </div>
+
             <button type="submit" class="auth-submit-btn" id="btn-auth-form-submit">Continue</button>
           </form>
 
-          <div style="text-align:center; margin-top:12px;">
-            <span id="auth-toggle-mode-text" style="font-size:13px; color:#94a3b8;">Don't have an account? </span>
-            <span class="auth-link-login" id="link-toggle-signup-login" style="font-size:13px;">Sign up</span>
+          <div style="text-align:center; margin-top:16px; font-size:14px; color:#94a3b8;">
+            <span id="auth-toggle-mode-text" style="font-size:14px; color:#94a3b8;">Don't have an account? </span>
+            <button type="button" class="auth-link-login" id="link-toggle-signup-login" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:8px;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;padding:4px 12px;margin-left:6px;text-decoration:none;">Sign up</button>
           </div>
 
           <div style="text-align:center; margin-top:10px;">
@@ -376,6 +380,58 @@
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
             <button type="button" class="auth-back-btn" id="btn-back-from-otp">← Edit details</button>
             <button type="button" class="auth-back-btn" id="btn-resend-otp" style="color:#ffffff; font-weight:700;">Resend OTP</button>
+          </div>
+        </div>
+
+        <!-- VIEW 5: Forgot Password (Send OTP & Set New Password) -->
+        <div class="auth-view" id="auth-view-forgot" style="display:none;">
+          <div class="auth-error-banner" id="auth-forgot-error"></div>
+
+          <div id="forgot-step-email">
+            <p style="font-size:13px; color:#d4d4d8; line-height:1.5; margin:0 0 14px;">
+              Enter your registered email address to receive a 6-digit verification code.
+            </p>
+            <div class="auth-form-field">
+              <label for="forgot-input-email">Email Address</label>
+              <input type="email" id="forgot-input-email" class="auth-input" placeholder="name@example.com" autocomplete="email"/>
+            </div>
+            <button type="button" class="auth-submit-btn" id="btn-forgot-send-otp" style="margin-top:12px;">Send Verification OTP</button>
+          </div>
+
+          <div id="forgot-step-reset" style="display:none;">
+            <p style="font-size:13px; color:#d4d4d8; line-height:1.5; margin:0 0 14px; text-align:center;">
+              Enter the 6-digit code sent to <strong id="forgot-email-label" style="color:#ffffff;"></strong>.
+            </p>
+            <div class="auth-form-field">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <label style="margin:0;">6-Digit Verification Code</label>
+                <span id="forgot-otp-timer" style="font-size:12px; font-weight:800; color:#ffffff; font-variant-numeric:tabular-nums;">Expires in 03:00</span>
+              </div>
+              <div id="forgot-otp-boxes" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:8px;">
+                <input type="text" class="auth-input forgot-otp-box" maxlength="6" inputmode="numeric" autocomplete="one-time-code" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+                <input type="text" class="auth-input forgot-otp-box" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+                <input type="text" class="auth-input forgot-otp-box" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+                <input type="text" class="auth-input forgot-otp-box" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+                <input type="text" class="auth-input forgot-otp-box" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+                <input type="text" class="auth-input forgot-otp-box" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+              </div>
+            </div>
+            <div class="auth-form-field">
+              <label for="forgot-new-password">New Password</label>
+              <input type="password" id="forgot-new-password" class="auth-input" placeholder="Min 8 chars, 1 Upper, 1 No, 1 Special" autocomplete="new-password"/>
+            </div>
+            <div class="auth-form-field">
+              <label for="forgot-confirm-password">Confirm New Password</label>
+              <input type="password" id="forgot-confirm-password" class="auth-input" placeholder="Re-enter new password" autocomplete="new-password"/>
+            </div>
+            <button type="button" class="auth-submit-btn" id="btn-forgot-reset" style="margin-top:12px;">Reset Password &amp; Sign In</button>
+            <div style="text-align:right; margin-top:10px;">
+              <button type="button" class="auth-back-btn" id="btn-forgot-resend" style="color:#ffffff; font-weight:700;">Resend OTP</button>
+            </div>
+          </div>
+
+          <div style="text-align:center; margin-top:14px;">
+            <button type="button" class="auth-back-btn" id="btn-back-from-forgot">← Back to Sign In</button>
           </div>
         </div>
 </div>
@@ -739,6 +795,181 @@
         });
       }
 
+      // Forgot Password flow (Send OTP -> Reset Password)
+      let forgotEmail = '';
+      let forgotTimerInterval = null;
+      const forgotBoxes = Array.from(document.querySelectorAll('#forgot-otp-boxes .forgot-otp-box'));
+      const forgotTimerEl = document.getElementById('forgot-otp-timer');
+
+      const showForgotError = (msg) => {
+        const el = document.getElementById('auth-forgot-error');
+        if (el) {
+          el.textContent = msg;
+          el.style.display = msg ? 'block' : 'none';
+        }
+      };
+
+      const startForgotCountdown = (seconds = 180) => {
+        if (forgotTimerInterval) clearInterval(forgotTimerInterval);
+        let rem = seconds;
+        const render = () => {
+          if (!forgotTimerEl) return;
+          const m = String(Math.floor(rem / 60)).padStart(2, '0');
+          const s = String(rem % 60).padStart(2, '0');
+          if (rem > 0) {
+            forgotTimerEl.textContent = `Expires in ${m}:${s}`;
+            forgotTimerEl.style.color = rem <= 30 ? '#f87171' : '#ffffff';
+          } else {
+            forgotTimerEl.textContent = 'Expired · Resend OTP';
+            forgotTimerEl.style.color = '#f87171';
+          }
+        };
+        render();
+        forgotTimerInterval = setInterval(() => {
+          rem--;
+          render();
+          if (rem <= 0) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
+        }, 1000);
+      };
+
+      forgotBoxes.forEach((box, idx) => {
+        box.addEventListener('input', () => {
+          const digits = (box.value || '').replace(/\D/g, '');
+          if (digits.length > 1) {
+            digits.slice(0, 6).split('').forEach((d, offset) => {
+              if (forgotBoxes[idx + offset]) forgotBoxes[idx + offset].value = d;
+            });
+            const nextIdx = Math.min(5, idx + digits.length);
+            if (forgotBoxes[nextIdx]) forgotBoxes[nextIdx].focus();
+            return;
+          }
+          box.value = digits;
+          if (digits && idx < forgotBoxes.length - 1) forgotBoxes[idx + 1].focus();
+        });
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !box.value && idx > 0) {
+            forgotBoxes[idx - 1].value = '';
+            forgotBoxes[idx - 1].focus();
+          } else if (e.key === 'ArrowLeft' && idx > 0) {
+            forgotBoxes[idx - 1].focus();
+          } else if (e.key === 'ArrowRight' && idx < forgotBoxes.length - 1) {
+            forgotBoxes[idx + 1].focus();
+          }
+        });
+        box.addEventListener('paste', (e) => {
+          const text = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
+          if (!text) return;
+          e.preventDefault();
+          text.slice(0, 6).split('').forEach((d, i) => {
+            if (forgotBoxes[i]) forgotBoxes[i].value = d;
+          });
+          const focusIdx = Math.min(5, text.length);
+          if (forgotBoxes[focusIdx]) forgotBoxes[focusIdx].focus();
+        });
+      });
+
+      const btnOpenForgot = document.getElementById('btn-open-forgot');
+      const btnBackForgot = document.getElementById('btn-back-from-forgot');
+      const btnForgotSend = document.getElementById('btn-forgot-send-otp');
+      const btnForgotResend = document.getElementById('btn-forgot-resend');
+      const btnForgotReset = document.getElementById('btn-forgot-reset');
+
+      if (btnOpenForgot) {
+        btnOpenForgot.addEventListener('click', () => {
+          showForgotError('');
+          const step1 = document.getElementById('forgot-step-email');
+          const step2 = document.getElementById('forgot-step-reset');
+          if (step1) step1.style.display = 'block';
+          if (step2) step2.style.display = 'none';
+          const loginEmailEl = document.getElementById('auth-input-email');
+          const fEmailEl = document.getElementById('forgot-input-email');
+          if (fEmailEl && loginEmailEl && loginEmailEl.value) fEmailEl.value = loginEmailEl.value.trim();
+          showView('forgot');
+        });
+      }
+
+      if (btnBackForgot) {
+        btnBackForgot.addEventListener('click', () => {
+          if (forgotTimerInterval) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
+          showForgotError('');
+          setFormMode('login');
+          showView('form');
+        });
+      }
+
+      const sendForgotOtp = async (btn) => {
+        const fEmailEl = document.getElementById('forgot-input-email');
+        const emailVal = (fEmailEl ? fEmailEl.value : forgotEmail).trim().toLowerCase();
+        if (!emailVal) { showForgotError('Please enter your registered email address.'); return; }
+        showForgotError('');
+        if (btn) { btn.disabled = true; btn.textContent = 'Sending OTP...'; }
+        try {
+          const res = await fetch('/api/email-auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'forgot_send_otp', email: emailVal })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            showForgotError(data.error || 'Failed to send verification code.');
+            return;
+          }
+          forgotEmail = emailVal;
+          const lbl = document.getElementById('forgot-email-label');
+          if (lbl) lbl.textContent = emailVal;
+          const step1 = document.getElementById('forgot-step-email');
+          const step2 = document.getElementById('forgot-step-reset');
+          if (step1) step1.style.display = 'none';
+          if (step2) step2.style.display = 'block';
+          forgotBoxes.forEach(b => { b.value = ''; });
+          if (forgotBoxes[0]) setTimeout(() => forgotBoxes[0].focus(), 60);
+          startForgotCountdown(data.expiresInSeconds || 180);
+        } catch (err) {
+          showForgotError('Network error. Please try again.');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = btn.id === 'btn-forgot-resend' ? 'Resend OTP' : 'Send Verification OTP'; }
+        }
+      };
+
+      if (btnForgotSend) btnForgotSend.addEventListener('click', () => sendForgotOtp(btnForgotSend));
+      if (btnForgotResend) btnForgotResend.addEventListener('click', () => sendForgotOtp(btnForgotResend));
+
+      if (btnForgotReset) {
+        btnForgotReset.addEventListener('click', async () => {
+          const otp = forgotBoxes.map(b => (b.value || '').replace(/\D/g, '')).join('').slice(0, 6);
+          const np = (document.getElementById('forgot-new-password') ? document.getElementById('forgot-new-password').value : '');
+          const cp = (document.getElementById('forgot-confirm-password') ? document.getElementById('forgot-confirm-password').value : '');
+          if (!/^\d{6}$/.test(otp)) { showForgotError('Please enter the 6-digit verification code.'); return; }
+          if (np !== cp) { showForgotError('Passwords do not match. Please try again.'); return; }
+          if (np.length < 8 || !/[A-Z]/.test(np) || !/[0-9]/.test(np) || !/[^A-Za-z0-9]/.test(np)) {
+            showForgotError('Password needs min 8 chars, 1 uppercase letter, 1 number & 1 special character.');
+            return;
+          }
+          showForgotError('');
+          btnForgotReset.disabled = true;
+          btnForgotReset.textContent = 'Resetting...';
+          try {
+            const res = await fetch('/api/email-auth', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'forgot_reset', email: forgotEmail, otp, newPassword: np })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+              showForgotError(data.error || 'Failed to reset password.');
+              return;
+            }
+            if (forgotTimerInterval) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
+            await handleSuccessfulLogin(data.user);
+          } catch (err) {
+            showForgotError('Network error. Please try again.');
+          } finally {
+            btnForgotReset.disabled = false;
+            btnForgotReset.textContent = 'Reset Password & Sign In';
+          }
+        });
+      }
+
       const pwdInputEl = document.getElementById('auth-input-password');
       const updatePwdStrengthUI = (val) => {
         const s = String(val || '');
@@ -971,11 +1202,13 @@
 
     const confirmField = document.getElementById('field-confirm-password-group');
     const strengthWrap = document.getElementById('pwd-strength-wrap');
+    const forgotRow = document.getElementById('field-forgot-row');
     if (mode === 'signup') {
       title.textContent = 'Create Account';
       if (nameField) nameField.style.display = 'flex';
       if (confirmField) confirmField.style.display = 'flex';
       if (strengthWrap) strengthWrap.style.display = 'block';
+      if (forgotRow) forgotRow.style.display = 'none';
       if (submitBtn) submitBtn.textContent = 'Create Account & Continue';
       if (toggleText) toggleText.textContent = 'Already have an account? ';
       if (toggleLink) toggleLink.textContent = 'Log in';
@@ -984,6 +1217,7 @@
       if (nameField) nameField.style.display = 'none';
       if (confirmField) confirmField.style.display = 'none';
       if (strengthWrap) strengthWrap.style.display = 'none';
+      if (forgotRow) forgotRow.style.display = 'block';
       if (submitBtn) submitBtn.textContent = 'Sign In & Continue';
       if (toggleText) toggleText.textContent = "Don't have an account? ";
       if (toggleLink) toggleLink.textContent = 'Sign up';
@@ -995,12 +1229,14 @@
     const vGoogleSetup = document.getElementById('auth-view-google-setup');
     const vForm = document.getElementById('auth-view-form');
     const vOtp = document.getElementById('auth-view-otp');
+    const vForgot = document.getElementById('auth-view-forgot');
     const title = document.getElementById('auth-modal-title');
 
     if (vMain) vMain.style.display = viewName === 'main' ? 'block' : 'none';
     if (vGoogleSetup) vGoogleSetup.style.display = viewName === 'google-setup' ? 'block' : 'none';
     if (vForm) vForm.style.display = viewName === 'form' ? 'block' : 'none';
     if (vOtp) vOtp.style.display = viewName === 'otp' ? 'block' : 'none';
+    if (vForgot) vForgot.style.display = viewName === 'forgot' ? 'block' : 'none';
 
     if (viewName === 'main') {
       if (title) title.textContent = 'Sign In';
@@ -1008,6 +1244,8 @@
       if (title) title.textContent = 'Google Sign-In';
     } else if (viewName === 'otp') {
       if (title) title.textContent = 'Verify Email';
+    } else if (viewName === 'forgot') {
+      if (title) title.textContent = 'Reset Password';
     }
   }
 
