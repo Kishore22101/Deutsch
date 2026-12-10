@@ -240,6 +240,24 @@ module.exports = async function handler(req, res) {
     }
   }
 
+  if (action === 'forgot_verify_otp') {
+    const otp = String(body.otp || '').trim();
+    if (!/^\d{6}$/.test(otp)) {
+      return res.status(400).json({ error: 'Please enter the 6-digit verification code.' });
+    }
+    const pending = await kvGet(`reset_otp:${email}`);
+    if (!pending || Date.now() > pending.expiresAt) {
+      await kvDel(`reset_otp:${email}`);
+      return res.status(400).json({ error: 'Verification code expired. Please request a new code.' });
+    }
+    if (pending.otp !== otp) {
+      return res.status(400).json({ error: 'Invalid verification code. Please check and try again.' });
+    }
+    pending.verified = true;
+    await kvSet(`reset_otp:${email}`, pending, 300);
+    return res.status(200).json({ success: true, verified: true });
+  }
+
   if (action === 'forgot_reset') {
     const otp = String(body.otp || '').trim();
     const newPassword = String(body.newPassword || '');

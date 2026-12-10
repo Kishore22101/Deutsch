@@ -398,7 +398,7 @@
             <button type="button" class="auth-submit-btn" id="btn-forgot-send-otp" style="margin-top:12px;">Send Verification OTP</button>
           </div>
 
-          <div id="forgot-step-reset" style="display:none;">
+          <div id="forgot-step-otp" style="display:none;">
             <p style="font-size:13px; color:#d4d4d8; line-height:1.5; margin:0 0 14px; text-align:center;">
               Enter the 6-digit code sent to <strong id="forgot-email-label" style="color:#ffffff;"></strong>.
             </p>
@@ -416,6 +416,16 @@
                 <input type="text" class="auth-input forgot-otp-box" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
               </div>
             </div>
+            <button type="button" class="auth-submit-btn" id="btn-forgot-verify-otp" style="margin-top:14px;">Verify Code →</button>
+            <div style="text-align:right; margin-top:10px;">
+              <button type="button" class="auth-back-btn" id="btn-forgot-resend" style="color:#ffffff; font-weight:700;">Resend OTP</button>
+            </div>
+          </div>
+
+          <div id="forgot-step-reset" style="display:none;">
+            <p style="font-size:13px; color:#d4d4d8; line-height:1.5; margin:0 0 14px;">
+              Code verified! Create a new password for <strong id="forgot-verified-email-label" style="color:#ffffff;"></strong>.
+            </p>
             <div class="auth-form-field">
               <label for="forgot-new-password">New Password</label>
               <input type="password" id="forgot-new-password" class="auth-input" placeholder="Min 8 chars, 1 Upper, 1 No, 1 Special" autocomplete="new-password"/>
@@ -425,9 +435,6 @@
               <input type="password" id="forgot-confirm-password" class="auth-input" placeholder="Re-enter new password" autocomplete="new-password"/>
             </div>
             <button type="button" class="auth-submit-btn" id="btn-forgot-reset" style="margin-top:12px;">Reset Password &amp; Sign In</button>
-            <div style="text-align:right; margin-top:10px;">
-              <button type="button" class="auth-back-btn" id="btn-forgot-resend" style="color:#ffffff; font-weight:700;">Resend OTP</button>
-            </div>
           </div>
 
           <div style="text-align:center; margin-top:14px;">
@@ -871,6 +878,7 @@
       const btnOpenForgot = document.getElementById('btn-open-forgot');
       const btnBackForgot = document.getElementById('btn-back-from-forgot');
       const btnForgotSend = document.getElementById('btn-forgot-send-otp');
+      const btnForgotVerify = document.getElementById('btn-forgot-verify-otp');
       const btnForgotResend = document.getElementById('btn-forgot-resend');
       const btnForgotReset = document.getElementById('btn-forgot-reset');
 
@@ -878,8 +886,10 @@
         btnOpenForgot.addEventListener('click', () => {
           showForgotError('');
           const step1 = document.getElementById('forgot-step-email');
+          const stepOtp = document.getElementById('forgot-step-otp');
           const step2 = document.getElementById('forgot-step-reset');
           if (step1) step1.style.display = 'block';
+          if (stepOtp) stepOtp.style.display = 'none';
           if (step2) step2.style.display = 'none';
           const loginEmailEl = document.getElementById('auth-input-email');
           const fEmailEl = document.getElementById('forgot-input-email');
@@ -918,9 +928,11 @@
           const lbl = document.getElementById('forgot-email-label');
           if (lbl) lbl.textContent = emailVal;
           const step1 = document.getElementById('forgot-step-email');
+          const stepOtp = document.getElementById('forgot-step-otp');
           const step2 = document.getElementById('forgot-step-reset');
           if (step1) step1.style.display = 'none';
-          if (step2) step2.style.display = 'block';
+          if (stepOtp) stepOtp.style.display = 'block';
+          if (step2) step2.style.display = 'none';
           forgotBoxes.forEach(b => { b.value = ''; });
           if (forgotBoxes[0]) setTimeout(() => forgotBoxes[0].focus(), 60);
           startForgotCountdown(data.expiresInSeconds || 180);
@@ -933,6 +945,42 @@
 
       if (btnForgotSend) btnForgotSend.addEventListener('click', () => sendForgotOtp(btnForgotSend));
       if (btnForgotResend) btnForgotResend.addEventListener('click', () => sendForgotOtp(btnForgotResend));
+
+      if (btnForgotVerify) {
+        btnForgotVerify.addEventListener('click', async () => {
+          const otp = forgotBoxes.map(b => (b.value || '').replace(/\D/g, '')).join('').slice(0, 6);
+          if (!/^\d{6}$/.test(otp)) { showForgotError('Please enter the 6-digit verification code.'); return; }
+          showForgotError('');
+          btnForgotVerify.disabled = true;
+          btnForgotVerify.textContent = 'Verifying...';
+          try {
+            const res = await fetch('/api/email-auth', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'forgot_verify_otp', email: forgotEmail, otp })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.verified) {
+              showForgotError(data.error || 'Invalid verification code.');
+              return;
+            }
+            if (forgotTimerInterval) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
+            const vLbl = document.getElementById('forgot-verified-email-label');
+            if (vLbl) vLbl.textContent = forgotEmail;
+            const stepOtp = document.getElementById('forgot-step-otp');
+            const step2 = document.getElementById('forgot-step-reset');
+            if (stepOtp) stepOtp.style.display = 'none';
+            if (step2) step2.style.display = 'block';
+            const npEl = document.getElementById('forgot-new-password');
+            if (npEl) setTimeout(() => npEl.focus(), 60);
+          } catch (err) {
+            showForgotError('Network error. Please try again.');
+          } finally {
+            btnForgotVerify.disabled = false;
+            btnForgotVerify.textContent = 'Verify Code →';
+          }
+        });
+      }
 
       if (btnForgotReset) {
         btnForgotReset.addEventListener('click', async () => {
