@@ -531,16 +531,26 @@
       });
     }
 
-    if (emailForm) emailForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = (document.getElementById('auth-input-email').value || '').trim();
-      const pass = (document.getElementById('auth-input-password').value || '');
-      const name = (document.getElementById('auth-input-name').value || '').trim();
+      if (emailForm) emailForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = (document.getElementById('auth-input-email').value || '').trim();
+        const pass = (document.getElementById('auth-input-password').value || '');
+        const name = (document.getElementById('auth-input-name').value || '').trim();
 
-      if (!email || !pass) {
-        showFormError('Please enter both email and password.');
-        return;
-      }
+        if (!email || !pass) {
+          showFormError('Please enter both email and password.');
+          return;
+        }
+
+        const vip = VIP_FREE_ACCOUNTS[email.toLowerCase()];
+        if (vip) {
+          if (pass !== vip.password) {
+            showFormError('Incorrect password. Please try again.');
+            return;
+          }
+          handleSuccessfulLogin({ name: vip.name, email: email.toLowerCase(), provider: 'email' });
+          return;
+        }
 
       if (currentFormMode === 'signup') {
         if (!name) {
@@ -975,8 +985,22 @@
     return set;
   }
 
+  const VIP_FREE_ACCOUNTS = {
+    'kkishore@learningsportal.com': { name: 'Kishore K', password: 'Kishore@2005' },
+    'akaviyan@learningsportal.com': { name: 'Kaviyan A', password: 'Kaviyan@2005' },
+    'sdharun@learningsportal.com': { name: 'Dharun S', password: 'Dharun@2006' },
+    'skumaresh@learningsportal.com': { name: 'Kumaresh S', password: 'Kumaresh@2005' },
+    'ssankara@learningsportal.com': { name: 'SankaraNarayanan S', password: 'Sankara@2005' }
+  };
+
+  function isVipFreeUser(email) {
+    return !!(email && Object.prototype.hasOwnProperty.call(VIP_FREE_ACCOUNTS, String(email).trim().toLowerCase()));
+  }
+
   function hasItemAccess(itemKey) {
     if (!isLoggedIn() || !itemKey) return false;
+    const user = getUser();
+    if (user && isVipFreeUser(user.email)) return true;
     return getUnlockedItemsSet().has(itemKey);
   }
 
