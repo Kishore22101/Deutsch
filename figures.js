@@ -251,15 +251,8 @@
       });
     }
 
-    const diffCardSample = document.getElementById('diff-card-sample');
-    const btnStartSample = document.getElementById('btn-start-sample');
-    if (diffCardSample) diffCardSample.addEventListener('click', () => openStartModal('sample'));
-    if (btnStartSample) {
-      btnStartSample.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openStartModal('sample');
-      });
-    }
+    const heroBtnSample = document.getElementById('hero-btn-sample');
+    if (heroBtnSample) heroBtnSample.addEventListener('click', () => openStartModal('sample'));
 
     // Back buttons
     if (dom.btnBackToDiffEasy) dom.btnBackToDiffEasy.addEventListener('click', () => showView('difficulties'));

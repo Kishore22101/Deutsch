@@ -275,15 +275,8 @@
       });
     }
 
-    const diffCardSample = document.getElementById('diff-card-sample');
-    const btnStartSample = document.getElementById('btn-start-sample');
-    if (diffCardSample) diffCardSample.addEventListener('click', () => openStartModal('sample_t1'));
-    if (btnStartSample) {
-      btnStartSample.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openStartModal('sample_t1');
-      });
-    }
+    const heroBtnSample = document.getElementById('hero-btn-sample');
+    if (heroBtnSample) heroBtnSample.addEventListener('click', () => openStartModal('sample_t1'));
 
     // Back button from Sets to Difficulty level
     if (dom.btnBackToDiff) {

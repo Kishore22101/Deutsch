@@ -231,10 +231,8 @@
     if (dom.btnStartSim) dom.btnStartSim.addEventListener('click', (e) => { e.stopPropagation(); showSim(); });
 
     const showSample = () => openStartModal('sample_t1');
-    const diffCardSample = document.getElementById('diff-card-sample');
-    const btnStartSample = document.getElementById('btn-start-sample');
-    if (diffCardSample) diffCardSample.addEventListener('click', showSample);
-    if (btnStartSample) btnStartSample.addEventListener('click', (e) => { e.stopPropagation(); showSample(); });
+    const heroBtnSample = document.getElementById('hero-btn-sample');
+    if (heroBtnSample) heroBtnSample.addEventListener('click', showSample);
 
     // Back to difficulties
     const backToDiff = () => showView('difficulties');

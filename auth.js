@@ -1363,7 +1363,7 @@
     });
 
     // 3. Intercept dMAT Sample (1-time per email) & Paid Level / Official Exam Starts
-    const dmatStartSelectors = '#diff-card-sample, #btn-start-sample, #diff-card-easy, #diff-card-medium, #diff-card-hard, #diff-card-sim, #btn-start-easy, #btn-start-med, #btn-start-hard, #btn-start-sim, #btn-start-official, [data-start-set], [data-start-fig-set]';
+    const dmatStartSelectors = '#hero-btn-sample, #diff-card-easy, #diff-card-medium, #diff-card-hard, #diff-card-sim, #btn-start-easy, #btn-start-med, #btn-start-hard, #btn-start-sim, #btn-start-official, [data-start-set], [data-start-fig-set]';
     document.addEventListener('click', (e) => {
       const targetEl = e.target && e.target.closest ? e.target.closest(dmatStartSelectors) : null;
       if (!targetEl) return;
@@ -1375,7 +1375,7 @@
         }, 'Please sign in to attend this dMAT test.');
         return;
       }
-      if (targetEl.id === 'diff-card-sample' || targetEl.id === 'btn-start-sample') {
+      if (targetEl.id === 'hero-btn-sample') {
         const mod = getModuleFromPath();
         if (mod && hasUsedSample(mod)) {
           e.preventDefault();
