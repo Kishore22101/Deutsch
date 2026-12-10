@@ -1077,15 +1077,22 @@
   }
 
   function saveSubmission(sub) {
-    let list = getSubmissions();
+    let list = getSubmissions().filter(s => !isSampleSubmission(s));
     list.unshift(sub);
     try {
       localStorage.setItem('dmat_submissions', JSON.stringify(list));
     } catch (e) { }
   }
 
+  function isSampleSubmission(s) {
+    if (!s) return false;
+    const dk = String(s.difficultyKey || '').toLowerCase();
+    const df = String(s.difficulty || '').toLowerCase();
+    return dk.startsWith('sample') || df.includes('free sample');
+  }
+
   function renderSubmissionsCount() {
-    const list = getSubmissions();
+    const list = getSubmissions().filter(s => !isSampleSubmission(s));
     const count = list.length;
     dom.subCountBadges.forEach(b => { if (b) b.textContent = count; });
     if (dom.heroSubCount) dom.heroSubCount.textContent = count;
@@ -1103,7 +1110,7 @@
   function renderSubmissionsTable() {
     if (!dom.submissionsTableBody) return;
     const filter = (dom.subSearchInput ? dom.subSearchInput.value : '').toLowerCase().trim();
-    let list = getSubmissions();
+    let list = getSubmissions().filter(s => !isSampleSubmission(s));
 
     if (filter) {
       list = list.filter(s =>

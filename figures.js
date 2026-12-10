@@ -1113,8 +1113,15 @@
     localStorage.setItem('dmat_submissions', JSON.stringify(list));
   }
 
+  function isSampleSubmission(s) {
+    if (!s) return false;
+    const dk = String(s.difficultyKey || '').toLowerCase();
+    const df = String(s.difficulty || '').toLowerCase();
+    return dk.startsWith('sample') || df.includes('free sample');
+  }
+
   function renderSubmissionsCount() {
-    const count = getSubmissions().length;
+    const count = getSubmissions().filter(s => !isSampleSubmission(s)).length;
     if (dom.subCountBadge) dom.subCountBadge.textContent = count;
     if (dom.heroSubCount) dom.heroSubCount.textContent = count;
   }
@@ -1131,7 +1138,7 @@
   function renderSubmissionsTable() {
     if (!dom.subTableBody) return;
     const query = dom.subSearchInput ? dom.subSearchInput.value.toLowerCase().trim() : '';
-    const all = getSubmissions();
+    const all = getSubmissions().filter(s => !isSampleSubmission(s));
 
     const filtered = all.filter(s => {
       if (!query) return true;

@@ -1053,9 +1053,16 @@
     return [];
   }
 
+  function isSampleSubmission(s) {
+    if (!s) return false;
+    const dk = String(s.difficultyKey || '').toLowerCase();
+    const df = String(s.difficulty || '').toLowerCase();
+    return dk.startsWith('sample') || df.includes('free sample');
+  }
+
   function renderSubmissionsCount() {
     if (!dom.subCountBadge) return;
-    dom.subCountBadge.textContent = getSubmissions().length;
+    dom.subCountBadge.textContent = getSubmissions().filter(s => !isSampleSubmission(s)).length;
   }
 
   function openSubmissionsModal() {
@@ -1070,7 +1077,7 @@
   function renderSubmissionsTable() {
     if (!dom.submissionsTableBody) return;
     const filter = (dom.subSearchInput ? dom.subSearchInput.value : '').toLowerCase().trim();
-    let list = getSubmissions();
+    let list = getSubmissions().filter(s => !isSampleSubmission(s));
     if (filter) {
       list = list.filter(s =>
         (s.candidateName || '').toLowerCase().includes(filter) ||

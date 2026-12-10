@@ -142,7 +142,7 @@
     try {
       const deleted = JSON.parse(localStorage.getItem('dmat_deleted_ids') || '[]');
       if (s && s.id && deleted.includes(s.id)) return true;
-    } catch(e) {}
+    } catch (e) { }
 
     return false;
   }
@@ -161,7 +161,7 @@
           }
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
     updateSubmissionsCount();
 
@@ -172,7 +172,7 @@
         if (dom.subTableBody && dom.submissionsModal && !dom.submissionsModal.classList.contains('hidden')) {
           renderSubmissionsTable();
         }
-      }).catch(() => {});
+      }).catch(() => { });
 
       CloudSync.subscribeRealTime(() => {
         updateSubmissionsCount();
@@ -192,7 +192,7 @@
           return parsed.filter(s => !isSampleRecord(s));
         }
       }
-    } catch (e) {}
+    } catch (e) { }
     return [];
   }
 
@@ -201,8 +201,15 @@
     updateSubmissionsCount();
   }
 
+  function isSampleSubmission(s) {
+    if (!s) return false;
+    const dk = String(s.difficultyKey || '').toLowerCase();
+    const df = String(s.difficulty || '').toLowerCase();
+    return dk.startsWith('sample') || df.includes('free sample');
+  }
+
   function updateSubmissionsCount() {
-    const list = getSubmissions();
+    const list = getSubmissions().filter(s => !isSampleSubmission(s));
     const count = list.length;
     const badges = document.querySelectorAll('.sub-count-display');
     badges.forEach(b => {
@@ -411,7 +418,7 @@
       if (diffGrid) diffGrid.style.gridTemplateColumns = '';
       if (dom.diffCatBadge) dom.diffCatBadge.textContent = 'Category 1 · Figure Sequences (Formenreihen)';
       if (dom.diffCatTitle) dom.diffCatTitle.textContent = 'Choose Difficulty Level';
-      if (dom.diffCatDesc)  dom.diffCatDesc.textContent  = 'Analyze official 3×3 matrix sequence rules. Find the 5th and 6th figures in each series.';
+      if (dom.diffCatDesc) dom.diffCatDesc.textContent = 'Analyze official 3×3 matrix sequence rules. Find the 5th and 6th figures in each series.';
 
       // Easy
       if (cardEasy) {
@@ -422,10 +429,10 @@
         if (btn) btn.textContent = 'Start Easy';
       }
       if (dom.diffCardEasyTitle) dom.diffCardEasyTitle.textContent = 'Easy';
-      if (dom.diffCardEasyDesc)  dom.diffCardEasyDesc.textContent  = 'Single moving element. Direct clockwise and counter-clockwise shifts.';
-      if (dom.diffEasyQcount)    dom.diffEasyQcount.textContent    = '20 Q';
-      if (dom.diffEasyTimer)     dom.diffEasyTimer.textContent     = '25 mins';
-      if (dom.diffEasyInputs)    dom.diffEasyInputs.textContent    = 'Matrix 5 & 6 Options';
+      if (dom.diffCardEasyDesc) dom.diffCardEasyDesc.textContent = 'Single moving element. Direct clockwise and counter-clockwise shifts.';
+      if (dom.diffEasyQcount) dom.diffEasyQcount.textContent = '20 Q';
+      if (dom.diffEasyTimer) dom.diffEasyTimer.textContent = '25 mins';
+      if (dom.diffEasyInputs) dom.diffEasyInputs.textContent = 'Matrix 5 & 6 Options';
 
       // Medium
       if (cardMed) {
@@ -436,10 +443,10 @@
         if (btn) btn.textContent = 'Start Medium';
       }
       if (dom.diffCardMedTitle) dom.diffCardMedTitle.textContent = 'Medium';
-      if (dom.diffCardMedDesc)  dom.diffCardMedDesc.textContent  = 'Two alternating elements. Parity steps, directional rotations, and shape changes.';
-      if (dom.diffMedQcount)    dom.diffMedQcount.textContent    = '20 Q';
-      if (dom.diffMedTimer)     dom.diffMedTimer.textContent     = '25 mins';
-      if (dom.diffMedInputs)    dom.diffMedInputs.textContent    = 'Matrix 5 & 6 Options';
+      if (dom.diffCardMedDesc) dom.diffCardMedDesc.textContent = 'Two alternating elements. Parity steps, directional rotations, and shape changes.';
+      if (dom.diffMedQcount) dom.diffMedQcount.textContent = '20 Q';
+      if (dom.diffMedTimer) dom.diffMedTimer.textContent = '25 mins';
+      if (dom.diffMedInputs) dom.diffMedInputs.textContent = 'Matrix 5 & 6 Options';
 
       // Hard
       if (cardHard) {
@@ -447,15 +454,15 @@
         cardHard.setAttribute('data-difficulty', 'hard');
       }
       if (dom.diffCardHardTitle) dom.diffCardHardTitle.textContent = 'Hard (5 Tests)';
-      if (dom.diffCardHardDesc)  dom.diffCardHardDesc.textContent  = '5 Complete Official Practice Tests (Test 1 to 5). Complex multi-element cyclic permutations.';
-      if (dom.diffHardQcount)    dom.diffHardQcount.textContent    = '20 Q (5 Tests)';
-      if (dom.diffHardTimer)     dom.diffHardTimer.textContent     = '25 mins';
-      if (dom.diffHardInputs)    dom.diffHardInputs.textContent    = 'Matrix 5 & 6 Options';
+      if (dom.diffCardHardDesc) dom.diffCardHardDesc.textContent = '5 Complete Official Practice Tests (Test 1 to 5). Complex multi-element cyclic permutations.';
+      if (dom.diffHardQcount) dom.diffHardQcount.textContent = '20 Q (5 Tests)';
+      if (dom.diffHardTimer) dom.diffHardTimer.textContent = '25 mins';
+      if (dom.diffHardInputs) dom.diffHardInputs.textContent = 'Matrix 5 & 6 Options';
     } else {
       if (diffGrid) diffGrid.style.gridTemplateColumns = 'repeat(2, 1fr)';
       if (dom.diffCatBadge) dom.diffCatBadge.textContent = 'Category 2 · Mathematic Equations';
       if (dom.diffCatTitle) dom.diffCatTitle.textContent = 'Choose Practice Set';
-      if (dom.diffCatDesc)  dom.diffCatDesc.textContent  = 'Solve 4-variable linear systems (A, B, C, D) with whole numbers 1–20. Select Set 1 or Set 2.';
+      if (dom.diffCatDesc) dom.diffCatDesc.textContent = 'Solve 4-variable linear systems (A, B, C, D) with whole numbers 1–20. Select Set 1 or Set 2.';
 
       // Set 1 (using card 1)
       if (cardEasy) {
@@ -466,10 +473,10 @@
         if (btn) btn.textContent = 'Start Set 1 (25m)';
       }
       if (dom.diffCardEasyTitle) dom.diffCardEasyTitle.textContent = 'Set 1';
-      if (dom.diffCardEasyDesc)  dom.diffCardEasyDesc.textContent  = '20 Official practice questions. Chained substitutions and multi-step balance equations.';
-      if (dom.diffEasyQcount)    dom.diffEasyQcount.textContent    = '20 Q';
-      if (dom.diffEasyTimer)     dom.diffEasyTimer.textContent     = '25 mins';
-      if (dom.diffEasyInputs)    dom.diffEasyInputs.textContent    = 'A, B, C, D (1–20)';
+      if (dom.diffCardEasyDesc) dom.diffCardEasyDesc.textContent = '20 Official practice questions. Chained substitutions and multi-step balance equations.';
+      if (dom.diffEasyQcount) dom.diffEasyQcount.textContent = '20 Q';
+      if (dom.diffEasyTimer) dom.diffEasyTimer.textContent = '25 mins';
+      if (dom.diffEasyInputs) dom.diffEasyInputs.textContent = 'A, B, C, D (1–20)';
 
       // Set 2 (using card 2)
       if (cardMed) {
@@ -480,10 +487,10 @@
         if (btn) btn.textContent = 'Start Set 2 (25m)';
       }
       if (dom.diffCardMedTitle) dom.diffCardMedTitle.textContent = 'Set 2';
-      if (dom.diffCardMedDesc)  dom.diffCardMedDesc.textContent  = '20 Official practice questions. Linear equation systems and algebraic substitution.';
-      if (dom.diffMedQcount)    dom.diffMedQcount.textContent    = '20 Q';
-      if (dom.diffMedTimer)     dom.diffMedTimer.textContent     = '25 mins';
-      if (dom.diffMedInputs)    dom.diffMedInputs.textContent    = 'A, B, C, D (1–20)';
+      if (dom.diffCardMedDesc) dom.diffCardMedDesc.textContent = '20 Official practice questions. Linear equation systems and algebraic substitution.';
+      if (dom.diffMedQcount) dom.diffMedQcount.textContent = '20 Q';
+      if (dom.diffMedTimer) dom.diffMedTimer.textContent = '25 mins';
+      if (dom.diffMedInputs) dom.diffMedInputs.textContent = 'A, B, C, D (1–20)';
 
       // Hide card 3 in math mode so Set 1 & Set 2 are shown cleanly side by side
       if (cardHard) cardHard.style.display = 'none';
@@ -499,7 +506,7 @@
       renderCategoryInfo(catKey);
       setView('category-info');
     }
-  }  function renderCategoryInfo(catKey) {
+  } function renderCategoryInfo(catKey) {
     const info = (typeof DMAT_DATA !== 'undefined' && DMAT_DATA.categoryInfo) ? DMAT_DATA.categoryInfo[catKey] : null;
     if (!info) return;
 
@@ -1127,7 +1134,7 @@
 
     // Live sync broadcast
     if (typeof CloudSync !== 'undefined' && CloudSync.broadcastSubmission) {
-      CloudSync.broadcastSubmission(submission).catch(() => {});
+      CloudSync.broadcastSubmission(submission).catch(() => { });
     }
 
     state.lastResult = submission;
@@ -1251,14 +1258,14 @@
   }
 
   function renderSubmissionsTable() {
-    const list = getSubmissions();
+    const list = getSubmissions().filter(s => !isSampleSubmission(s));
     const query = (dom.subSearchInput ? dom.subSearchInput.value.trim().toLowerCase() : '');
 
     const filtered = list.filter(sub => {
       if (!query) return true;
       return sub.candidateName.toLowerCase().includes(query) ||
-             (sub.difficulty || '').toLowerCase().includes(query) ||
-             (sub.submittedAt || '').includes(query);
+        (sub.difficulty || '').toLowerCase().includes(query) ||
+        (sub.submittedAt || '').includes(query);
     });
 
     if (filtered.length === 0) {
