@@ -112,7 +112,16 @@ module.exports = async function handler(req, res) {
     const name = String(body.name || '').trim();
     const password = String(body.password || '');
     if (!name) return res.status(400).json({ error: 'Please enter your full name.' });
-    if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    if (
+      password.length < 8 ||
+      !/[A-Z]/.test(password) ||
+      !/[0-9]/.test(password) ||
+      !/[^A-Za-z0-9]/.test(password)
+    ) {
+      return res.status(400).json({
+        error: 'Password must be at least 8 characters with 1 uppercase letter, 1 number, and 1 special character.'
+      });
+    }
 
     const existingUser = await kvGet(`user:${email}`);
     if (existingUser) {

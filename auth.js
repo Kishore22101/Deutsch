@@ -310,6 +310,23 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
               </div>
+              <div class="pwd-strength-wrap" id="pwd-strength-wrap" style="display:none;">
+                <div class="pwd-strength-row">
+                  <div class="pwd-strength-bars" id="pwd-strength-bars">
+                    <div class="pwd-strength-bar"></div>
+                    <div class="pwd-strength-bar"></div>
+                    <div class="pwd-strength-bar"></div>
+                    <div class="pwd-strength-bar"></div>
+                  </div>
+                  <span class="pwd-strength-text" id="pwd-strength-text">Weak</span>
+                </div>
+                <div class="pwd-req-pills">
+                  <span class="pwd-req-pill" id="req-len">8+ chars</span>
+                  <span class="pwd-req-pill" id="req-upper">1 Uppercase</span>
+                  <span class="pwd-req-pill" id="req-num">1 Number</span>
+                  <span class="pwd-req-pill" id="req-spec">1 Special (!@#)</span>
+                </div>
+              </div>
             </div>
 
             <div class="auth-form-field" id="field-confirm-password-group" style="display:none;">
@@ -722,6 +739,54 @@
         });
       }
 
+      const pwdInputEl = document.getElementById('auth-input-password');
+      const updatePwdStrengthUI = (val) => {
+        const s = String(val || '');
+        const hasLen = s.length >= 8;
+        const hasUpper = /[A-Z]/.test(s);
+        const hasNum = /[0-9]/.test(s);
+        const hasSpec = /[^A-Za-z0-9]/.test(s);
+        const score = [hasLen, hasUpper, hasNum, hasSpec].filter(Boolean).length;
+
+        const setPill = (id, ok) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('met', ok);
+        };
+        setPill('req-len', hasLen);
+        setPill('req-upper', hasUpper);
+        setPill('req-num', hasNum);
+        setPill('req-spec', hasSpec);
+
+        const bars = document.querySelectorAll('#pwd-strength-bars .pwd-strength-bar');
+        const label = document.getElementById('pwd-strength-text');
+        const levelClass = score <= 1 ? 'lvl-1' : score === 2 ? 'lvl-2' : score === 3 ? 'lvl-3' : 'lvl-4';
+        bars.forEach((b, i) => {
+          b.classList.remove('lvl-1', 'lvl-2', 'lvl-3', 'lvl-4');
+          if (s.length > 0 && i < Math.max(1, score)) b.classList.add(levelClass);
+        });
+        if (label) {
+          if (!s.length) {
+            label.textContent = 'Weak';
+            label.style.color = '#71717a';
+          } else if (score <= 1) {
+            label.textContent = 'Weak';
+            label.style.color = '#ef4444';
+          } else if (score === 2) {
+            label.textContent = 'Fair';
+            label.style.color = '#f59e0b';
+          } else if (score === 3) {
+            label.textContent = 'Medium';
+            label.style.color = '#eab308';
+          } else {
+            label.textContent = 'Strong';
+            label.style.color = '#10b981';
+          }
+        }
+      };
+      if (pwdInputEl) {
+        pwdInputEl.addEventListener('input', () => updatePwdStrengthUI(pwdInputEl.value));
+      }
+
       if (emailForm) emailForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         clearFormError();
@@ -744,8 +809,8 @@
             showFormError('Passwords do not match. Please try again.');
             return;
           }
-          if (pass.length < 6) {
-            showFormError('Password must be at least 6 characters.');
+          if (pass.length < 8 || !/[A-Z]/.test(pass) || !/[0-9]/.test(pass) || !/[^A-Za-z0-9]/.test(pass)) {
+            showFormError('Password needs min 8 chars, 1 uppercase letter, 1 number & 1 special character.');
             return;
           }
 
@@ -905,10 +970,12 @@
     const title = document.getElementById('auth-modal-title');
 
     const confirmField = document.getElementById('field-confirm-password-group');
+    const strengthWrap = document.getElementById('pwd-strength-wrap');
     if (mode === 'signup') {
       title.textContent = 'Create Account';
       if (nameField) nameField.style.display = 'flex';
       if (confirmField) confirmField.style.display = 'flex';
+      if (strengthWrap) strengthWrap.style.display = 'block';
       if (submitBtn) submitBtn.textContent = 'Create Account & Continue';
       if (toggleText) toggleText.textContent = 'Already have an account? ';
       if (toggleLink) toggleLink.textContent = 'Log in';
@@ -916,6 +983,7 @@
       title.textContent = 'Sign In';
       if (nameField) nameField.style.display = 'none';
       if (confirmField) confirmField.style.display = 'none';
+      if (strengthWrap) strengthWrap.style.display = 'none';
       if (submitBtn) submitBtn.textContent = 'Sign In & Continue';
       if (toggleText) toggleText.textContent = "Don't have an account? ";
       if (toggleLink) toggleLink.textContent = 'Sign up';
