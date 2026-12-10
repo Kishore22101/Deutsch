@@ -9,6 +9,39 @@ function getKvConfig() {
 }
 
 const memoryEmailLogs = new Map();
+const memoryEmailLocks = new Set();
+
+async function kvAcquireEmailLock(lockKey) {
+  if (memoryEmailLocks.has(lockKey)) return false;
+  memoryEmailLocks.add(lockKey);
+  const kv = getKvConfig();
+  if (!kv) return true;
+  try {
+    const res = await fetch(kv.url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${kv.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(['SET', lockKey, '1', 'NX', 'EX', '300'])
+    });
+    if (!res.ok) return true;
+    const data = await res.json();
+    return data && data.result === 'OK';
+  } catch (e) {
+    return true;
+  }
+}
+
+async function kvReleaseEmailLock(lockKey) {
+  memoryEmailLocks.delete(lockKey);
+  const kv = getKvConfig();
+  if (!kv) return;
+  try {
+    await fetch(kv.url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${kv.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(['DEL', lockKey])
+    });
+  } catch (e) {}
+}
 
 async function kvGetJson(key) {
   const kv = getKvConfig();
@@ -232,16 +265,23 @@ async function sendPurchaseConfirmationEmail(details) {
     return { sent: false, skipped: true, reason: 'missing_email_or_payment_id' };
   }
 
-  // Duplicate prevention by paymentId
+  // Duplicate prevention by paymentId + atomic Redis lock to prevent race conditions
   const dedupeKey = `email_sent:${paymentId}`;
+  const lockKey = `email_lock:${paymentId}`;
   const existingLog = await kvGetJson(dedupeKey);
   if (existingLog && existingLog.sent === true) {
     return { sent: true, deduplicated: true, sentAt: existingLog.sentAt };
   }
 
+  const lockAcquired = await kvAcquireEmailLock(lockKey);
+  if (!lockAcquired) {
+    return { sent: true, deduplicated: true, locked: true };
+  }
+
   const smtpUser = process.env.SMTP_USER || '';
   const smtpPass = process.env.SMTP_PASS || '';
   if (!smtpUser || !smtpPass) {
+    await kvReleaseEmailLock(lockKey);
     const errRecord = { sent: false, error: 'SMTP credentials not configured', loggedAt: new Date().toISOString() };
     await kvSetJson(dedupeKey, errRecord);
     return errRecord;
@@ -297,6 +337,7 @@ async function sendPurchaseConfirmationEmail(details) {
     await kvSetJson(dedupeKey, record);
     return record;
   } catch (err) {
+    await kvReleaseEmailLock(lockKey);
     const errRecord = {
       sent: false,
       to: toEmail,
