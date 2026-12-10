@@ -1,0 +1,317 @@
+// api/_email.js – Branded Purchase Confirmation Email Sender & Upstash KV Deduplication
+
+const nodemailer = require('nodemailer');
+
+function getKvConfig() {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+  return (url && token) ? { url: url.replace(/\/+$/, ''), token } : null;
+}
+
+const memoryEmailLogs = new Map();
+
+async function kvGetJson(key) {
+  const kv = getKvConfig();
+  if (!kv) return memoryEmailLogs.get(key) || null;
+  try {
+    const res = await fetch(kv.url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${kv.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(['GET', key])
+    });
+    if (!res.ok) return memoryEmailLogs.get(key) || null;
+    const data = await res.json();
+    if (!data || !data.result) return null;
+    return typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+  } catch (e) {
+    return memoryEmailLogs.get(key) || null;
+  }
+}
+
+async function kvSetJson(key, value) {
+  memoryEmailLogs.set(key, value);
+  const kv = getKvConfig();
+  if (!kv) return false;
+  try {
+    const res = await fetch(kv.url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${kv.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(['SET', key, JSON.stringify(value)])
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getCourseUrl(itemKey, siteUrl) {
+  const base = (siteUrl || 'https://www.learningsportal.com').replace(/\/+$/, '');
+  const k = String(itemKey || '').toLowerCase();
+  if (k.startsWith('figures:')) return `${base}/figures.html`;
+  if (k.startsWith('math:')) return `${base}/math.html`;
+  if (k.startsWith('latin:')) return `${base}/latin.html`;
+  if (k === 'official:exam') return `${base}/official_exam.html`;
+  return `${base}/dmat.html`;
+}
+
+function buildPurchaseEmailHtml(details) {
+  const siteUrl = (process.env.SITE_URL || 'https://www.learningsportal.com').replace(/\/+$/, '');
+  const supportEmail = process.env.SUPPORT_EMAIL || process.env.SMTP_USER || 'learningsportal2@gmail.com';
+  const logoUrl = `${siteUrl}/logo.png`;
+
+  const customerName = escapeHtml(details.customerName || 'Valued Learner');
+  const customerEmail = escapeHtml(details.customerEmail || '');
+  const productName = escapeHtml(details.productName || 'dMAT Module');
+  const purchaseId = escapeHtml(details.purchaseId || '—');
+  const orderId = escapeHtml(details.orderId || '—');
+  const paymentId = escapeHtml(details.paymentId || '—');
+  const amountFormatted = escapeHtml(details.amountFormatted || '₹5');
+  const purchaseDate = escapeHtml(details.purchaseDate || '');
+  const purchaseTime = escapeHtml(details.purchaseTime || '');
+  const paymentMethod = escapeHtml(details.paymentMethod || '');
+  const courseUrl = details.courseUrl || getCourseUrl(details.itemKey, siteUrl);
+
+  const methodRow = paymentMethod
+    ? `<tr>
+        <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#a1a1aa;font-size:13px;">Payment Method</td>
+        <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#ffffff;font-size:13px;font-weight:700;text-align:right;text-transform:uppercase;">${paymentMethod}</td>
+      </tr>`
+    : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Purchase Confirmation – LearningsPortal</title>
+</head>
+<body style="margin:0;padding:0;background-color:#09090b;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#09090b;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background-color:#111114;border:1px solid #27272a;border-radius:16px;overflow:hidden;">
+
+          <!-- Branded Header -->
+          <tr>
+            <td style="padding:24px 28px;background-color:#09090b;border-bottom:1px solid #27272a;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="vertical-align:middle;padding-right:12px;">
+                          <img src="${logoUrl}" alt="LearningsPortal" width="34" height="34" style="display:block;border-radius:8px;border:1px solid #27272a;background:#18181b;" />
+                        </td>
+                        <td style="vertical-align:middle;">
+                          <div style="font-size:18px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;line-height:1.2;">LearningsPortal</div>
+                          <div style="font-size:11px;color:#a1a1aa;letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;">Official Purchase Receipt</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#34d399;font-size:11px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;">Paid · Lifetime</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Greeting & Confirmation -->
+          <tr>
+            <td style="padding:28px 28px 10px 28px;">
+              <p style="margin:0 0 14px 0;font-size:15px;font-weight:700;color:#ffffff;">Dear ${customerName},</p>
+              <p style="margin:0 0 12px 0;font-size:14px;line-height:1.65;color:#d4d4d8;">
+                Thank you for choosing <strong style="color:#ffffff;">LearningsPortal</strong>!
+              </p>
+              <p style="margin:0 0 20px 0;font-size:14px;line-height:1.65;color:#d4d4d8;">
+                We are pleased to inform you that your payment has been successfully completed. Your lifetime access purchase has been confirmed and registered under <strong style="color:#ffffff;">${customerEmail}</strong>.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Order Summary Card -->
+          <tr>
+            <td style="padding:0 28px 22px 28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#09090b;border:1px solid #27272a;border-radius:12px;padding:18px 20px;">
+                <tr>
+                  <td colspan="2" style="padding-bottom:12px;border-bottom:1px solid #27272a;">
+                    <span style="font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.06em;text-transform:uppercase;">Order Summary</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#a1a1aa;font-size:13px;">Customer Name</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#ffffff;font-size:13px;font-weight:700;text-align:right;">${customerName}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#a1a1aa;font-size:13px;">Registered Email</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#ffffff;font-size:13px;font-weight:600;text-align:right;">${customerEmail}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#a1a1aa;font-size:13px;">Product</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#ffffff;font-size:13px;font-weight:800;text-align:right;">${productName}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#a1a1aa;font-size:13px;">Order ID</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#e4e4e7;font-size:12.5px;font-family:monospace;text-align:right;">${orderId}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#a1a1aa;font-size:13px;">Purchase ID</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#e4e4e7;font-size:12.5px;font-family:monospace;text-align:right;">${purchaseId}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#a1a1aa;font-size:13px;">Transaction ID</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#e4e4e7;font-size:12.5px;font-family:monospace;text-align:right;">${paymentId}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#a1a1aa;font-size:13px;">Amount Paid</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#ffffff;font-size:15px;font-weight:800;text-align:right;">${amountFormatted}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#a1a1aa;font-size:13px;">Payment Status</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#34d399;font-size:13px;font-weight:800;text-align:right;">Successful</td>
+                </tr>
+                ${methodRow}
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#a1a1aa;font-size:13px;">Purchase Date</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#ffffff;font-size:13px;font-weight:600;text-align:right;">${purchaseDate}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0 2px 0;color:#a1a1aa;font-size:13px;">Purchase Time</td>
+                  <td style="padding:10px 0 2px 0;color:#ffffff;font-size:13px;font-weight:600;text-align:right;">${purchaseTime}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- CTA Button -->
+          <tr>
+            <td style="padding:0 28px 24px 28px;text-align:center;">
+              <p style="margin:0 0 18px 0;font-size:13.5px;color:#d4d4d8;">Your purchase has been successfully registered in our system.</p>
+              <a href="${escapeHtml(courseUrl)}" target="_blank" style="display:inline-block;padding:13px 26px;background-color:#ffffff;color:#09090b;font-size:14px;font-weight:800;text-decoration:none;border-radius:10px;letter-spacing:-0.01em;">
+                Access Your Course &rarr;
+              </a>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:20px 28px;background-color:#09090b;border-top:1px solid #27272a;">
+              <p style="margin:0 0 8px 0;font-size:12.5px;line-height:1.6;color:#a1a1aa;">
+                If you have any questions or need assistance, please contact our support team at
+                <a href="mailto:${escapeHtml(supportEmail)}" style="color:#ffffff;text-decoration:underline;">${escapeHtml(supportEmail)}</a>.
+              </p>
+              <p style="margin:12px 0 0 0;font-size:12.5px;line-height:1.6;color:#d4d4d8;">
+                Best Regards,<br />
+                <strong style="color:#ffffff;">LearningsPortal Team</strong><br />
+                <a href="${siteUrl}/" style="color:#a1a1aa;text-decoration:none;">${siteUrl}/</a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+async function sendPurchaseConfirmationEmail(details) {
+  const paymentId = String(details.paymentId || '').trim();
+  const toEmail = String(details.customerEmail || '').trim().toLowerCase();
+  if (!paymentId || !toEmail) {
+    return { sent: false, skipped: true, reason: 'missing_email_or_payment_id' };
+  }
+
+  // Duplicate prevention by paymentId
+  const dedupeKey = `email_sent:${paymentId}`;
+  const existingLog = await kvGetJson(dedupeKey);
+  if (existingLog && existingLog.sent === true) {
+    return { sent: true, deduplicated: true, sentAt: existingLog.sentAt };
+  }
+
+  const smtpUser = process.env.SMTP_USER || '';
+  const smtpPass = process.env.SMTP_PASS || '';
+  if (!smtpUser || !smtpPass) {
+    const errRecord = { sent: false, error: 'SMTP credentials not configured', loggedAt: new Date().toISOString() };
+    await kvSetJson(dedupeKey, errRecord);
+    return errRecord;
+  }
+
+  const fromName = process.env.SMTP_FROM_NAME || 'LearningsPortal';
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: { user: smtpUser, pass: smtpPass }
+  });
+
+  const html = buildPurchaseEmailHtml(details);
+  const text = [
+    `Dear ${details.customerName || 'Valued Learner'},`,
+    '',
+    'Thank you for choosing LearningsPortal!',
+    'We are pleased to inform you that your payment has been successfully completed. Your purchase has been confirmed.',
+    '',
+    'Order Summary',
+    `- Order ID: ${details.orderId}`,
+    `- Purchase ID: ${details.purchaseId}`,
+    `- Product: ${details.productName}`,
+    `- Amount Paid: ${details.amountFormatted}`,
+    '- Payment Status: Successful',
+    `- Transaction ID: ${details.paymentId}`,
+    `- Purchase Date: ${details.purchaseDate}`,
+    `- Purchase Time: ${details.purchaseTime}`,
+    details.paymentMethod ? `- Payment Method: ${details.paymentMethod}` : '',
+    '',
+    `Access Your Course: ${details.courseUrl || getCourseUrl(details.itemKey)}`,
+    '',
+    'Best Regards,',
+    'LearningsPortal Team',
+    'https://www.learningsportal.com/'
+  ].filter(Boolean).join('\n');
+
+  try {
+    const info = await transporter.sendMail({
+      from: `"${fromName}" <${smtpUser}>`,
+      to: toEmail,
+      subject: 'Purchase Confirmation – Your Order is Successful | LearningsPortal',
+      text,
+      html
+    });
+    const record = {
+      sent: true,
+      to: toEmail,
+      paymentId,
+      orderId: details.orderId,
+      messageId: info && info.messageId ? info.messageId : '',
+      sentAt: new Date().toISOString()
+    };
+    await kvSetJson(dedupeKey, record);
+    return record;
+  } catch (err) {
+    const errRecord = {
+      sent: false,
+      to: toEmail,
+      paymentId,
+      error: err && err.message ? err.message : 'SMTP delivery failed',
+      loggedAt: new Date().toISOString()
+    };
+    console.error('[PurchaseEmailError]', errRecord);
+    await kvSetJson(dedupeKey, errRecord);
+    return errRecord;
+  }
+}
+
+module.exports = {
+  buildPurchaseEmailHtml,
+  sendPurchaseConfirmationEmail,
+  getCourseUrl
+};

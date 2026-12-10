@@ -113,7 +113,8 @@ module.exports = async function handler(req, res) {
       }
 
       const order = {
-        id: `ord_${Date.now()}`,
+        id: String((body && body.orderId) || `ord_${Date.now()}`),
+        purchaseId: String((body && body.purchaseId) || `PUR-${paymentRef.replace(/^pay_/, '').toUpperCase()}`),
         email,
         name,
         itemKey,
@@ -122,6 +123,9 @@ module.exports = async function handler(req, res) {
         amount,
         currency: 'INR',
         paymentRef,
+        paymentMethod: String((body && body.paymentMethod) || ''),
+        emailSent: !!(body && body.emailSent),
+        emailSentAt: String((body && body.emailSentAt) || ''),
         status: 'paid',
         createdAt: new Date().toISOString()
       };
