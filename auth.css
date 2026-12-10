@@ -34,12 +34,14 @@
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  padding: 36px 32px 32px;
+  padding: 26px 28px 24px;
   position: relative;
   transform: translateY(16px) scale(0.97);
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   font-family: inherit;
-  overflow: hidden;
+  max-height: 92vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .auth-modal-backdrop.active .auth-modal-card {
@@ -365,10 +367,10 @@
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.pwd-strength-bar.lvl-1 { background: #ef4444; }
-.pwd-strength-bar.lvl-2 { background: #f59e0b; }
-.pwd-strength-bar.lvl-3 { background: #eab308; }
-.pwd-strength-bar.lvl-4 { background: #10b981; }
+.pwd-strength-bar.lvl-1 { background: #52525b; }
+.pwd-strength-bar.lvl-2 { background: #71717a; }
+.pwd-strength-bar.lvl-3 { background: #a1a1aa; }
+.pwd-strength-bar.lvl-4 { background: #ffffff; }
 
 .pwd-strength-text {
   font-size: 11px;
@@ -411,13 +413,13 @@
 }
 
 .pwd-req-pill.met {
-  background: rgba(16, 185, 129, 0.1);
-  border-color: rgba(16, 185, 129, 0.32);
-  color: #34d399;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
 }
 
 .pwd-req-pill.met::before {
-  background: #10b981;
+  background: #ffffff;
 }
 
 /* ─── Google Setup Box ─── */

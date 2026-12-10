@@ -255,8 +255,8 @@
             </button>
           </div>
 
-          <div style="text-align:center; margin-top:18px; font-size:14px; color:#94a3b8;">
-            Already have an account? <button type="button" id="link-auth-login" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:8px;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;padding:4px 12px;margin-left:6px;">Log in</button>
+          <div style="text-align:center; margin-top:16px; font-size:13.5px; color:#94a3b8;">
+            Already have an account? <button type="button" id="link-auth-login" style="background:none;border:none;color:#ffffff;font-size:13.5px;font-weight:700;cursor:pointer;padding:0 4px;text-decoration:underline;">Log in</button>
           </div>
         </div>
 
@@ -346,9 +346,9 @@
             <button type="submit" class="auth-submit-btn" id="btn-auth-form-submit">Continue</button>
           </form>
 
-          <div style="text-align:center; margin-top:16px; font-size:14px; color:#94a3b8;">
-            <span id="auth-toggle-mode-text" style="font-size:14px; color:#94a3b8;">Don't have an account? </span>
-            <button type="button" class="auth-link-login" id="link-toggle-signup-login" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:8px;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;padding:4px 12px;margin-left:6px;text-decoration:none;">Sign up</button>
+          <div style="text-align:center; margin-top:14px; font-size:13.5px; color:#94a3b8;">
+            <span id="auth-toggle-mode-text" style="font-size:13.5px; color:#94a3b8;">Don't have an account? </span>
+            <button type="button" class="auth-link-login" id="link-toggle-signup-login" style="background:none;border:none;color:#ffffff;font-size:13.5px;font-weight:700;cursor:pointer;padding:0 4px;text-decoration:underline;">Sign up</button>
           </div>
 
           <div style="text-align:center; margin-top:10px;">
@@ -1001,16 +1001,16 @@
             label.style.color = '#71717a';
           } else if (score <= 1) {
             label.textContent = 'Weak';
-            label.style.color = '#ef4444';
+            label.style.color = '#71717a';
           } else if (score === 2) {
             label.textContent = 'Fair';
-            label.style.color = '#f59e0b';
+            label.style.color = '#a1a1aa';
           } else if (score === 3) {
             label.textContent = 'Medium';
-            label.style.color = '#eab308';
+            label.style.color = '#d4d4d8';
           } else {
             label.textContent = 'Strong';
-            label.style.color = '#10b981';
+            label.style.color = '#ffffff';
           }
         }
       };
