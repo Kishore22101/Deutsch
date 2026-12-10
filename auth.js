@@ -1353,25 +1353,44 @@
 
   function renderPageGateScreen() {
     const main = document.querySelector('main') || document.querySelector('.learn-layout') || document.body;
+    const isDmat = !!getModuleFromPath();
+    const gateDesc = isDmat
+      ? 'Please sign in to access dMAT sample tests, practice modules, and official exams.'
+      : 'You need to be logged in to learn, practice, and take assessments in the German course.';
+    const gateMsg = isDmat
+      ? 'Sign in to access dMAT modules & sample tests.'
+      : 'Sign in to access German course materials.';
+    const backHref = isDmat ? 'dmat.html' : 'index.html';
+    const backLabel = isDmat ? '← Back to dMAT Hub' : '← Back to Home';
 
     const gateHtml = `
-      <div class="auth-gate-wrapper">
+      <div class="auth-gate-wrapper" style="max-width:440px; margin:48px auto;">
         <div class="auth-gate-icon">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
         <h2 class="auth-gate-title">Sign In Required</h2>
-        <p class="auth-gate-desc">You need to be logged in to learn, practice, and take assessments in the German course.</p>
-        <button type="button" class="auth-btn-google" id="btn-gate-signin" style="max-width:280px; margin:0 auto;">
-          <svg class="auth-google-icon" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-          </svg>
-          <span>Continue with Google</span>
-        </button>
+        <p class="auth-gate-desc">${gateDesc}</p>
+        <div style="max-width:300px; margin:0 auto; display:flex; flex-direction:column; gap:10px;">
+          <button type="button" class="auth-btn-google" id="btn-gate-signin" style="width:100%;">
+            <svg class="auth-google-icon" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+          <div class="auth-divider" style="margin:2px 0;"><span>OR</span></div>
+          <button type="button" class="auth-btn-email" id="btn-gate-email" style="width:100%;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>Continue with Email</span>
+          </button>
+        </div>
+        <div style="margin-top:14px; font-size:12px; color:#94a3b8;">
+          Already have an account? <button type="button" id="btn-gate-login" style="background:none;border:none;color:#ffffff;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">Log in</button>
+        </div>
         <div style="margin-top:16px;">
-          <a href="index.html" style="color:#94a3b8; font-size:13px; text-decoration:none;">← Back to Home</a>
+          <a href="${backHref}" style="color:#94a3b8; font-size:13px; text-decoration:none;">${backLabel}</a>
         </div>
       </div>
     `;
@@ -1390,18 +1409,42 @@
     const gateBtn = document.getElementById('btn-gate-signin');
     if (gateBtn) {
       gateBtn.addEventListener('click', () => {
+        activeCallback = () => window.location.reload();
         openModal({
-          message: 'Sign in to access German course materials.',
-          onLoginSuccess: () => {
-            window.location.reload();
-          }
+          message: gateMsg,
+          onLoginSuccess: () => window.location.reload()
         });
+        triggerRealGoogleSignIn();
+      });
+    }
+
+    const gateEmailBtn = document.getElementById('btn-gate-email');
+    if (gateEmailBtn) {
+      gateEmailBtn.addEventListener('click', () => {
+        openModal({
+          message: gateMsg,
+          onLoginSuccess: () => window.location.reload()
+        });
+        setFormMode('signup');
+        showView('form');
+      });
+    }
+
+    const gateLoginBtn = document.getElementById('btn-gate-login');
+    if (gateLoginBtn) {
+      gateLoginBtn.addEventListener('click', () => {
+        openModal({
+          message: gateMsg,
+          onLoginSuccess: () => window.location.reload()
+        });
+        setFormMode('login');
+        showView('form');
       });
     }
 
     setTimeout(() => {
       openModal({
-        message: 'Sign in to access German course materials.',
+        message: gateMsg,
         onLoginSuccess: () => {
           window.location.reload();
         }
