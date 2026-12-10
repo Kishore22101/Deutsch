@@ -1001,16 +1001,16 @@
             label.style.color = '#71717a';
           } else if (score <= 1) {
             label.textContent = 'Weak';
-            label.style.color = '#71717a';
+            label.style.color = '#ef4444';
           } else if (score === 2) {
             label.textContent = 'Fair';
-            label.style.color = '#a1a1aa';
+            label.style.color = '#f59e0b';
           } else if (score === 3) {
             label.textContent = 'Medium';
-            label.style.color = '#d4d4d8';
+            label.style.color = '#eab308';
           } else {
             label.textContent = 'Strong';
-            label.style.color = '#ffffff';
+            label.style.color = '#10b981';
           }
         }
       };
