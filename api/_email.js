@@ -351,8 +351,111 @@ async function sendPurchaseConfirmationEmail(details) {
   }
 }
 
+function buildOtpEmailHtml({ fullName, toEmail, otp }) {
+  const siteUrl = (process.env.SITE_URL || 'https://www.learningsportal.com').replace(/\/+$/, '');
+  const supportEmail = process.env.SUPPORT_EMAIL || process.env.SMTP_USER || 'learningsportal2@gmail.com';
+  const logoUrl = `${siteUrl}/logo.png`;
+  const safeName = escapeHtml(fullName || 'Learner');
+  const safeEmail = escapeHtml(toEmail || '');
+  const safeOtp = escapeHtml(otp || '');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Your Email – Learning Portal</title>
+</head>
+<body style="margin:0;padding:0;background-color:#09090b;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#09090b;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:540px;background-color:#111114;border:1px solid #27272a;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="padding:22px 28px;background-color:#09090b;border-bottom:1px solid #27272a;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="vertical-align:middle;padding-right:12px;">
+                          <img src="${logoUrl}" alt="Learning Portal" width="32" height="32" style="display:block;border-radius:8px;border:1px solid #27272a;background:#18181b;" />
+                        </td>
+                        <td style="vertical-align:middle;">
+                          <div style="font-size:17px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;">Learning Portal</div>
+                          <div style="font-size:11px;color:#a1a1aa;letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;">Email Verification</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#ffffff;font-size:11px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;">OTP Code</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;">
+              <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;color:#ffffff;">Dear ${safeName},</p>
+              <p style="margin:0 0 20px 0;font-size:14px;line-height:1.65;color:#d4d4d8;">
+                Use the 6-digit verification code below to complete your <strong style="color:#ffffff;">Learning Portal</strong> sign up for <strong style="color:#ffffff;">${safeEmail}</strong>:
+              </p>
+              <div style="background-color:#09090b;border:1px solid #27272a;border-radius:12px;padding:20px;text-align:center;margin-bottom:20px;">
+                <div style="font-size:11px;font-weight:700;color:#a1a1aa;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;">Verification Code</div>
+                <div style="font-size:32px;font-weight:900;letter-spacing:0.28em;color:#ffffff;font-family:monospace;">${safeOtp}</div>
+                <div style="font-size:11.5px;color:#71717a;margin-top:10px;">Valid for 10 minutes · Do not share this code</div>
+              </div>
+              <p style="margin:0;font-size:12.5px;line-height:1.6;color:#a1a1aa;">
+                If you did not request this sign up, you can safely ignore this email. Need help? Contact
+                <a href="mailto:${escapeHtml(supportEmail)}" style="color:#ffffff;text-decoration:underline;">${escapeHtml(supportEmail)}</a>.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 28px;background-color:#09090b;border-top:1px solid #27272a;">
+              <p style="margin:0;font-size:12px;line-height:1.6;color:#d4d4d8;">
+                Best Regards,<br />
+                <strong style="color:#ffffff;">Learning Portal Team</strong> ·
+                <a href="${siteUrl}/" style="color:#a1a1aa;text-decoration:none;">${siteUrl}/</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+async function sendOtpEmail({ toEmail, fullName, otp }) {
+  const smtpUser = process.env.SMTP_USER || '';
+  const smtpPass = process.env.SMTP_PASS || '';
+  if (!smtpUser || !smtpPass) {
+    return { sent: false, error: 'SMTP credentials not configured' };
+  }
+  const fromName = process.env.SMTP_FROM_NAME || 'Learning Portal';
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: { user: smtpUser, pass: smtpPass }
+  });
+  const html = buildOtpEmailHtml({ fullName, toEmail, otp });
+  const text = `Dear ${fullName || 'Learner'},\n\nYour Learning Portal verification code is: ${otp}\n\nThis code is valid for 10 minutes.\n\nLearning Portal Team\nhttps://www.learningsportal.com/`;
+  const info = await transporter.sendMail({
+    from: `"${fromName}" <${smtpUser}>`,
+    to: String(toEmail).trim().toLowerCase(),
+    subject: `${otp} is your Learning Portal verification code`,
+    text,
+    html
+  });
+  return { sent: true, messageId: info && info.messageId ? info.messageId : '' };
+}
+
 module.exports = {
   buildPurchaseEmailHtml,
   sendPurchaseConfirmationEmail,
+  buildOtpEmailHtml,
+  sendOtpEmail,
   getCourseUrl
 };

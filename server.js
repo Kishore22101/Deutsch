@@ -2749,7 +2749,8 @@ const server = http.createServer((req, res) => {
     '/api/orders': './api/orders.js',
     '/api/create-order': './api/create-order.js',
     '/api/verify-payment': './api/verify-payment.js',
-    '/api/session': './api/session.js'
+    '/api/session': './api/session.js',
+    '/api/email-auth': './api/email-auth.js'
   };
   if (apiRoutes[pathname]) {
     let rawBody = '';

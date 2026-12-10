@@ -334,6 +334,23 @@
             <button type="button" class="auth-back-btn" id="btn-back-from-form">← Back to options</button>
           </div>
         </div>
+
+        <!-- VIEW 4: 6-Digit Email OTP Verification (Signup only) -->
+        <div class="auth-view" id="auth-view-otp" style="display:none;">
+          <div class="auth-error-banner" id="auth-otp-error"></div>
+          <p style="font-size:13px; color:#d4d4d8; line-height:1.5; margin:0 0 14px; text-align:center;">
+            We sent a 6-digit verification code to <strong id="auth-otp-email-label" style="color:#ffffff;"></strong>.
+          </p>
+          <div class="auth-form-field">
+            <label for="auth-input-otp">6-Digit Verification Code</label>
+            <input type="text" id="auth-input-otp" class="auth-input" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" style="text-align:center; font-size:20px; letter-spacing:0.3em; font-weight:800;"/>
+          </div>
+          <button type="button" class="auth-submit-btn" id="btn-verify-otp" style="margin-top:12px;">Verify &amp; Create Account</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+            <button type="button" class="auth-back-btn" id="btn-back-from-otp">← Edit details</button>
+            <button type="button" class="auth-back-btn" id="btn-resend-otp" style="color:#ffffff; font-weight:700;">Resend OTP</button>
+          </div>
+        </div>
 </div>
     `;
 
@@ -477,10 +494,10 @@
       });
     }
 
-    // 2. Email Click -> Show form in 'login' mode (restricted to authorized accounts)
+    // 2. Email Click -> Show form in 'signup' mode (with 6-digit OTP verification)
     if (btnEmail) {
       btnEmail.addEventListener('click', () => {
-        setFormMode('login');
+        setFormMode('signup');
         showView('form');
       });
     }
@@ -531,23 +548,175 @@
       });
     }
 
-      if (emailForm) emailForm.addEventListener('submit', (e) => {
+      let pendingSignupData = null;
+
+      const showOtpError = (msg) => {
+        const eb = document.getElementById('auth-otp-error');
+        if (eb) {
+          eb.textContent = msg;
+          eb.style.display = msg ? 'block' : 'none';
+        }
+      };
+
+      const btnVerifyOtp = document.getElementById('btn-verify-otp');
+      const btnResendOtp = document.getElementById('btn-resend-otp');
+      const btnBackOtp = document.getElementById('btn-back-from-otp');
+      const inpOtp = document.getElementById('auth-input-otp');
+
+      if (btnBackOtp) {
+        btnBackOtp.addEventListener('click', () => {
+          showOtpError('');
+          showView('form');
+        });
+      }
+
+      if (btnVerifyOtp) {
+        btnVerifyOtp.addEventListener('click', async () => {
+          const otp = (inpOtp ? inpOtp.value : '').trim();
+          if (!/^\d{6}$/.test(otp)) {
+            showOtpError('Please enter the 6-digit verification code.');
+            return;
+          }
+          if (!pendingSignupData || !pendingSignupData.email) {
+            showOtpError('Session expired. Please go back and try again.');
+            return;
+          }
+          showOtpError('');
+          btnVerifyOtp.disabled = true;
+          btnVerifyOtp.textContent = 'Verifying...';
+          try {
+            const res = await fetch('/api/email-auth', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'verify_otp', email: pendingSignupData.email, otp })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+              showOtpError(data.error || 'Verification failed.');
+              return;
+            }
+            await handleSuccessfulLogin(data.user);
+          } catch (err) {
+            showOtpError('Network error. Please try again.');
+          } finally {
+            btnVerifyOtp.disabled = false;
+            btnVerifyOtp.textContent = 'Verify & Create Account';
+          }
+        });
+      }
+
+      if (btnResendOtp) {
+        btnResendOtp.addEventListener('click', async () => {
+          if (!pendingSignupData) return;
+          showOtpError('');
+          btnResendOtp.disabled = true;
+          btnResendOtp.textContent = 'Sending...';
+          try {
+            const res = await fetch('/api/email-auth', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'send_otp', ...pendingSignupData })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) showOtpError(data.error || 'Failed to resend OTP.');
+          } catch (err) {
+            showOtpError('Network error while resending OTP.');
+          } finally {
+            btnResendOtp.disabled = false;
+            btnResendOtp.textContent = 'Resend OTP';
+          }
+        });
+      }
+
+      if (emailForm) emailForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        clearFormError();
         const email = (document.getElementById('auth-input-email').value || '').trim();
         const pass = (document.getElementById('auth-input-password').value || '');
+        const name = (document.getElementById('auth-input-name') ? document.getElementById('auth-input-name').value : '').trim();
 
         if (!email || !pass) {
           showFormError('Please enter both email and password.');
           return;
         }
 
-        // Exact case-sensitive match for both email ID and password, restricted strictly to the 5 authorized accounts
+        if (currentFormMode === 'signup') {
+          if (!name) {
+            showFormError('Please enter your full name.');
+            return;
+          }
+          const confirmPass = (document.getElementById('auth-input-confirm-password') ? document.getElementById('auth-input-confirm-password').value : '');
+          if (pass !== confirmPass) {
+            showFormError('Passwords do not match. Please try again.');
+            return;
+          }
+          if (pass.length < 6) {
+            showFormError('Password must be at least 6 characters.');
+            return;
+          }
+
+          const submitBtn = document.getElementById('btn-auth-form-submit');
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending OTP...'; }
+          try {
+            const res = await fetch('/api/email-auth', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'send_otp', name, email, password: pass })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+              showFormError(data.error || 'Failed to send verification OTP.');
+              return;
+            }
+            pendingSignupData = { name, email, password: pass };
+            const lbl = document.getElementById('auth-otp-email-label');
+            if (lbl) lbl.textContent = email.toLowerCase();
+            if (inpOtp) inpOtp.value = '';
+            showOtpError('');
+            showView('otp');
+          } catch (err) {
+            showFormError('Network error. Please try again.');
+          } finally {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Create Account & Continue'; }
+          }
+          return;
+        }
+
+        // Login mode (NO OTP required): 1) Check exact 5 VIP free accounts (case-sensitive), 2) Check verified Upstash KV email users
         const vip = Object.prototype.hasOwnProperty.call(VIP_FREE_ACCOUNTS, email) ? VIP_FREE_ACCOUNTS[email] : null;
-        if (!vip || pass !== vip.password) {
+        if (vip) {
+          if (pass !== vip.password) {
+            showFormError('Incorrect password. Please check every character including capital letters.');
+            return;
+          }
+          await handleSuccessfulLogin({ name: vip.name, email, provider: 'email' });
+          return;
+        }
+
+        if (email.toLowerCase().endsWith('@learningsportal.com')) {
           showFormError('Invalid email ID or password. Please check every character including capital letters.');
           return;
         }
-        handleSuccessfulLogin({ name: vip.name, email, provider: 'email' });
+
+        const submitBtn = document.getElementById('btn-auth-form-submit');
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Signing In...'; }
+        try {
+          const res = await fetch('/api/email-auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'login', email, password: pass })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            showFormError(data.error || 'Invalid email ID or password.');
+            return;
+          }
+          await handleSuccessfulLogin(data.user);
+        } catch (err) {
+          showFormError('Network error. Please try again.');
+        } finally {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Sign In & Continue'; }
+        }
       });
   }
 
@@ -662,16 +831,20 @@
     const vMain = document.getElementById('auth-view-main');
     const vGoogleSetup = document.getElementById('auth-view-google-setup');
     const vForm = document.getElementById('auth-view-form');
+    const vOtp = document.getElementById('auth-view-otp');
     const title = document.getElementById('auth-modal-title');
 
     if (vMain) vMain.style.display = viewName === 'main' ? 'block' : 'none';
     if (vGoogleSetup) vGoogleSetup.style.display = viewName === 'google-setup' ? 'block' : 'none';
     if (vForm) vForm.style.display = viewName === 'form' ? 'block' : 'none';
+    if (vOtp) vOtp.style.display = viewName === 'otp' ? 'block' : 'none';
 
     if (viewName === 'main') {
       if (title) title.textContent = 'Sign In';
     } else if (viewName === 'google-setup') {
       if (title) title.textContent = 'Google Sign-In';
+    } else if (viewName === 'otp') {
+      if (title) title.textContent = 'Verify Email';
     }
   }
 
@@ -1480,7 +1653,7 @@
           message: gateMsg,
           onLoginSuccess: () => window.location.reload()
         });
-        setFormMode('login');
+        setFormMode('signup');
         showView('form');
       });
     }
@@ -1514,10 +1687,6 @@
 
   /* ───── BOOTSTRAP ───── */
   function init() {
-    const curUser = getUser();
-    if (curUser && curUser.provider === 'email' && !isVipFreeUser(curUser.email)) {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-    }
     createModalHtml();
     updateHeaderUI();
     autoProtectFeatures();
