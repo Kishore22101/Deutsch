@@ -429,6 +429,23 @@
             <div class="auth-form-field">
               <label for="forgot-new-password">New Password</label>
               <input type="password" id="forgot-new-password" class="auth-input" placeholder="Min 8 chars, 1 Upper, 1 No, 1 Special" autocomplete="new-password"/>
+              <div class="pwd-strength-wrap" id="forgot-pwd-strength-wrap">
+                <div class="pwd-strength-row">
+                  <div class="pwd-strength-bars" id="forgot-pwd-strength-bars">
+                    <div class="pwd-strength-bar"></div>
+                    <div class="pwd-strength-bar"></div>
+                    <div class="pwd-strength-bar"></div>
+                    <div class="pwd-strength-bar"></div>
+                  </div>
+                  <span class="pwd-strength-text" id="forgot-pwd-strength-text">Weak</span>
+                </div>
+                <div class="pwd-req-pills">
+                  <span class="pwd-req-pill" id="forgot-req-len">8+ chars</span>
+                  <span class="pwd-req-pill" id="forgot-req-upper">1 Uppercase</span>
+                  <span class="pwd-req-pill" id="forgot-req-num">1 Number</span>
+                  <span class="pwd-req-pill" id="forgot-req-spec">1 Special (!@#)</span>
+                </div>
+              </div>
             </div>
             <div class="auth-form-field">
               <label for="forgot-confirm-password">Confirm New Password</label>
@@ -1018,53 +1035,66 @@
         });
       }
 
-      const pwdInputEl = document.getElementById('auth-input-password');
-      const updatePwdStrengthUI = (val) => {
-        const s = String(val || '');
-        const hasLen = s.length >= 8;
-        const hasUpper = /[A-Z]/.test(s);
-        const hasNum = /[0-9]/.test(s);
-        const hasSpec = /[^A-Za-z0-9]/.test(s);
-        const score = [hasLen, hasUpper, hasNum, hasSpec].filter(Boolean).length;
+      const bindPasswordStrengthMeter = (inputEl, barsSelector, labelId, pillIds) => {
+        if (!inputEl) return;
+        const update = (val) => {
+          const s = String(val || '');
+          const hasLen = s.length >= 8;
+          const hasUpper = /[A-Z]/.test(s);
+          const hasNum = /[0-9]/.test(s);
+          const hasSpec = /[^A-Za-z0-9]/.test(s);
+          const score = [hasLen, hasUpper, hasNum, hasSpec].filter(Boolean).length;
 
-        const setPill = (id, ok) => {
-          const el = document.getElementById(id);
-          if (el) el.classList.toggle('met', ok);
-        };
-        setPill('req-len', hasLen);
-        setPill('req-upper', hasUpper);
-        setPill('req-num', hasNum);
-        setPill('req-spec', hasSpec);
+          const setPill = (id, ok) => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('met', ok);
+          };
+          setPill(pillIds.len, hasLen);
+          setPill(pillIds.upper, hasUpper);
+          setPill(pillIds.num, hasNum);
+          setPill(pillIds.spec, hasSpec);
 
-        const bars = document.querySelectorAll('#pwd-strength-bars .pwd-strength-bar');
-        const label = document.getElementById('pwd-strength-text');
-        const levelClass = score <= 1 ? 'lvl-1' : score === 2 ? 'lvl-2' : score === 3 ? 'lvl-3' : 'lvl-4';
-        bars.forEach((b, i) => {
-          b.classList.remove('lvl-1', 'lvl-2', 'lvl-3', 'lvl-4');
-          if (s.length > 0 && i < Math.max(1, score)) b.classList.add(levelClass);
-        });
-        if (label) {
-          if (!s.length) {
-            label.textContent = 'Weak';
-            label.style.color = '#71717a';
-          } else if (score <= 1) {
-            label.textContent = 'Weak';
-            label.style.color = '#ef4444';
-          } else if (score === 2) {
-            label.textContent = 'Fair';
-            label.style.color = '#f59e0b';
-          } else if (score === 3) {
-            label.textContent = 'Medium';
-            label.style.color = '#eab308';
-          } else {
-            label.textContent = 'Strong';
-            label.style.color = '#10b981';
+          const bars = document.querySelectorAll(barsSelector);
+          const label = document.getElementById(labelId);
+          const levelClass = score <= 1 ? 'lvl-1' : score === 2 ? 'lvl-2' : score === 3 ? 'lvl-3' : 'lvl-4';
+          bars.forEach((b, i) => {
+            b.classList.remove('lvl-1', 'lvl-2', 'lvl-3', 'lvl-4');
+            if (s.length > 0 && i < Math.max(1, score)) b.classList.add(levelClass);
+          });
+          if (label) {
+            if (!s.length) {
+              label.textContent = 'Weak';
+              label.style.color = '#71717a';
+            } else if (score <= 1) {
+              label.textContent = 'Weak';
+              label.style.color = '#ef4444';
+            } else if (score === 2) {
+              label.textContent = 'Fair';
+              label.style.color = '#f59e0b';
+            } else if (score === 3) {
+              label.textContent = 'Medium';
+              label.style.color = '#eab308';
+            } else {
+              label.textContent = 'Strong';
+              label.style.color = '#10b981';
+            }
           }
-        }
+        };
+        inputEl.addEventListener('input', () => update(inputEl.value));
       };
-      if (pwdInputEl) {
-        pwdInputEl.addEventListener('input', () => updatePwdStrengthUI(pwdInputEl.value));
-      }
+
+      bindPasswordStrengthMeter(
+        document.getElementById('auth-input-password'),
+        '#pwd-strength-bars .pwd-strength-bar',
+        'pwd-strength-text',
+        { len: 'req-len', upper: 'req-upper', num: 'req-num', spec: 'req-spec' }
+      );
+      bindPasswordStrengthMeter(
+        document.getElementById('forgot-new-password'),
+        '#forgot-pwd-strength-bars .pwd-strength-bar',
+        'forgot-pwd-strength-text',
+        { len: 'forgot-req-len', upper: 'forgot-req-upper', num: 'forgot-req-num', spec: 'forgot-req-spec' }
+      );
 
       if (emailForm) emailForm.addEventListener('submit', async (e) => {
         e.preventDefault();
