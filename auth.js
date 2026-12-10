@@ -342,10 +342,20 @@
             We sent a 6-digit verification code to <strong id="auth-otp-email-label" style="color:#ffffff;"></strong>.
           </p>
           <div class="auth-form-field">
-            <label for="auth-input-otp">6-Digit Verification Code</label>
-            <input type="text" id="auth-input-otp" class="auth-input" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" style="text-align:center; font-size:20px; letter-spacing:0.3em; font-weight:800;"/>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <label style="margin:0;">6-Digit Verification Code</label>
+              <span id="auth-otp-timer" style="font-size:12px; font-weight:800; color:#ffffff; font-variant-numeric:tabular-nums;">03:00</span>
+            </div>
+            <div id="auth-otp-boxes" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:8px;">
+              <input type="text" class="auth-input auth-otp-box" data-otp-idx="0" maxlength="6" inputmode="numeric" autocomplete="one-time-code" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+              <input type="text" class="auth-input auth-otp-box" data-otp-idx="1" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+              <input type="text" class="auth-input auth-otp-box" data-otp-idx="2" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+              <input type="text" class="auth-input auth-otp-box" data-otp-idx="3" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+              <input type="text" class="auth-input auth-otp-box" data-otp-idx="4" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+              <input type="text" class="auth-input auth-otp-box" data-otp-idx="5" maxlength="1" inputmode="numeric" style="text-align:center; font-size:20px; font-weight:800; padding:12px 0;"/>
+            </div>
           </div>
-          <button type="button" class="auth-submit-btn" id="btn-verify-otp" style="margin-top:12px;">Verify &amp; Create Account</button>
+          <button type="button" class="auth-submit-btn" id="btn-verify-otp" style="margin-top:14px;">Verify &amp; Create Account</button>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
             <button type="button" class="auth-back-btn" id="btn-back-from-otp">← Edit details</button>
             <button type="button" class="auth-back-btn" id="btn-resend-otp" style="color:#ffffff; font-weight:700;">Resend OTP</button>
@@ -549,6 +559,84 @@
     }
 
       let pendingSignupData = null;
+      let otpCountdownInterval = null;
+
+      const otpBoxes = Array.from(document.querySelectorAll('#auth-otp-boxes .auth-otp-box'));
+      const otpTimerEl = document.getElementById('auth-otp-timer');
+
+      const getOtpValue = () => otpBoxes.map(b => (b.value || '').replace(/\D/g, '')).join('').slice(0, 6);
+      const clearOtpBoxes = () => {
+        otpBoxes.forEach(b => { b.value = ''; });
+        if (otpBoxes[0]) setTimeout(() => otpBoxes[0].focus(), 60);
+      };
+
+      const startOtpCountdown = (seconds = 180) => {
+        if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+        let rem = seconds;
+        const render = () => {
+          if (!otpTimerEl) return;
+          const m = String(Math.floor(rem / 60)).padStart(2, '0');
+          const s = String(rem % 60).padStart(2, '0');
+          if (rem > 0) {
+            otpTimerEl.textContent = `Expires in ${m}:${s}`;
+            otpTimerEl.style.color = rem <= 30 ? '#f87171' : '#ffffff';
+          } else {
+            otpTimerEl.textContent = 'Expired · Resend OTP';
+            otpTimerEl.style.color = '#f87171';
+          }
+        };
+        render();
+        otpCountdownInterval = setInterval(() => {
+          rem--;
+          render();
+          if (rem <= 0) {
+            clearInterval(otpCountdownInterval);
+            otpCountdownInterval = null;
+          }
+        }, 1000);
+      };
+
+      otpBoxes.forEach((box, idx) => {
+        box.addEventListener('input', (e) => {
+          const digits = (box.value || '').replace(/\D/g, '');
+          if (digits.length > 1) {
+            // Handle SMS/Mail autofill or multi-digit paste
+            digits.slice(0, 6).split('').forEach((d, offset) => {
+              if (otpBoxes[idx + offset]) otpBoxes[idx + offset].value = d;
+            });
+            const nextIdx = Math.min(5, idx + digits.length);
+            if (otpBoxes[nextIdx]) otpBoxes[nextIdx].focus();
+            return;
+          }
+          box.value = digits;
+          if (digits && idx < otpBoxes.length - 1) {
+            otpBoxes[idx + 1].focus();
+          }
+        });
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !box.value && idx > 0) {
+            otpBoxes[idx - 1].value = '';
+            otpBoxes[idx - 1].focus();
+          } else if (e.key === 'ArrowLeft' && idx > 0) {
+            otpBoxes[idx - 1].focus();
+          } else if (e.key === 'ArrowRight' && idx < otpBoxes.length - 1) {
+            otpBoxes[idx + 1].focus();
+          } else if (e.key === 'Enter') {
+            const btnV = document.getElementById('btn-verify-otp');
+            if (btnV) btnV.click();
+          }
+        });
+        box.addEventListener('paste', (e) => {
+          const text = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
+          if (!text) return;
+          e.preventDefault();
+          text.slice(0, 6).split('').forEach((d, i) => {
+            if (otpBoxes[i]) otpBoxes[i].value = d;
+          });
+          const focusIdx = Math.min(5, text.length);
+          if (otpBoxes[focusIdx]) otpBoxes[focusIdx].focus();
+        });
+      });
 
       const showOtpError = (msg) => {
         const eb = document.getElementById('auth-otp-error');
@@ -561,10 +649,10 @@
       const btnVerifyOtp = document.getElementById('btn-verify-otp');
       const btnResendOtp = document.getElementById('btn-resend-otp');
       const btnBackOtp = document.getElementById('btn-back-from-otp');
-      const inpOtp = document.getElementById('auth-input-otp');
 
       if (btnBackOtp) {
         btnBackOtp.addEventListener('click', () => {
+          if (otpCountdownInterval) { clearInterval(otpCountdownInterval); otpCountdownInterval = null; }
           showOtpError('');
           showView('form');
         });
@@ -572,9 +660,9 @@
 
       if (btnVerifyOtp) {
         btnVerifyOtp.addEventListener('click', async () => {
-          const otp = (inpOtp ? inpOtp.value : '').trim();
+          const otp = getOtpValue();
           if (!/^\d{6}$/.test(otp)) {
-            showOtpError('Please enter the 6-digit verification code.');
+            showOtpError('Please enter all 6 digits of the verification code.');
             return;
           }
           if (!pendingSignupData || !pendingSignupData.email) {
@@ -595,6 +683,7 @@
               showOtpError(data.error || 'Verification failed.');
               return;
             }
+            if (otpCountdownInterval) { clearInterval(otpCountdownInterval); otpCountdownInterval = null; }
             await handleSuccessfulLogin(data.user);
           } catch (err) {
             showOtpError('Network error. Please try again.');
@@ -618,7 +707,12 @@
               body: JSON.stringify({ action: 'send_otp', ...pendingSignupData })
             });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) showOtpError(data.error || 'Failed to resend OTP.');
+            if (!res.ok) {
+              showOtpError(data.error || 'Failed to resend OTP.');
+            } else {
+              clearOtpBoxes();
+              startOtpCountdown(data.expiresInSeconds || 180);
+            }
           } catch (err) {
             showOtpError('Network error while resending OTP.');
           } finally {
@@ -671,9 +765,10 @@
             pendingSignupData = { name, email, password: pass };
             const lbl = document.getElementById('auth-otp-email-label');
             if (lbl) lbl.textContent = email.toLowerCase();
-            if (inpOtp) inpOtp.value = '';
             showOtpError('');
             showView('otp');
+            clearOtpBoxes();
+            startOtpCountdown(data.expiresInSeconds || 180);
           } catch (err) {
             showFormError('Network error. Please try again.');
           } finally {
@@ -851,12 +946,22 @@
   async function handleSuccessfulLogin(user) {
     saveUserSession(user);
     const sessId = getOrCreateDeviceSessionId(true);
+    const tasks = [
+      registerDeviceSession(user && user.email, sessId),
+      syncOrdersFromServer()
+    ];
+    if (user && user.provider === 'google' && user.email && user.picture) {
+      tasks.push(
+        fetch('/api/email-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'save_avatar', email: user.email, picture: user.picture })
+        }).catch(() => {})
+      );
+    }
     try {
       await Promise.race([
-        Promise.all([
-          registerDeviceSession(user && user.email, sessId),
-          syncOrdersFromServer()
-        ]),
+        Promise.all(tasks),
         new Promise(resolve => setTimeout(resolve, 2500))
       ]);
     } catch (e) {}

@@ -126,15 +126,15 @@ module.exports = async function handler(req, res) {
       name,
       email,
       passwordHash,
-      expiresAt: Date.now() + 10 * 60 * 1000
-    }, 600);
+      expiresAt: Date.now() + 3 * 60 * 1000
+    }, 180);
 
     try {
       const mailRes = await sendOtpEmail({ toEmail: email, fullName: name, otp });
       if (!mailRes || !mailRes.sent) {
         return res.status(500).json({ error: (mailRes && mailRes.error) || 'Failed to send verification OTP email.' });
       }
-      return res.status(200).json({ success: true, message: `6-digit verification code sent to ${email}` });
+      return res.status(200).json({ success: true, expiresInSeconds: 180, message: `6-digit verification code sent to ${email}` });
     } catch (err) {
       return res.status(500).json({ error: err && err.message ? err.message : 'Unable to send OTP email.' });
     }
@@ -157,10 +157,12 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Invalid verification code. Please check and try again.' });
     }
 
+    const avatar = await kvGet(`avatar:${email}`);
     const userRecord = {
       name: pending.name,
       email: pending.email,
       passwordHash: pending.passwordHash,
+      picture: (avatar && avatar.picture) || '',
       verified: true,
       createdAt: new Date().toISOString()
     };
@@ -169,8 +171,21 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      user: { name: userRecord.name, email: userRecord.email, provider: 'email' }
+      user: { name: userRecord.name, email: userRecord.email, picture: userRecord.picture || '', provider: 'email' }
     });
+  }
+
+  if (action === 'save_avatar') {
+    const picture = String(body.picture || '').trim();
+    if (picture) {
+      await kvSet(`avatar:${email}`, { picture, updatedAt: new Date().toISOString() });
+      const existingUser = await kvGet(`user:${email}`);
+      if (existingUser) {
+        existingUser.picture = picture;
+        await kvSet(`user:${email}`, existingUser);
+      }
+    }
+    return res.status(200).json({ ok: true });
   }
 
   if (action === 'login') {
@@ -181,10 +196,12 @@ module.exports = async function handler(req, res) {
     if (!userRecord || !verifyPassword(password, userRecord.passwordHash)) {
       return res.status(401).json({ error: 'Invalid email ID or password.' });
     }
+    const avatar = await kvGet(`avatar:${email}`);
+    const picture = userRecord.picture || (avatar && avatar.picture) || '';
 
     return res.status(200).json({
       success: true,
-      user: { name: userRecord.name, email: userRecord.email, provider: 'email' }
+      user: { name: userRecord.name, email: userRecord.email, picture, provider: 'email' }
     });
   }
 

@@ -404,7 +404,7 @@ function buildOtpEmailHtml({ fullName, toEmail, otp }) {
               <div style="background-color:#09090b;border:1px solid #27272a;border-radius:12px;padding:20px;text-align:center;margin-bottom:20px;">
                 <div style="font-size:11px;font-weight:700;color:#a1a1aa;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;">Verification Code</div>
                 <div style="font-size:32px;font-weight:900;letter-spacing:0.28em;color:#ffffff;font-family:monospace;">${safeOtp}</div>
-                <div style="font-size:11.5px;color:#71717a;margin-top:10px;">Valid for 10 minutes · Do not share this code</div>
+                <div style="font-size:11.5px;color:#71717a;margin-top:10px;">Valid for 3 minutes · Do not share this code</div>
               </div>
               <p style="margin:0;font-size:12.5px;line-height:1.6;color:#a1a1aa;">
                 If you did not request this sign up, you can safely ignore this email. Need help? Contact
@@ -441,11 +441,11 @@ async function sendOtpEmail({ toEmail, fullName, otp }) {
     auth: { user: smtpUser, pass: smtpPass }
   });
   const html = buildOtpEmailHtml({ fullName, toEmail, otp });
-  const text = `Dear ${fullName || 'Learner'},\n\nYour Learning Portal verification code is: ${otp}\n\nThis code is valid for 10 minutes.\n\nLearning Portal Team\nhttps://www.learningsportal.com/`;
+  const text = `Dear ${fullName || 'Learner'},\n\nYour Learning Portal verification code is: ${otp}\n\nThis code is valid for 3 minutes.\n\nLearning Portal Team\nhttps://www.learningsportal.com/`;
   const info = await transporter.sendMail({
     from: `"${fromName}" <${smtpUser}>`,
     to: String(toEmail).trim().toLowerCase(),
-    subject: `${otp} is your Learning Portal verification code`,
+    subject: 'Verify Your Email – Verification Code | Learning Portal',
     text,
     html
   });
