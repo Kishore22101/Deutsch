@@ -477,10 +477,10 @@
       });
     }
 
-    // 2. Email Click -> Show form in 'signup' mode
+    // 2. Email Click -> Show form in 'login' mode (restricted to authorized accounts)
     if (btnEmail) {
       btnEmail.addEventListener('click', () => {
-        setFormMode('signup');
+        setFormMode('login');
         showView('form');
       });
     }
@@ -535,67 +535,20 @@
         e.preventDefault();
         const email = (document.getElementById('auth-input-email').value || '').trim();
         const pass = (document.getElementById('auth-input-password').value || '');
-        const name = (document.getElementById('auth-input-name').value || '').trim();
 
         if (!email || !pass) {
           showFormError('Please enter both email and password.');
           return;
         }
 
-        const vip = VIP_FREE_ACCOUNTS[email.toLowerCase()];
-        if (vip) {
-          if (pass !== vip.password) {
-            showFormError('Incorrect password. Please try again.');
-            return;
-          }
-          handleSuccessfulLogin({ name: vip.name, email: email.toLowerCase(), provider: 'email' });
+        // Exact case-sensitive match for both email ID and password, restricted strictly to the 5 authorized accounts
+        const vip = Object.prototype.hasOwnProperty.call(VIP_FREE_ACCOUNTS, email) ? VIP_FREE_ACCOUNTS[email] : null;
+        if (!vip || pass !== vip.password) {
+          showFormError('Invalid email ID or password. Please check every character including capital letters.');
           return;
         }
-
-      if (currentFormMode === 'signup') {
-        if (!name) {
-          showFormError('Please enter your full name.');
-          return;
-        }
-        const confirmPass = (document.getElementById('auth-input-confirm-password') ? document.getElementById('auth-input-confirm-password').value : '');
-        if (pass !== confirmPass) {
-          showFormError('Passwords do not match. Please try again.');
-          return;
-        }
-        if (pass.length < 6) {
-          showFormError('Password must be at least 6 characters.');
-          return;
-        }
-        const users = getRegisteredUsers();
-        const existing = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-        if (existing) {
-          showFormError('An account with this email already exists. Please log in.');
-          return;
-        }
-
-        const newUser = { name, email, password: pass, provider: 'email' };
-        users.push(newUser);
-        localStorage.setItem(USERS_DB_KEY, JSON.stringify(users));
-
-        handleSuccessfulLogin({ name, email, provider: 'email' });
-      } else {
-        const users = getRegisteredUsers();
-        const found = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-
-        if (found && found.password === pass) {
-          handleSuccessfulLogin({ name: found.name, email: found.email, provider: 'email' });
-        } else if (!found) {
-          const guessedName = email.split('@')[0].replace(/[._]/g, ' ');
-          const formattedName = guessedName.charAt(0).toUpperCase() + guessedName.slice(1);
-          const newUser = { name: formattedName, email, password: pass, provider: 'email' };
-          users.push(newUser);
-          localStorage.setItem(USERS_DB_KEY, JSON.stringify(users));
-          handleSuccessfulLogin({ name: formattedName, email, provider: 'email' });
-        } else {
-          showFormError('Incorrect password. Please try again.');
-        }
-      }
-    });
+        handleSuccessfulLogin({ name: vip.name, email, provider: 'email' });
+      });
   }
 
   /* ───── REAL GOOGLE IDENTITY SERVICES TRIGGER ───── */
@@ -994,7 +947,7 @@
   };
 
   function isVipFreeUser(email) {
-    return !!(email && Object.prototype.hasOwnProperty.call(VIP_FREE_ACCOUNTS, String(email).trim().toLowerCase()));
+    return !!(email && Object.prototype.hasOwnProperty.call(VIP_FREE_ACCOUNTS, String(email).trim()));
   }
 
   function hasItemAccess(itemKey) {
@@ -1527,7 +1480,7 @@
           message: gateMsg,
           onLoginSuccess: () => window.location.reload()
         });
-        setFormMode('signup');
+        setFormMode('login');
         showView('form');
       });
     }
@@ -1561,6 +1514,10 @@
 
   /* ───── BOOTSTRAP ───── */
   function init() {
+    const curUser = getUser();
+    if (curUser && curUser.provider === 'email' && !isVipFreeUser(curUser.email)) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
     createModalHtml();
     updateHeaderUI();
     autoProtectFeatures();
