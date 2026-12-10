@@ -883,6 +883,52 @@
 
   const DMAT_UNLOCKED_KEY = 'dmat_unlocked_items_v2';
   const DMAT_ORDERS_KEY = 'dmat_orders_cache_v1';
+  const DMAT_SAMPLE_USED_KEY = 'dmat_sample_used_v1';
+
+  function getUsedSamplesSet() {
+    const user = getUser();
+    const set = new Set();
+    if (!user) return set;
+    try {
+      const raw = localStorage.getItem(DMAT_SAMPLE_USED_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (!user.email || !parsed.email || parsed.email.toLowerCase() === user.email.toLowerCase())) {
+          (parsed.samples || []).forEach(s => set.add(s));
+        }
+      }
+    } catch (e) {}
+    return set;
+  }
+
+  function hasUsedSample(mod) {
+    const m = (mod || getModuleFromPath() || '').toLowerCase();
+    if (!m) return false;
+    return getUsedSamplesSet().has(`${m}:sample`);
+  }
+
+  async function markSampleUsed(mod) {
+    const m = (mod || getModuleFromPath() || '').toLowerCase();
+    const user = getUser();
+    if (!m || !user || !user.email) return;
+    const sampleKey = `${m}:sample`;
+    const set = getUsedSamplesSet();
+    set.add(sampleKey);
+    try {
+      localStorage.setItem(DMAT_SAMPLE_USED_KEY, JSON.stringify({
+        email: user.email,
+        samples: Array.from(set)
+      }));
+    } catch (e) {}
+    refreshDmatLockBadges();
+    try {
+      await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'use_sample', email: user.email, sampleKey })
+      });
+    } catch (e) {}
+  }
 
   const DMAT_PRODUCTS = {
     'figures:easy': { title: 'Figure Sequences – Easy', amount: 5 },
@@ -951,7 +997,13 @@
         } catch (e) {}
         refreshDmatLockBadges();
       }
-      return { paid: !!(data && data.paid), paidItems: (data && data.paidItems) || [], orders: (data && data.orders) || [] };
+      if (data && Array.isArray(data.usedSamples)) {
+        try {
+          localStorage.setItem(DMAT_SAMPLE_USED_KEY, JSON.stringify({ email: user.email, samples: data.usedSamples }));
+        } catch (e) {}
+        refreshDmatLockBadges();
+      }
+      return { paid: !!(data && data.paid), paidItems: (data && data.paidItems) || [], usedSamples: (data && data.usedSamples) || [], orders: (data && data.orders) || [] };
     } catch (e) {
       return { paid: false, paidItems: Array.from(getUnlockedItemsSet()), orders: getCachedOrders() };
     }
@@ -1310,8 +1362,8 @@
       }
     });
 
-    // 3. Intercept dMAT Level / Official Exam Starts at document capture phase
-    const dmatStartSelectors = '#diff-card-easy, #diff-card-medium, #diff-card-hard, #diff-card-sim, #btn-start-easy, #btn-start-med, #btn-start-hard, #btn-start-sim, #btn-start-official, [data-start-set], [data-start-fig-set]';
+    // 3. Intercept dMAT Sample (1-time per email) & Paid Level / Official Exam Starts
+    const dmatStartSelectors = '#diff-card-sample, #btn-start-sample, #diff-card-easy, #diff-card-medium, #diff-card-hard, #diff-card-sim, #btn-start-easy, #btn-start-med, #btn-start-hard, #btn-start-sim, #btn-start-official, [data-start-set], [data-start-fig-set]';
     document.addEventListener('click', (e) => {
       const targetEl = e.target && e.target.closest ? e.target.closest(dmatStartSelectors) : null;
       if (!targetEl) return;
@@ -1321,6 +1373,15 @@
         requireAuth(() => {
           targetEl.click();
         }, 'Please sign in to attend this dMAT test.');
+        return;
+      }
+      if (targetEl.id === 'diff-card-sample' || targetEl.id === 'btn-start-sample') {
+        const mod = getModuleFromPath();
+        if (mod && hasUsedSample(mod)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          openSampleCompletedPromoModal(mod);
+        }
         return;
       }
       const itemKey = getItemKeyForElement(targetEl);
@@ -1484,6 +1545,73 @@
     init();
   }
 
+  function openSampleCompletedPromoModal(mod) {
+    const m = (mod || getModuleFromPath() || 'figures').toLowerCase();
+    const modNames = { figures: 'Figure Sequences', math: 'Mathematic Equations', latin: 'Latin Squares' };
+    const modLabel = modNames[m] || 'dMAT Module';
+
+    let backdrop = document.getElementById('portal-sample-promo-modal');
+    if (backdrop) backdrop.remove();
+
+    const levels = ['easy', 'medium', 'hard', 'simulation'];
+    const levelRows = levels.map(lvl => {
+      const key = `${m}:${lvl}`;
+      const unlocked = hasItemAccess(key);
+      const label = lvl.charAt(0).toUpperCase() + lvl.slice(1);
+      return `
+        <button type="button" class="sample-promo-level-btn" data-promo-key="${key}" ${unlocked ? 'disabled' : ''} style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:10px;background:${unlocked ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.06)'};border:1px solid ${unlocked ? 'rgba(16,185,129,0.35)' : 'rgba(255,255,255,0.14)'};color:#fff;font-size:13.5px;font-weight:700;cursor:${unlocked ? 'default' : 'pointer'};">
+          <span>${label} (20 Q · Lifetime)</span>
+          <span style="font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:${unlocked ? 'rgba(16,185,129,0.2)' : '#ffffff'};color:${unlocked ? '#34d399' : '#09090b'};">
+            ${unlocked ? 'Unlocked' : 'Unlock ₹5 →'}
+          </span>
+        </button>
+      `;
+    }).join('');
+
+    backdrop = document.createElement('div');
+    backdrop.id = 'portal-sample-promo-modal';
+    backdrop.className = 'auth-modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="auth-modal-card" style="max-width:450px; text-align:center;">
+        <button type="button" class="auth-modal-close" id="btn-close-sample-promo" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div style="display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); font-size:11px; font-weight:800; color:#fff; letter-spacing:0.06em; margin-bottom:12px;">
+          1-TIME FREE SAMPLE USED
+        </div>
+        <h2 class="auth-modal-title" style="margin-bottom:8px;">Unlock Full ${escapeHtml(modLabel)}</h2>
+        <p class="auth-modal-subtitle" style="margin-bottom:18px;">
+          Your 1-time free sample for this email is completed. Unlock any 20Q track below for <strong>lifetime access</strong>:
+        </p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          ${levelRows}
+        </div>
+        <a href="official_exam.html" style="display:inline-block;margin-top:4px;font-size:12.5px;color:#a1a1aa;text-decoration:underline;">Or try Official Exam Pattern (60 Q · ₹10 Lifetime) →</a>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    requestAnimationFrame(() => backdrop.classList.add('active'));
+
+    const closePromo = () => {
+      backdrop.classList.remove('active');
+      setTimeout(() => { if (backdrop.parentNode) backdrop.remove(); }, 200);
+    };
+    const closeBtn = document.getElementById('btn-close-sample-promo');
+    if (closeBtn) closeBtn.addEventListener('click', closePromo);
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closePromo(); });
+
+    backdrop.querySelectorAll('.sample-promo-level-btn[data-promo-key]').forEach(btn => {
+      if (btn.disabled) return;
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-promo-key');
+        closePromo();
+        openDmatPaymentModal(key, () => {
+          window.location.reload();
+        });
+      });
+    });
+  }
+
   window.AuthManager = {
     getUser,
     isLoggedIn,
@@ -1493,6 +1621,9 @@
     openModal,
     closeModal,
     requireAuth,
+    hasUsedSample,
+    markSampleUsed,
+    openSampleCompletedPromoModal,
     setGoogleClientId: (id) => localStorage.setItem(CLIENT_ID_KEY, id)
   };
 

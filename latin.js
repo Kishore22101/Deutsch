@@ -352,6 +352,10 @@
         }
       }
     }
+    if (typeof AuthManager !== 'undefined' && AuthManager.hasUsedSample && String(setKey || '').startsWith('sample') && AuthManager.hasUsedSample('latin')) {
+      AuthManager.openSampleCompletedPromoModal('latin');
+      return;
+    }
     state.selectedSet = setKey;
     if (dom.candidateNameInput) {
       dom.candidateNameInput.value = (typeof AuthManager !== 'undefined' && AuthManager.getUser() && AuthManager.getUser().name) ? AuthManager.getUser().name : (state.candidateName || localStorage.getItem('dmat_last_candidate') || '');
@@ -498,6 +502,10 @@
 
   function startExam(setKey) {
     state.isExamSubmitted = false;
+    if (typeof AuthManager !== 'undefined' && AuthManager.hasUsedSample && String(setKey || '').startsWith('sample') && AuthManager.hasUsedSample('latin')) {
+      AuthManager.openSampleCompletedPromoModal('latin');
+      return;
+    }
     state.selectedSet = setKey;
     state.examStartTime = new Date();
     state.userAnswers = {};
@@ -509,6 +517,9 @@
     const totalSecs = setKey.startsWith('sample') ? 8 * 60 : 25 * 60;
     state.timerTotalSeconds = totalSecs;
     state.timerRemainingSeconds = totalSecs;
+    if (setKey.startsWith('sample') && typeof AuthManager !== 'undefined' && AuthManager.markSampleUsed) {
+      AuthManager.markSampleUsed('latin');
+    }
 
     if (dom.examTitle) dom.examTitle.textContent = getSetDisplayName(setKey);
     if (dom.examCandidateName) dom.examCandidateName.textContent = state.candidateName;

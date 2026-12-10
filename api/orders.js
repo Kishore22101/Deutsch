@@ -64,13 +64,16 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const email = String((req.query && req.query.email) || '').trim().toLowerCase();
     if (!email) {
-      return res.status(400).json({ error: 'email is required', paid: false, paidItems: [], orders: [] });
+      return res.status(400).json({ error: 'email is required', paid: false, paidItems: [], usedSamples: [], orders: [] });
     }
-    const orders = await kvGetOrders(`orders:${email}`);
+    const [orders, usedSamples] = await Promise.all([
+      kvGetOrders(`orders:${email}`),
+      kvGetOrders(`sample:${email}`)
+    ]);
     const paidOrders = orders.filter(o => o && o.status === 'paid');
     const paidItems = Array.from(new Set(paidOrders.map(o => o.itemKey || o.product || 'dmat_all').filter(Boolean)));
     const paid = paidOrders.length > 0;
-    return res.status(200).json({ paid, paidItems, orders, kvConfigured: !!getKvConfig() });
+    return res.status(200).json({ paid, paidItems, usedSamples, orders, kvConfigured: !!getKvConfig() });
   }
 
   if (req.method === 'POST') {
@@ -79,13 +82,26 @@ module.exports = async function handler(req, res) {
       if (typeof body === 'string') body = JSON.parse(body);
 
       const email = String((body && body.email) || '').trim().toLowerCase();
+      if (!email) return res.status(400).json({ error: 'email is required' });
+
+      if (body && body.action === 'use_sample') {
+        const sampleKey = String(body.sampleKey || '').trim().toLowerCase();
+        if (!sampleKey) return res.status(400).json({ error: 'sampleKey is required' });
+        const sKey = `sample:${email}`;
+        const existingSamples = await kvGetOrders(sKey);
+        const updatedSamples = existingSamples.includes(sampleKey)
+          ? existingSamples
+          : [sampleKey, ...existingSamples];
+        await kvSaveOrders(sKey, updatedSamples);
+        return res.status(200).json({ success: true, usedSamples: updatedSamples, kvConfigured: !!getKvConfig() });
+      }
+
       const name = String((body && body.name) || '').trim();
       const paymentRef = String((body && body.paymentRef) || '').trim();
       const itemKey = String((body && body.itemKey) || 'dmat_all').trim();
       const title = String((body && body.title) || 'dMAT Module').trim();
       const amount = Number(body && body.amount) || (itemKey === 'official:exam' ? 10 : 5);
 
-      if (!email) return res.status(400).json({ error: 'email is required' });
       if (paymentRef.length < 6) return res.status(400).json({ error: 'Valid paymentRef (min 6 chars) is required' });
 
       const emailKey = `orders:${email}`;

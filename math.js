@@ -636,6 +636,10 @@
 
   function startExam(setKey) {
     state.isExamSubmitted = false;
+    if (typeof AuthManager !== 'undefined' && AuthManager.hasUsedSample && String(setKey || '').startsWith('sample') && AuthManager.hasUsedSample('math')) {
+      AuthManager.openSampleCompletedPromoModal('math');
+      return;
+    }
     state.selectedSet = setKey;
     state.userAnswers = {};
     state.flagged.clear();
@@ -647,6 +651,9 @@
     const totalSecs = setKey.startsWith('sample') ? 8 * 60 : 25 * 60;
     state.timerTotalSeconds = totalSecs;
     state.timerRemainingSeconds = totalSecs;
+    if (setKey.startsWith('sample') && typeof AuthManager !== 'undefined' && AuthManager.markSampleUsed) {
+      AuthManager.markSampleUsed('math');
+    }
 
     dom.examTitle.textContent = getSetDisplayName(setKey);
     dom.examCandidateName.textContent = state.candidateName;
