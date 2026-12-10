@@ -91,7 +91,7 @@ function buildPurchaseEmailHtml(details) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Purchase Confirmation – LearningsPortal</title>
+  <title>Purchase Confirmation – Learning Portal</title>
 </head>
 <body style="margin:0;padding:0;background-color:#09090b;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;-webkit-font-smoothing:antialiased;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#09090b;padding:28px 12px;">
@@ -108,10 +108,10 @@ function buildPurchaseEmailHtml(details) {
                     <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="vertical-align:middle;padding-right:12px;">
-                          <img src="${logoUrl}" alt="LearningsPortal" width="34" height="34" style="display:block;border-radius:8px;border:1px solid #27272a;background:#18181b;" />
+                          <img src="${logoUrl}" alt="Learning Portal" width="34" height="34" style="display:block;border-radius:8px;border:1px solid #27272a;background:#18181b;" />
                         </td>
                         <td style="vertical-align:middle;">
-                          <div style="font-size:18px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;line-height:1.2;">LearningsPortal</div>
+                          <div style="font-size:18px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;line-height:1.2;">Learning Portal</div>
                           <div style="font-size:11px;color:#a1a1aa;letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;">Official Purchase Receipt</div>
                         </td>
                       </tr>
@@ -130,7 +130,7 @@ function buildPurchaseEmailHtml(details) {
             <td style="padding:28px 28px 10px 28px;">
               <p style="margin:0 0 14px 0;font-size:15px;font-weight:700;color:#ffffff;">Dear ${customerName},</p>
               <p style="margin:0 0 12px 0;font-size:14px;line-height:1.65;color:#d4d4d8;">
-                Thank you for choosing <strong style="color:#ffffff;">LearningsPortal</strong>!
+                Thank you for choosing <strong style="color:#ffffff;">Learning Portal</strong>!
               </p>
               <p style="margin:0 0 20px 0;font-size:14px;line-height:1.65;color:#d4d4d8;">
                 We are pleased to inform you that your payment has been successfully completed. Your lifetime access purchase has been confirmed and registered under <strong style="color:#ffffff;">${customerEmail}</strong>.
@@ -211,7 +211,7 @@ function buildPurchaseEmailHtml(details) {
               </p>
               <p style="margin:12px 0 0 0;font-size:12.5px;line-height:1.6;color:#d4d4d8;">
                 Best Regards,<br />
-                <strong style="color:#ffffff;">LearningsPortal Team</strong><br />
+                <strong style="color:#ffffff;">Learning Portal Team</strong><br />
                 <a href="${siteUrl}/" style="color:#a1a1aa;text-decoration:none;">${siteUrl}/</a>
               </p>
             </td>
@@ -247,7 +247,7 @@ async function sendPurchaseConfirmationEmail(details) {
     return errRecord;
   }
 
-  const fromName = process.env.SMTP_FROM_NAME || 'LearningsPortal';
+  const fromName = process.env.SMTP_FROM_NAME || 'Learning Portal';
   const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: { user: smtpUser, pass: smtpPass }
@@ -257,7 +257,7 @@ async function sendPurchaseConfirmationEmail(details) {
   const text = [
     `Dear ${details.customerName || 'Valued Learner'},`,
     '',
-    'Thank you for choosing LearningsPortal!',
+    'Thank you for choosing Learning Portal!',
     'We are pleased to inform you that your payment has been successfully completed. Your purchase has been confirmed.',
     '',
     'Order Summary',
@@ -274,7 +274,7 @@ async function sendPurchaseConfirmationEmail(details) {
     `Access Your Course: ${details.courseUrl || getCourseUrl(details.itemKey)}`,
     '',
     'Best Regards,',
-    'LearningsPortal Team',
+    'Learning Portal Team',
     'https://www.learningsportal.com/'
   ].filter(Boolean).join('\n');
 
@@ -282,7 +282,7 @@ async function sendPurchaseConfirmationEmail(details) {
     const info = await transporter.sendMail({
       from: `"${fromName}" <${smtpUser}>`,
       to: toEmail,
-      subject: 'Purchase Confirmation – Your Order is Successful | LearningsPortal',
+      subject: 'Purchase Confirmation – Your Order is Successful | Learning Portal',
       text,
       html
     });
