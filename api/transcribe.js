@@ -31,7 +31,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const cleanB64 = audioBase64.replace(/^data:[^;]+;base64,/, '');
+    const cleanB64 = audioBase64.replace(/^data:[^,]+,/, '');
     const buffer = Buffer.from(cleanB64, 'base64');
     if (!buffer.length) {
       return res.status(400).json({ error: 'Audio data is empty.' });

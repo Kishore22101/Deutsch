@@ -596,10 +596,12 @@
         state.teacher = btn.getAttribute('data-teacher') === 'male' ? 'male' : 'female';
         try { localStorage.setItem('lp_ai_teacher', state.teacher); } catch (e) {}
         updateTeacherUI();
+    setVoiceStatus('idle');
         setVoiceStatus('idle');
       });
     });
     updateTeacherUI();
+    setVoiceStatus('idle');
     if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
       window.speechSynthesis.onvoiceschanged = () => pickGermanVoice();
     }
