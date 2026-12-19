@@ -28,6 +28,12 @@
     drillMode: false,
     drillIndex: 0,
     recording: false,
+    speakingNow: false,
+    voiceStatus: 'idle', // idle | listening | thinking | speaking
+    lastYou: '',
+    lastDe: 'Hallo! Ich bin dein Deutsch-Sprachcoach. Tippe auf das Mikrofon und sprich Deutsch!',
+    lastEn: 'Hello! I am your German speaking coach. Tap the microphone and speak in German!',
+    lastTip: '',
     recognition: null,
     mediaRecorder: null,
     audioChunks: [],
@@ -41,10 +47,75 @@
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function speakGerman(text) {
+  function parseSpeakingReply(raw) {
+    const text = String(raw || '').trim();
+    const deMatch = text.match(/DE:\s*([\s\S]*?)(?=\n\s*(?:EN:|Tip:)|$)/i);
+    const enMatch = text.match(/EN:\s*([\s\S]*?)(?=\n\s*Tip:|$)/i);
+    const tipMatch = text.match(/(?:Tip:|\[Tip:)\s*([\s\S]*?)(?:\]|$)/i);
+    const de = deMatch ? deMatch[1].trim() : text.replace(/\[Tip:[\s\S]*?\]/gi, '').trim();
+    const en = enMatch ? enMatch[1].trim() : '';
+    const tip = tipMatch ? tipMatch[1].trim() : '';
+    return { de, en, tip };
+  }
+
+  function setVoiceStatus(status) {
+    state.voiceStatus = status;
+    const ring = document.getElementById('lp-ai-orb-ring');
+    const orb = document.getElementById('lp-ai-orb-btn');
+    const lbl = document.getElementById('lp-ai-voice-status');
+    const icon = document.getElementById('lp-ai-orb-icon');
+    if (ring) {
+      ring.classList.toggle('listening', status === 'listening');
+      ring.classList.toggle('speaking', status === 'speaking');
+    }
+    if (orb) {
+      orb.classList.remove('listening', 'thinking', 'speaking');
+      if (status !== 'idle') orb.classList.add(status);
+    }
+    if (lbl) {
+      lbl.textContent = status === 'listening'
+        ? 'Listening... Tap to stop'
+        : status === 'thinking'
+          ? 'Thinking...'
+          : status === 'speaking'
+            ? 'Speaking... Tap to interrupt'
+            : 'Tap mic to speak in German';
+    }
+    if (icon) {
+      if (status === 'listening') {
+        icon.innerHTML = `<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>`;
+      } else if (status === 'speaking') {
+        icon.innerHTML = `<line x1="6" y1="9" x2="6" y2="15" stroke-width="2.5"/><line x1="10" y1="5" x2="10" y2="19" stroke-width="2.5"/><line x1="14" y1="7" x2="14" y2="17" stroke-width="2.5"/><line x1="18" y1="10" x2="18" y2="14" stroke-width="2.5"/>`;
+      } else {
+        icon.innerHTML = `<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>`;
+      }
+    }
+  }
+
+  function renderVoiceCaptions() {
+    const deEl = document.getElementById('lp-ai-cap-de');
+    const enEl = document.getElementById('lp-ai-cap-en');
+    const tipEl = document.getElementById('lp-ai-cap-tip');
+    const youEl = document.getElementById('lp-ai-cap-you');
+    if (deEl) deEl.textContent = state.lastDe || '';
+    if (enEl) {
+      enEl.textContent = state.lastEn || '';
+      enEl.style.display = state.lastEn ? 'block' : 'none';
+    }
+    if (tipEl) {
+      tipEl.textContent = state.lastTip ? `Tip: ${state.lastTip}` : '';
+      tipEl.style.display = state.lastTip ? 'block' : 'none';
+    }
+    if (youEl) {
+      youEl.textContent = state.lastYou ? `You: "${state.lastYou}"` : '';
+      youEl.style.display = state.lastYou ? 'block' : 'none';
+    }
+  }
+
+  function speakGerman(text, onVoiceState) {
     if (!('speechSynthesis' in window) || !text) return;
     window.speechSynthesis.cancel();
-    // Strip [Tip: ...] and markdown syntax from spoken German
+    // Strip markdown and [Tip: ...] from spoken German
     const spoken = String(text)
       .replace(/\[Tip:[\s\S]*?\]/gi, '')
       .replace(/[#*_`>~]+/g, '')
@@ -56,6 +127,18 @@
     const voices = window.speechSynthesis.getVoices();
     const deVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de'));
     if (deVoice) utter.voice = deVoice;
+    utter.onstart = () => {
+      state.speakingNow = true;
+      if (onVoiceState) setVoiceStatus('speaking');
+    };
+    utter.onend = () => {
+      state.speakingNow = false;
+      if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
+    };
+    utter.onerror = () => {
+      state.speakingNow = false;
+      if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
+    };
     window.speechSynthesis.speak(utter);
   }
 
@@ -127,6 +210,29 @@
             <button type="button" class="lp-ai-pill-btn" id="lp-ai-drill-next">Next Phrase →</button>
           </div>
           <div class="lp-ai-drill-result" id="lp-ai-drill-result">Tap Mic and read the German sentence above.</div>
+        </div>
+      </div>
+
+      <div class="lp-ai-voice-stage" id="lp-ai-voice-stage">
+        <div class="lp-ai-voice-captions">
+          <div class="lp-ai-cap-de" id="lp-ai-cap-de"></div>
+          <div class="lp-ai-cap-en" id="lp-ai-cap-en"></div>
+          <div class="lp-ai-cap-tip" id="lp-ai-cap-tip" style="display:none;"></div>
+          <div class="lp-ai-cap-you" id="lp-ai-cap-you" style="display:none;"></div>
+        </div>
+
+        <div class="lp-ai-orb-wrap">
+          <div class="lp-ai-orb-ring" id="lp-ai-orb-ring">
+            <button type="button" class="lp-ai-orb-btn" id="lp-ai-orb-btn" aria-label="Tap to speak in German">
+              <svg id="lp-ai-orb-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+          </div>
+          <div class="lp-ai-voice-status" id="lp-ai-voice-status">Tap mic to speak in German</div>
+        </div>
+
+        <div class="lp-ai-voice-actions">
+          <button type="button" class="lp-ai-pill-btn" id="lp-ai-voice-replay">Replay German</button>
+          <button type="button" class="lp-ai-pill-btn" id="lp-ai-voice-stop">Stop</button>
         </div>
       </div>
 
@@ -240,6 +346,27 @@
     });
 
     document.getElementById('lp-ai-mic').addEventListener('click', toggleMic);
+    document.getElementById('lp-ai-orb-btn').addEventListener('click', () => {
+      if (state.speakingNow) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        state.speakingNow = false;
+        setVoiceStatus('idle');
+      }
+      toggleMic();
+    });
+    document.getElementById('lp-ai-voice-replay').addEventListener('click', () => {
+      if (state.lastDe) speakGerman(state.lastDe, true);
+    });
+    document.getElementById('lp-ai-voice-stop').addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      state.speakingNow = false;
+      if (state.recording && state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.stop();
+      } else if (state.recording && state.recognition) {
+        state.recognition.stop();
+      }
+      setVoiceStatus('idle');
+    });
     renderAll();
   }
 
@@ -262,12 +389,17 @@
     if (resEl) {
       resEl.innerHTML = `<div>Heard: "${escapeHtml(spoken)}" (${pct}% match)</div><div style="margin-top:4px;">${htmlWords.join(' ')}</div>`;
     }
+    setVoiceStatus('idle');
   }
 
   function handleTranscriptResult(transcript) {
     if (!transcript) return;
     if (state.mode === 'speaking' && state.drillMode) {
       evaluatePronunciation(transcript);
+    } else if (state.mode === 'speaking') {
+      state.lastYou = transcript;
+      renderVoiceCaptions();
+      sendMessage(transcript);
     } else {
       const inp = document.getElementById('lp-ai-input');
       if (inp) inp.value = transcript;
@@ -334,6 +466,7 @@
           micBtn.classList.add('recording');
           micBtn.title = 'Tap to stop recording';
         }
+        if (state.mode === 'speaking') setVoiceStatus('listening');
 
         recorder.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) state.audioChunks.push(ev.data);
@@ -345,6 +478,7 @@
             micBtn.classList.remove('recording');
             micBtn.title = 'Speak (de-DE / en)';
           }
+          if (state.mode === 'speaking') setVoiceStatus('thinking');
           if (state.audioStream) {
             state.audioStream.getTracks().forEach(t => t.stop());
             state.audioStream = null;
@@ -403,18 +537,31 @@
   }
 
   function renderSpeakingBar() {
+    const panel = document.getElementById('lp-ai-panel');
     const bar = document.getElementById('lp-ai-speaking-bar');
+    const stage = document.getElementById('lp-ai-voice-stage');
     const drillBox = document.getElementById('lp-ai-drill-box');
     const btnChat = document.getElementById('lp-ai-mode-chat');
     const btnDrill = document.getElementById('lp-ai-mode-drill');
     const targetEl = document.getElementById('lp-ai-drill-target');
     if (!bar) return;
 
-    bar.classList.toggle('show', state.mode === 'speaking');
+    const isSpeakingTab = state.mode === 'speaking';
+    if (panel) panel.classList.toggle('speaking-mode', isSpeakingTab);
+    bar.classList.toggle('show', isSpeakingTab);
+    if (stage) stage.classList.toggle('show', isSpeakingTab);
+    const captions = stage ? stage.querySelector('.lp-ai-voice-captions') : null;
+    if (captions) captions.style.display = state.drillMode ? 'none' : 'flex';
+    const replayBtn = document.getElementById('lp-ai-voice-replay');
+    if (replayBtn) replayBtn.style.display = state.drillMode ? 'none' : 'inline-flex';
     if (btnChat) btnChat.classList.toggle('active', !state.drillMode);
     if (btnDrill) btnDrill.classList.toggle('active', state.drillMode);
     if (drillBox) drillBox.style.display = state.drillMode ? 'block' : 'none';
     if (targetEl) targetEl.textContent = DRILL_PHRASES[state.drillIndex];
+    if (isSpeakingTab) {
+      if (!state.drillMode) renderVoiceCaptions();
+      setVoiceStatus(state.voiceStatus);
+    }
   }
 
   function renderImagePreview() {
@@ -540,11 +687,11 @@
     renderMessages();
   }
 
-  async function sendMessage() {
+  async function sendMessage(overrideText) {
     if (state.sending) return;
     const inp = document.getElementById('lp-ai-input');
     const sendBtn = document.getElementById('lp-ai-send');
-    const text = (inp ? inp.value : '').trim();
+    const text = (overrideText !== undefined ? String(overrideText) : (inp ? inp.value : '')).trim();
     if (!text && !state.imageBase64) return;
 
     const activeMode = state.mode;
@@ -552,18 +699,24 @@
     const prevHistory = state.histories[activeMode].slice(-8);
 
     state.histories[activeMode].push({ role: 'user', text: userDisplay });
-    if (inp) inp.value = '';
-    const imgB64 = state.imageBase64;
-    const imgMime = state.imageMime;
-    state.imageBase64 = '';
-    state.imageMime = '';
-    state.imageName = '';
-    renderImagePreview();
+    if (inp && overrideText === undefined) inp.value = '';
+    const imgB64 = activeMode === 'speaking' ? '' : state.imageBase64;
+    const imgMime = activeMode === 'speaking' ? '' : state.imageMime;
+    if (activeMode !== 'speaking') {
+      state.imageBase64 = '';
+      state.imageMime = '';
+      state.imageName = '';
+      renderImagePreview();
+    }
 
     state.sending = true;
     if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '...'; }
-    state.histories[activeMode].push({ role: 'model', text: 'Thinking...', isWelcome: true });
-    renderMessages();
+    if (activeMode === 'speaking') {
+      setVoiceStatus('thinking');
+    } else {
+      state.histories[activeMode].push({ role: 'model', text: 'Thinking...', isWelcome: true });
+      renderMessages();
+    }
 
     try {
       const res = await fetch('/api/chat', {
@@ -578,27 +731,44 @@
         })
       });
       const data = await res.json().catch(() => ({}));
-      state.histories[activeMode].pop();
+      if (activeMode !== 'speaking') state.histories[activeMode].pop();
 
       if (!res.ok || !data.reply) {
-        state.histories[activeMode].push({
-          role: 'model',
-          text: data.error || 'Could not reach AI Tutor right now. Please try again.'
-        });
+        const errMsg = data.error || 'Could not reach AI Tutor right now. Please try again.';
+        state.histories[activeMode].push({ role: 'model', text: errMsg });
+        if (activeMode === 'speaking') {
+          state.lastDe = errMsg;
+          state.lastEn = '';
+          state.lastTip = '';
+          renderVoiceCaptions();
+          setVoiceStatus('idle');
+        }
       } else {
         state.histories[activeMode].push({ role: 'model', text: data.reply });
-        if (activeMode === 'speaking') speakGerman(data.reply);
+        if (activeMode === 'speaking') {
+          const parsed = parseSpeakingReply(data.reply);
+          state.lastDe = parsed.de;
+          state.lastEn = parsed.en;
+          state.lastTip = parsed.tip;
+          renderVoiceCaptions();
+          speakGerman(parsed.de, true);
+        }
       }
     } catch (err) {
-      state.histories[activeMode].pop();
-      state.histories[activeMode].push({
-        role: 'model',
-        text: 'Network error. Make sure the server is running and try again.'
-      });
+      if (activeMode !== 'speaking') state.histories[activeMode].pop();
+      const netMsg = 'Network error. Make sure the server is running and try again.';
+      state.histories[activeMode].push({ role: 'model', text: netMsg });
+      if (activeMode === 'speaking') {
+        state.lastDe = netMsg;
+        state.lastEn = '';
+        state.lastTip = '';
+        renderVoiceCaptions();
+        setVoiceStatus('idle');
+      }
     } finally {
       state.sending = false;
       if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send'; }
-      renderMessages();
+      if (activeMode !== 'speaking') renderMessages();
     }
   }
 

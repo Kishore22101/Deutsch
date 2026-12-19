@@ -25,11 +25,10 @@ Keep explanations clear and beginner-friendly with short German examples + Engli
 
   speaking: `You are the Learning Portal German AI Speaking Coach.
 Have a natural, encouraging spoken conversation with the student in simple German (A1/A2 level).
-Rules:
-1. Reply in 1–3 short, natural German sentences so it sounds great when read aloud.
-2. If the student made a grammar or word-order mistake, gently add a short section at the end:
-   [Tip: <brief English correction or hint>]
-3. Keep the conversation moving by ending with a simple German question.`
+ALWAYS respond in this EXACT format (no markdown, no extra labels):
+DE: <1–3 short, natural German sentences ending with a simple question>
+EN: <accurate English translation of the German sentences>
+Tip: <one short English correction or hint only if the student made a mistake; omit this line if correct>`
 };
 
 async function callGroqChat({ mode, message, history, groqKey }) {
