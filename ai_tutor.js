@@ -27,6 +27,9 @@
     slowSpeech: false,
     drillMode: false,
     drillIndex: 0,
+    teacher: (function () {
+      try { return localStorage.getItem('lp_ai_teacher') === 'male' ? 'male' : 'female'; } catch (e) { return 'female'; }
+    })(),
     recording: false,
     speakingNow: false,
     voiceStatus: 'idle', // idle | listening | thinking | speaking
@@ -58,15 +61,52 @@
     return { de, en, tip };
   }
 
+  function getTeacherMeta() {
+    if (state.teacher === 'male') {
+      return { name: 'Lukas', img: '/assets/teacher_male.jpg' };
+    }
+    return { name: 'Anna', img: '/assets/teacher_female.jpg' };
+  }
+
+  function updateTeacherUI() {
+    const meta = getTeacherMeta();
+    const imgEl = document.getElementById('lp-ai-teacher-img');
+    if (imgEl && imgEl.getAttribute('src') !== meta.img) {
+      imgEl.setAttribute('src', meta.img);
+      imgEl.setAttribute('alt', meta.name);
+    }
+    document.querySelectorAll('.lp-ai-teacher-opt').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-teacher') === state.teacher);
+    });
+  }
+
+  function pickGermanVoice() {
+    const voices = window.speechSynthesis.getVoices() || [];
+    const deVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('de'));
+    if (!deVoices.length) return null;
+    const femaleHints = /anna|hedda|katja|amelie|helena|marlene|vicki|petra|female|frau|claudia|julia|sarah|eva/i;
+    const maleHints = /stefan|markus|martin|conrad|killian|daniel|hans|yannick|male|herr|klaus|jonas|lukas/i;
+    if (state.teacher === 'male') {
+      return deVoices.find(v => maleHints.test(v.name)) || deVoices[0];
+    }
+    return deVoices.find(v => femaleHints.test(v.name)) || deVoices[0];
+  }
+
   function setVoiceStatus(status) {
     state.voiceStatus = status;
-    const ring = document.getElementById('lp-ai-orb-ring');
+    const aura = document.getElementById('lp-ai-teacher-aura');
+    const frame = document.getElementById('lp-ai-teacher-frame');
     const orb = document.getElementById('lp-ai-orb-btn');
     const lbl = document.getElementById('lp-ai-voice-status');
     const icon = document.getElementById('lp-ai-orb-icon');
-    if (ring) {
-      ring.classList.toggle('listening', status === 'listening');
-      ring.classList.toggle('speaking', status === 'speaking');
+    const meta = getTeacherMeta();
+    if (aura) {
+      aura.classList.toggle('listening', status === 'listening');
+      aura.classList.toggle('speaking', status === 'speaking');
+    }
+    if (frame) {
+      frame.classList.remove('listening', 'thinking', 'speaking');
+      if (status !== 'idle') frame.classList.add(status);
     }
     if (orb) {
       orb.classList.remove('listening', 'thinking', 'speaking');
@@ -76,10 +116,10 @@
       lbl.textContent = status === 'listening'
         ? 'Listening... Tap to stop'
         : status === 'thinking'
-          ? 'Thinking...'
+          ? `${meta.name} is thinking...`
           : status === 'speaking'
-            ? 'Speaking... Tap to interrupt'
-            : 'Tap mic to speak in German';
+            ? `${meta.name} is speaking... Tap to interrupt`
+            : `Tap mic to speak with ${meta.name}`;
     }
     if (icon) {
       if (status === 'listening') {
@@ -124,19 +164,31 @@
     const utter = new SpeechSynthesisUtterance(spoken);
     utter.lang = 'de-DE';
     utter.rate = state.slowSpeech ? 0.75 : 1.0;
-    const voices = window.speechSynthesis.getVoices();
-    const deVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de'));
+    const deVoice = pickGermanVoice();
     if (deVoice) utter.voice = deVoice;
+    // Subtle pitch shift ensures distinct female/male tone even if device has only 1 de-DE voice
+    utter.pitch = state.teacher === 'male' ? 0.88 : 1.06;
     utter.onstart = () => {
       state.speakingNow = true;
       if (onVoiceState) setVoiceStatus('speaking');
     };
+    utter.onboundary = () => {
+      if (!onVoiceState) return;
+      const imgEl = document.getElementById('lp-ai-teacher-img');
+      if (imgEl) {
+        imgEl.style.transform = `scale(${(1.02 + Math.random() * 0.045).toFixed(3)}) translateY(-${(Math.random() * 2).toFixed(1)}px)`;
+      }
+    };
     utter.onend = () => {
       state.speakingNow = false;
+      const imgEl = document.getElementById('lp-ai-teacher-img');
+      if (imgEl) imgEl.style.transform = '';
       if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
     };
     utter.onerror = () => {
       state.speakingNow = false;
+      const imgEl = document.getElementById('lp-ai-teacher-img');
+      if (imgEl) imgEl.style.transform = '';
       if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
     };
     window.speechSynthesis.speak(utter);
@@ -214,6 +266,23 @@
       </div>
 
       <div class="lp-ai-voice-stage" id="lp-ai-voice-stage">
+        <div class="lp-ai-teacher-switch" role="group" aria-label="Choose 3D teacher">
+          <button type="button" class="lp-ai-teacher-opt" data-teacher="female">Anna (Girl)</button>
+          <button type="button" class="lp-ai-teacher-opt" data-teacher="male">Lukas (Boy)</button>
+        </div>
+
+        <div class="lp-ai-teacher-stage">
+          <div class="lp-ai-teacher-aura" id="lp-ai-teacher-aura">
+            <div class="lp-ai-teacher-frame" id="lp-ai-teacher-frame">
+              <img class="lp-ai-teacher-img" id="lp-ai-teacher-img" src="/assets/teacher_female.jpg" alt="Anna" />
+              <div class="lp-ai-voice-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+          <div class="lp-ai-voice-status" id="lp-ai-voice-status">Tap mic to speak with Anna</div>
+        </div>
+
         <div class="lp-ai-voice-captions">
           <div class="lp-ai-cap-de" id="lp-ai-cap-de"></div>
           <div class="lp-ai-cap-en" id="lp-ai-cap-en"></div>
@@ -221,17 +290,11 @@
           <div class="lp-ai-cap-you" id="lp-ai-cap-you" style="display:none;"></div>
         </div>
 
-        <div class="lp-ai-orb-wrap">
-          <div class="lp-ai-orb-ring" id="lp-ai-orb-ring">
-            <button type="button" class="lp-ai-orb-btn" id="lp-ai-orb-btn" aria-label="Tap to speak in German">
-              <svg id="lp-ai-orb-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-            </button>
-          </div>
-          <div class="lp-ai-voice-status" id="lp-ai-voice-status">Tap mic to speak in German</div>
-        </div>
-
-        <div class="lp-ai-voice-actions">
-          <button type="button" class="lp-ai-pill-btn" id="lp-ai-voice-replay">Replay German</button>
+        <div class="lp-ai-voice-controls">
+          <button type="button" class="lp-ai-pill-btn" id="lp-ai-voice-replay">Replay</button>
+          <button type="button" class="lp-ai-orb-btn" id="lp-ai-orb-btn" aria-label="Tap to speak in German">
+            <svg id="lp-ai-orb-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
           <button type="button" class="lp-ai-pill-btn" id="lp-ai-voice-stop">Stop</button>
         </div>
       </div>
@@ -286,6 +349,16 @@
         renderAll();
       });
     });
+
+    panel.querySelectorAll('.lp-ai-teacher-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.teacher = btn.getAttribute('data-teacher') === 'male' ? 'male' : 'female';
+        try { localStorage.setItem('lp_ai_teacher', state.teacher); } catch (e) {}
+        updateTeacherUI();
+        setVoiceStatus(state.voiceStatus);
+      });
+    });
+    updateTeacherUI();
 
     const btnChat = document.getElementById('lp-ai-mode-chat');
     const btnDrill = document.getElementById('lp-ai-mode-drill');

@@ -396,21 +396,219 @@
   50% { transform: scale(1.08); }
 }
 
-/* ─── ChatGPT-Style Voice Mode (AI Speaking Tab) ─── */
+/* ─── ChatGPT-Style 3D Teacher Voice Mode (AI Speaking Tab) ─── */
 .lp-ai-voice-stage {
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   flex: 1;
-  padding: 16px 16px 20px;
-  gap: 14px;
-  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.06), transparent 65%), #09090b;
+  padding: 12px 14px 16px;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.08), transparent 64%), #09090b;
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.lp-ai-voice-stage::-webkit-scrollbar {
+  display: none;
 }
 
 .lp-ai-voice-stage.show {
   display: flex;
+}
+
+.lp-ai-teacher-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #141417;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.lp-ai-teacher-opt {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #a1a1aa;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.lp-ai-teacher-opt.active {
+  background: #ffffff;
+  color: #09090b;
+}
+
+.lp-ai-teacher-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  perspective: 800px;
+}
+
+.lp-ai-teacher-aura {
+  position: relative;
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lp-ai-teacher-aura::before,
+.lp-ai-teacher-aura::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lp-ai-teacher-aura.speaking::before {
+  border-color: rgba(255, 255, 255, 0.5);
+  animation: lpVoiceWave 1.4s ease-out infinite;
+}
+
+.lp-ai-teacher-aura.speaking::after {
+  border-color: rgba(255, 255, 255, 0.32);
+  animation: lpVoiceWave 1.4s ease-out 0.7s infinite;
+}
+
+.lp-ai-teacher-aura.listening::before {
+  border-color: rgba(239, 68, 68, 0.65);
+  animation: lpVoiceWave 1.2s ease-out infinite;
+}
+
+.lp-ai-teacher-aura.listening::after {
+  border-color: rgba(239, 68, 68, 0.4);
+  animation: lpVoiceWave 1.2s ease-out 0.6s infinite;
+}
+
+.lp-ai-teacher-frame {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: #0f0f12;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), 0 0 28px rgba(255, 255, 255, 0.08);
+  position: relative;
+  transform-style: preserve-3d;
+  animation: lpTeacherIdle 4.5s ease-in-out infinite;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lp-ai-teacher-frame.speaking {
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 34px rgba(255, 255, 255, 0.25);
+  animation: lpTeacherSpeak 0.62s ease-in-out infinite;
+}
+
+.lp-ai-teacher-frame.listening {
+  border-color: #ef4444;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 32px rgba(239, 68, 68, 0.35);
+  animation: lpTeacherListen 1.8s ease-in-out infinite;
+}
+
+.lp-ai-teacher-frame.thinking {
+  border-color: rgba(255, 255, 255, 0.45);
+  animation: lpTeacherThink 1.6s ease-in-out infinite;
+}
+
+.lp-ai-teacher-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  transform-origin: center 55%;
+  transition: transform 0.14s ease-out;
+}
+
+.lp-ai-teacher-frame.speaking .lp-ai-teacher-img {
+  animation: lpTeacherMouthPulse 0.36s ease-in-out infinite alternate;
+}
+
+.lp-ai-voice-bars {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(9, 9, 11, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.lp-ai-teacher-frame.speaking .lp-ai-voice-bars,
+.lp-ai-teacher-frame.listening .lp-ai-voice-bars {
+  opacity: 1;
+}
+
+.lp-ai-voice-bars span {
+  width: 3px;
+  height: 4px;
+  border-radius: 999px;
+  background: #ffffff;
+  animation: lpBarBounce 0.7s ease-in-out infinite;
+}
+
+.lp-ai-teacher-frame.listening .lp-ai-voice-bars span {
+  background: #ef4444;
+}
+
+.lp-ai-voice-bars span:nth-child(2) { animation-delay: 0.12s; }
+.lp-ai-voice-bars span:nth-child(3) { animation-delay: 0.24s; }
+.lp-ai-voice-bars span:nth-child(4) { animation-delay: 0.36s; }
+.lp-ai-voice-bars span:nth-child(5) { animation-delay: 0.18s; }
+
+@keyframes lpTeacherIdle {
+  0%, 100% { transform: translateY(0px) rotateY(-2deg) rotateX(1deg); }
+  50% { transform: translateY(-4px) rotateY(2deg) rotateX(-1deg); }
+}
+
+@keyframes lpTeacherSpeak {
+  0%, 100% { transform: translateY(0px) scale(1.01) rotateZ(0deg) rotateY(-2deg); }
+  25% { transform: translateY(-3px) scale(1.04) rotateZ(-1.2deg) rotateY(1.5deg); }
+  50% { transform: translateY(-1px) scale(1.02) rotateZ(0.8deg) rotateY(2.5deg); }
+  75% { transform: translateY(-4px) scale(1.045) rotateZ(-0.6deg) rotateY(-1deg); }
+}
+
+@keyframes lpTeacherMouthPulse {
+  0% { transform: scale(1.0) translateY(0); }
+  100% { transform: scale(1.045) translateY(-1.5px); }
+}
+
+@keyframes lpTeacherListen {
+  0%, 100% { transform: scale(1.02) rotateX(2deg); }
+  50% { transform: scale(1.05) rotateX(4deg); }
+}
+
+@keyframes lpTeacherThink {
+  0%, 100% { transform: rotateZ(-1.5deg) translateY(0); }
+  50% { transform: rotateZ(1.5deg) translateY(-2px); }
+}
+
+@keyframes lpBarBounce {
+  0%, 100% { height: 4px; }
+  50% { height: 12px; }
 }
 
 .lp-ai-voice-captions {
@@ -418,38 +616,38 @@
   background: #141417;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 11px 14px;
   text-align: center;
-  min-height: 112px;
+  min-height: 78px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .lp-ai-cap-de {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   color: #ffffff;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .lp-ai-cap-en {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: #a1a1aa;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .lp-ai-cap-tip {
-  margin-top: 4px;
-  padding: 6px 10px;
+  margin-top: 3px;
+  padding: 5px 9px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 11.5px;
+  font-size: 11px;
   color: #d4d4d8;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .lp-ai-cap-you {
@@ -458,49 +656,17 @@
   margin-top: 2px;
 }
 
-.lp-ai-orb-wrap {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 8px 0;
-}
-
-.lp-ai-orb-ring {
-  position: relative;
-  width: 128px;
-  height: 128px;
+.lp-ai-voice-controls {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.lp-ai-orb-ring::before,
-.lp-ai-orb-ring::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.lp-ai-orb-ring.listening::before,
-.lp-ai-orb-ring.speaking::before {
-  animation: lpVoiceWave 1.6s ease-out infinite;
-}
-
-.lp-ai-orb-ring.listening::after,
-.lp-ai-orb-ring.speaking::after {
-  animation: lpVoiceWave 1.6s ease-out 0.8s infinite;
+  gap: 12px;
+  width: 100%;
 }
 
 .lp-ai-orb-btn {
-  width: 96px;
-  height: 96px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.3);
   background: #ffffff;
@@ -509,21 +675,21 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 0 36px rgba(255, 255, 255, 0.16);
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.16);
   transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   position: relative;
   z-index: 2;
 }
 
 .lp-ai-orb-btn:hover {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
 .lp-ai-orb-btn.listening {
   background: #ef4444;
   color: #ffffff;
   border-color: #ef4444;
-  box-shadow: 0 0 42px rgba(239, 68, 68, 0.45);
+  box-shadow: 0 0 32px rgba(239, 68, 68, 0.45);
   animation: lpPulse 1.1s infinite;
 }
 
@@ -538,31 +704,19 @@
   background: #ffffff;
   color: #09090b;
   border-color: #ffffff;
-  box-shadow: 0 0 46px rgba(255, 255, 255, 0.38);
-  animation: lpSpeakBob 0.9s ease-in-out infinite;
+  box-shadow: 0 0 34px rgba(255, 255, 255, 0.32);
 }
 
 .lp-ai-voice-status {
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #a1a1aa;
   letter-spacing: 0.02em;
 }
 
-.lp-ai-voice-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 @keyframes lpVoiceWave {
-  0% { transform: scale(0.75); opacity: 0.7; }
-  100% { transform: scale(1.28); opacity: 0; }
-}
-
-@keyframes lpSpeakBob {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06); }
+  0% { transform: scale(0.92); opacity: 0.75; }
+  100% { transform: scale(1.24); opacity: 0; }
 }
 
 /* Hide normal text input & photo attach row in AI Speaking mode */
