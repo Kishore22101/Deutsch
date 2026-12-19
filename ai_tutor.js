@@ -42,6 +42,11 @@
     mediaRecorder: null,
     audioChunks: [],
     audioStream: null,
+    avatar3d: null,
+    activeAudio: null,
+    audioCtx: null,
+    lipSyncRaf: null,
+    ttsReqId: 0,
     imageBase64: '',
     imageMime: '',
     imageName: ''
@@ -69,12 +74,53 @@
     return { name: 'Anna', img: '/assets/teacher_female.jpg' };
   }
 
+  function ensureAudioCtx() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!state.audioCtx) state.audioCtx = new Ctx();
+    if (state.audioCtx.state === 'suspended') {
+      state.audioCtx.resume().catch(() => {});
+    }
+    return state.audioCtx;
+  }
+
+  function loadAvatarScript() {
+    if (window.LPAvatar3D) return Promise.resolve(window.LPAvatar3D);
+    return new Promise((resolve) => {
+      const existing = document.querySelector('script[src="/ai_avatar_3d.js"], script[src="ai_avatar_3d.js"]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.LPAvatar3D || null));
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = '/ai_avatar_3d.js';
+      s.async = true;
+      s.onload = () => resolve(window.LPAvatar3D || null);
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+  }
+
+  async function mountAvatar3D() {
+    const wrap = document.getElementById('lp-ai-teacher-canvas-wrap');
+    if (!wrap || state.avatar3d) return;
+    const mod = await loadAvatarScript();
+    if (!mod || state.avatar3d) return;
+    state.avatar3d = mod.mount(wrap, state.teacher);
+    if (state.avatar3d) {
+      state.avatar3d.setStatus(state.voiceStatus);
+    }
+  }
+
   function updateTeacherUI() {
     const meta = getTeacherMeta();
     const imgEl = document.getElementById('lp-ai-teacher-img');
     if (imgEl && imgEl.getAttribute('src') !== meta.img) {
       imgEl.setAttribute('src', meta.img);
       imgEl.setAttribute('alt', meta.name);
+    }
+    if (state.avatar3d) {
+      state.avatar3d.setGender(state.teacher);
     }
     document.querySelectorAll('.lp-ai-teacher-opt').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-teacher') === state.teacher);
@@ -85,8 +131,8 @@
     const voices = window.speechSynthesis.getVoices() || [];
     const deVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('de'));
     if (!deVoices.length) return null;
-    const femaleHints = /anna|hedda|katja|amelie|helena|marlene|vicki|petra|female|frau|claudia|julia|sarah|eva/i;
-    const maleHints = /stefan|markus|martin|conrad|killian|daniel|hans|yannick|male|herr|klaus|jonas|lukas/i;
+    const femaleHints = /anna|hedda|katja|amala|amelie|helena|marlene|vicki|petra|female|frau|claudia|julia|sarah|eva/i;
+    const maleHints = /stefan|markus|martin|conrad|killian|daniel|hans|yannick|male|herr|klaus|jonas|lukas|florian/i;
     if (state.teacher === 'male') {
       return deVoices.find(v => maleHints.test(v.name)) || deVoices[0];
     }
@@ -95,6 +141,7 @@
 
   function setVoiceStatus(status) {
     state.voiceStatus = status;
+    if (state.avatar3d) state.avatar3d.setStatus(status);
     const aura = document.getElementById('lp-ai-teacher-aura');
     const frame = document.getElementById('lp-ai-teacher-frame');
     const orb = document.getElementById('lp-ai-orb-btn');
@@ -153,46 +200,178 @@
     }
   }
 
-  function speakGerman(text, onVoiceState) {
-    if (!('speechSynthesis' in window) || !text) return;
+  function stopSpeaking() {
+    state.ttsReqId++;
+    state.speakingNow = false;
+    if (state.lipSyncRaf) {
+      cancelAnimationFrame(state.lipSyncRaf);
+      state.lipSyncRaf = null;
+    }
+    if (state.activeAudio) {
+      try {
+        state.activeAudio.pause();
+        if (state.activeAudio._blobUrl) URL.revokeObjectURL(state.activeAudio._blobUrl);
+      } catch (e) {}
+      state.activeAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    if (state.avatar3d) state.avatar3d.setMouthOpen(0);
+  }
+
+  function startFallbackLipSync() {
+    if (state.lipSyncRaf) cancelAnimationFrame(state.lipSyncRaf);
+    const loop = () => {
+      if (!state.speakingNow) {
+        if (state.avatar3d) state.avatar3d.setMouthOpen(0);
+        return;
+      }
+      const t = performance.now() / 1000;
+      const env = Math.max(0.08, Math.abs(Math.sin(t * 11.5)) * 0.65 + Math.abs(Math.sin(t * 5.2)) * 0.35);
+      if (state.avatar3d) state.avatar3d.setMouthOpen(env);
+      state.lipSyncRaf = requestAnimationFrame(loop);
+    };
+    state.lipSyncRaf = requestAnimationFrame(loop);
+  }
+
+  function speakWithBrowserTTS(spoken, onVoiceState, reqId) {
+    if (reqId !== state.ttsReqId) return;
+    if (!('speechSynthesis' in window) || !spoken) {
+      if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
+      return;
+    }
     window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(spoken);
+    utter.lang = 'de-DE';
+    utter.rate = state.slowSpeech ? 0.75 : 1.0;
+    const deVoice = pickGermanVoice();
+    if (deVoice) utter.voice = deVoice;
+    utter.pitch = state.teacher === 'male' ? 0.85 : 1.08;
+    utter.onstart = () => {
+      if (reqId !== state.ttsReqId) return;
+      state.speakingNow = true;
+      if (onVoiceState) setVoiceStatus('speaking');
+      startFallbackLipSync();
+    };
+    utter.onend = () => {
+      if (reqId !== state.ttsReqId) return;
+      state.speakingNow = false;
+      if (state.avatar3d) state.avatar3d.setMouthOpen(0);
+      if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
+    };
+    utter.onerror = () => {
+      if (reqId !== state.ttsReqId) return;
+      state.speakingNow = false;
+      if (state.avatar3d) state.avatar3d.setMouthOpen(0);
+      if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  async function speakGerman(text, onVoiceState) {
+    if (!text) return;
+    stopSpeaking();
+    const reqId = state.ttsReqId;
+
     // Strip markdown and [Tip: ...] from spoken German
     const spoken = String(text)
       .replace(/\[Tip:[\s\S]*?\]/gi, '')
       .replace(/[#*_`>~]+/g, '')
       .trim();
     if (!spoken) return;
-    const utter = new SpeechSynthesisUtterance(spoken);
-    utter.lang = 'de-DE';
-    utter.rate = state.slowSpeech ? 0.75 : 1.0;
-    const deVoice = pickGermanVoice();
-    if (deVoice) utter.voice = deVoice;
-    // Subtle pitch shift ensures distinct female/male tone even if device has only 1 de-DE voice
-    utter.pitch = state.teacher === 'male' ? 0.88 : 1.06;
-    utter.onstart = () => {
-      state.speakingNow = true;
-      if (onVoiceState) setVoiceStatus('speaking');
-    };
-    utter.onboundary = () => {
-      if (!onVoiceState) return;
-      const imgEl = document.getElementById('lp-ai-teacher-img');
-      if (imgEl) {
-        imgEl.style.transform = `scale(${(1.02 + Math.random() * 0.045).toFixed(3)}) translateY(-${(Math.random() * 2).toFixed(1)}px)`;
+
+    if (onVoiceState) setVoiceStatus('speaking');
+
+    try {
+      const resp = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: spoken,
+          gender: state.teacher,
+          slow: state.slowSpeech
+        })
+      });
+
+      if (reqId !== state.ttsReqId) return;
+      if (!resp.ok) throw new Error('TTS HTTP ' + resp.status);
+
+      const blob = await resp.blob();
+      if (reqId !== state.ttsReqId) return;
+      if (!blob || blob.size < 200) throw new Error('Empty TTS audio');
+
+      const blobUrl = URL.createObjectURL(blob);
+      const audio = new Audio(blobUrl);
+      audio._blobUrl = blobUrl;
+      state.activeAudio = audio;
+
+      // Connect Web Audio AnalyserNode for real-time audio-driven lip-sync
+      let analyser = null;
+      let dataArray = null;
+      try {
+        const ctx = ensureAudioCtx();
+        if (ctx) {
+          const src = ctx.createMediaElementSource(audio);
+          analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          analyser.connect(ctx.destination);
+          dataArray = new Uint8Array(analyser.frequencyBinCount);
+        }
+      } catch (e) {
+        analyser = null;
       }
-    };
-    utter.onend = () => {
-      state.speakingNow = false;
-      const imgEl = document.getElementById('lp-ai-teacher-img');
-      if (imgEl) imgEl.style.transform = '';
-      if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
-    };
-    utter.onerror = () => {
-      state.speakingNow = false;
-      const imgEl = document.getElementById('lp-ai-teacher-img');
-      if (imgEl) imgEl.style.transform = '';
-      if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
-    };
-    window.speechSynthesis.speak(utter);
+
+      const cleanup = () => {
+        if (reqId !== state.ttsReqId) return;
+        state.speakingNow = false;
+        if (state.lipSyncRaf) {
+          cancelAnimationFrame(state.lipSyncRaf);
+          state.lipSyncRaf = null;
+        }
+        if (state.avatar3d) state.avatar3d.setMouthOpen(0);
+        try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+        if (state.activeAudio === audio) state.activeAudio = null;
+        if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
+      };
+
+      audio.onplay = () => {
+        if (reqId !== state.ttsReqId) return;
+        state.speakingNow = true;
+        if (onVoiceState) setVoiceStatus('speaking');
+
+        if (analyser && dataArray) {
+          const tick = () => {
+            if (!state.speakingNow || reqId !== state.ttsReqId) return;
+            analyser.getByteTimeDomainData(dataArray);
+            let sum = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+              const v = (dataArray[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rms = Math.sqrt(sum / dataArray.length);
+            const mouth = Math.min(1, Math.max(0, (rms - 0.012) * 5.8));
+            if (state.avatar3d) state.avatar3d.setMouthOpen(mouth);
+            state.lipSyncRaf = requestAnimationFrame(tick);
+          };
+          state.lipSyncRaf = requestAnimationFrame(tick);
+        } else {
+          startFallbackLipSync();
+        }
+      };
+
+      audio.onended = cleanup;
+      audio.onerror = () => {
+        cleanup();
+        speakWithBrowserTTS(spoken, onVoiceState, reqId);
+      };
+
+      await audio.play();
+    } catch (err) {
+      if (reqId !== state.ttsReqId) return;
+      speakWithBrowserTTS(spoken, onVoiceState, reqId);
+    }
   }
 
   function getWelcomeText(mode) {
@@ -275,7 +454,9 @@
         <div class="lp-ai-teacher-stage">
           <div class="lp-ai-teacher-aura" id="lp-ai-teacher-aura">
             <div class="lp-ai-teacher-frame" id="lp-ai-teacher-frame">
-              <img class="lp-ai-teacher-img" id="lp-ai-teacher-img" src="/assets/teacher_female.jpg" alt="Anna" />
+              <div class="lp-ai-teacher-canvas-wrap" id="lp-ai-teacher-canvas-wrap">
+                <img class="lp-ai-teacher-img" id="lp-ai-teacher-img" src="/assets/teacher_female.jpg" alt="Anna" />
+              </div>
               <div class="lp-ai-voice-bars" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span>
               </div>
@@ -328,6 +509,8 @@
       panel.classList.toggle('open', state.open);
       if (state.open) {
         renderAll();
+        mountAvatar3D();
+        if (state.avatar3d) state.avatar3d.triggerWave();
         const inp = document.getElementById('lp-ai-input');
         if (inp) setTimeout(() => inp.focus(), 80);
       }
@@ -336,7 +519,7 @@
     document.getElementById('lp-ai-close').addEventListener('click', () => {
       state.open = false;
       panel.classList.remove('open');
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      stopSpeaking();
     });
 
     document.getElementById('lp-ai-clear').addEventListener('click', () => {
@@ -348,18 +531,26 @@
       tab.addEventListener('click', () => {
         state.mode = tab.getAttribute('data-mode');
         renderAll();
+        if (state.mode === 'speaking') {
+          mountAvatar3D();
+          if (state.avatar3d) state.avatar3d.triggerWave();
+        }
       });
     });
 
     panel.querySelectorAll('.lp-ai-teacher-opt').forEach(btn => {
       btn.addEventListener('click', () => {
+        stopSpeaking();
         state.teacher = btn.getAttribute('data-teacher') === 'male' ? 'male' : 'female';
         try { localStorage.setItem('lp_ai_teacher', state.teacher); } catch (e) {}
         updateTeacherUI();
-        setVoiceStatus(state.voiceStatus);
+        setVoiceStatus('idle');
       });
     });
     updateTeacherUI();
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = () => pickGermanVoice();
+    }
 
     const btnChat = document.getElementById('lp-ai-mode-chat');
     const btnDrill = document.getElementById('lp-ai-mode-drill');
@@ -421,6 +612,7 @@
 
     document.getElementById('lp-ai-mic').addEventListener('click', toggleMic);
     document.getElementById('lp-ai-orb-btn').addEventListener('click', () => {
+      ensureAudioCtx();
       // Warm up speechSynthesis inside the user tap gesture (fixes iOS Safari / mobile silent TTS)
       if ('speechSynthesis' in window) {
         try {
@@ -430,15 +622,15 @@
           window.speechSynthesis.speak(unlock);
         } catch (e) {}
       }
-      state.speakingNow = false;
+      stopSpeaking();
       toggleMic();
     });
     document.getElementById('lp-ai-voice-replay').addEventListener('click', () => {
+      ensureAudioCtx();
       if (state.lastDe) speakGerman(state.lastDe, true);
     });
     document.getElementById('lp-ai-voice-stop').addEventListener('click', () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      state.speakingNow = false;
+      stopSpeaking();
       state.cancelRecording = true;
       if (state.recording && state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
         state.mediaRecorder.stop();
