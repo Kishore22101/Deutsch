@@ -88,11 +88,11 @@ function escapeHtml(str) {
 function getCourseUrl(itemKey, siteUrl) {
   const base = (siteUrl || 'https://www.learningsportal.com').replace(/\/+$/, '');
   const k = String(itemKey || '').toLowerCase();
-  if (k.startsWith('figures:')) return `${base}/figures.html`;
-  if (k.startsWith('math:')) return `${base}/math.html`;
-  if (k.startsWith('latin:')) return `${base}/latin.html`;
-  if (k === 'official:exam') return `${base}/official_exam.html`;
-  return `${base}/dmat.html`;
+  if (k.startsWith('figures:')) return `${base}/figures`;
+  if (k.startsWith('math:')) return `${base}/math`;
+  if (k.startsWith('latin:')) return `${base}/latin`;
+  if (k === 'official:exam') return `${base}/official_exam`;
+  return `${base}/dmat`;
 }
 
 function buildPurchaseEmailHtml(details) {

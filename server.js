@@ -2801,18 +2801,35 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  const serveFile = (targetPath) => {
+    const ext = path.extname(targetPath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': contentType });
+    fs.createReadStream(targetPath).pipe(res);
+  };
+
   fs.stat(filePath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      res.end(`404 Not Found: ${pathname}`);
+    if (!err && stats.isFile()) {
+      serveFile(filePath);
       return;
     }
-
-    const ext = path.extname(filePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-
-    res.writeHead(200, { 'Content-Type': contentType });
-    fs.createReadStream(filePath).pipe(res);
+    // Clean URL fallback: /dmat -> /dmat.html
+    if (!path.extname(filePath)) {
+      const htmlPath = `${filePath}.html`;
+      if (htmlPath.startsWith(BASE_DIR)) {
+        fs.stat(htmlPath, (hErr, hStats) => {
+          if (!hErr && hStats.isFile()) {
+            serveFile(htmlPath);
+            return;
+          }
+          res.writeHead(404, { 'Content-Type': 'text/plain' });
+          res.end(`404 Not Found: ${pathname}`);
+        });
+        return;
+      }
+    }
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end(`404 Not Found: ${pathname}`);
   });
 });
 

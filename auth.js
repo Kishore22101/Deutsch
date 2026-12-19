@@ -177,8 +177,8 @@
     const path = window.location.pathname.toLowerCase();
     // After sign-out, redirect auth-gated pages back to themselves (triggers gate screen)
     const isGated =
-      path.includes('learn.html') || path.includes('practice.html') || path.includes('assessment.html') ||
-      path.includes('math.html') || path.includes('figures.html') || path.includes('latin.html') || path.includes('official_exam.html');
+      path.includes('learn') || path.includes('practice') || path.includes('assessment') ||
+      path.includes('math') || path.includes('figures') || path.includes('latin') || path.includes('official_exam');
     if (isGated) {
       window.location.reload();
     }
@@ -2104,7 +2104,7 @@
     const gateMsg = isDmat
       ? 'Sign in to access dMAT modules & sample tests.'
       : 'Sign in to access German course materials.';
-    const backHref = isDmat ? 'dmat.html' : 'index.html';
+    const backHref = isDmat ? '/dmat' : '/';
     const backLabel = isDmat ? '← Back to dMAT Hub' : '← Back to Home';
 
     const gateHtml = `
@@ -2287,7 +2287,7 @@
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
           ${levelRows}
         </div>
-        <a href="official_exam.html" style="display:inline-block;margin-top:4px;font-size:12.5px;color:#a1a1aa;text-decoration:underline;">Or try Official Exam Pattern (60 Q · ₹10 Lifetime) →</a>
+        <a href="/official_exam" style="display:inline-block;margin-top:4px;font-size:12.5px;color:#a1a1aa;text-decoration:underline;">Or try Official Exam Pattern (60 Q · ₹10 Lifetime) →</a>
       </div>
     `;
     document.body.appendChild(backdrop);

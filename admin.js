@@ -558,9 +558,9 @@
     // Footer link inside photo
     ctx.fillStyle = '#71717a';
     ctx.font = '600 12px Outfit, Inter, system-ui, sans-serif';
-    ctx.fillText('Start your dMAT test: https://www.learningsportal.com/dmat.html', 42, H - 34);
+    ctx.fillText('Start your dMAT test: https://www.learningsportal.com/dmat', 42, H - 34);
 
-    const shareText = 'dMAT Top Performers Leaderboard! Start your test now and beat the fastest scores:\nhttps://www.learningsportal.com/dmat.html';
+    const shareText = 'dMAT Top Performers Leaderboard! Start your test now and beat the fastest scores:\nhttps://www.learningsportal.com/dmat';
 
     canvas.toBlob(async (blob) => {
       if (!blob) return;
