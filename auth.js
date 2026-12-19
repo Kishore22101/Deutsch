@@ -18,7 +18,7 @@
       if (cur) return cur;
     }
     const id = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-    try { localStorage.setItem(DEVICE_SESSION_KEY, id); } catch (e) {}
+    try { localStorage.setItem(DEVICE_SESSION_KEY, id); } catch (e) { }
     return id;
   }
 
@@ -30,7 +30,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, sessionId, action: 'register' })
       });
-    } catch (e) {}
+    } catch (e) { }
   }
 
   let _forcedLogoutShown = false;
@@ -42,7 +42,7 @@
       localStorage.removeItem(DEVICE_SESSION_KEY);
       localStorage.removeItem('dmat_unlocked_items_v2');
       localStorage.removeItem('dmat_orders_cache_v1');
-    } catch (e) {}
+    } catch (e) { }
     updateHeaderUI();
 
     const modal = document.createElement('div');
@@ -88,7 +88,7 @@
         handleForcedLogoutElsewhere();
         return false;
       }
-    } catch (e) {}
+    } catch (e) { }
     return true;
   }
 
@@ -665,433 +665,433 @@
       });
     }
 
-      let pendingSignupData = null;
-      let otpCountdownInterval = null;
+    let pendingSignupData = null;
+    let otpCountdownInterval = null;
 
-      const otpBoxes = Array.from(document.querySelectorAll('#auth-otp-boxes .auth-otp-box'));
-      const otpTimerEl = document.getElementById('auth-otp-timer');
+    const otpBoxes = Array.from(document.querySelectorAll('#auth-otp-boxes .auth-otp-box'));
+    const otpTimerEl = document.getElementById('auth-otp-timer');
 
-      const getOtpValue = () => otpBoxes.map(b => (b.value || '').replace(/\D/g, '')).join('').slice(0, 6);
-      const clearOtpBoxes = () => {
-        otpBoxes.forEach(b => { b.value = ''; });
-        if (otpBoxes[0]) setTimeout(() => otpBoxes[0].focus(), 60);
-      };
+    const getOtpValue = () => otpBoxes.map(b => (b.value || '').replace(/\D/g, '')).join('').slice(0, 6);
+    const clearOtpBoxes = () => {
+      otpBoxes.forEach(b => { b.value = ''; });
+      if (otpBoxes[0]) setTimeout(() => otpBoxes[0].focus(), 60);
+    };
 
-      const startOtpCountdown = (seconds = 180) => {
-        if (otpCountdownInterval) clearInterval(otpCountdownInterval);
-        let rem = seconds;
-        const render = () => {
-          if (!otpTimerEl) return;
-          const m = String(Math.floor(rem / 60)).padStart(2, '0');
-          const s = String(rem % 60).padStart(2, '0');
-          if (rem > 0) {
-            otpTimerEl.textContent = `Expires in ${m}:${s}`;
-            otpTimerEl.style.color = rem <= 30 ? '#f87171' : '#ffffff';
-          } else {
-            otpTimerEl.textContent = 'Expired · Resend OTP';
-            otpTimerEl.style.color = '#f87171';
-          }
-        };
-        render();
-        otpCountdownInterval = setInterval(() => {
-          rem--;
-          render();
-          if (rem <= 0) {
-            clearInterval(otpCountdownInterval);
-            otpCountdownInterval = null;
-          }
-        }, 1000);
-      };
-
-      otpBoxes.forEach((box, idx) => {
-        box.addEventListener('input', (e) => {
-          const digits = (box.value || '').replace(/\D/g, '');
-          if (digits.length > 1) {
-            // Handle SMS/Mail autofill or multi-digit paste
-            digits.slice(0, 6).split('').forEach((d, offset) => {
-              if (otpBoxes[idx + offset]) otpBoxes[idx + offset].value = d;
-            });
-            const nextIdx = Math.min(5, idx + digits.length);
-            if (otpBoxes[nextIdx]) otpBoxes[nextIdx].focus();
-            return;
-          }
-          box.value = digits;
-          if (digits && idx < otpBoxes.length - 1) {
-            otpBoxes[idx + 1].focus();
-          }
-        });
-        box.addEventListener('keydown', (e) => {
-          if (e.key === 'Backspace' && !box.value && idx > 0) {
-            otpBoxes[idx - 1].value = '';
-            otpBoxes[idx - 1].focus();
-          } else if (e.key === 'ArrowLeft' && idx > 0) {
-            otpBoxes[idx - 1].focus();
-          } else if (e.key === 'ArrowRight' && idx < otpBoxes.length - 1) {
-            otpBoxes[idx + 1].focus();
-          } else if (e.key === 'Enter') {
-            const btnV = document.getElementById('btn-verify-otp');
-            if (btnV) btnV.click();
-          }
-        });
-        box.addEventListener('paste', (e) => {
-          const text = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
-          if (!text) return;
-          e.preventDefault();
-          text.slice(0, 6).split('').forEach((d, i) => {
-            if (otpBoxes[i]) otpBoxes[i].value = d;
-          });
-          const focusIdx = Math.min(5, text.length);
-          if (otpBoxes[focusIdx]) otpBoxes[focusIdx].focus();
-        });
-      });
-
-      const showOtpError = (msg) => {
-        const eb = document.getElementById('auth-otp-error');
-        if (eb) {
-          eb.textContent = msg;
-          eb.style.display = msg ? 'block' : 'none';
+    const startOtpCountdown = (seconds = 180) => {
+      if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+      let rem = seconds;
+      const render = () => {
+        if (!otpTimerEl) return;
+        const m = String(Math.floor(rem / 60)).padStart(2, '0');
+        const s = String(rem % 60).padStart(2, '0');
+        if (rem > 0) {
+          otpTimerEl.textContent = `Expires in ${m}:${s}`;
+          otpTimerEl.style.color = rem <= 30 ? '#f87171' : '#ffffff';
+        } else {
+          otpTimerEl.textContent = 'Expired · Resend OTP';
+          otpTimerEl.style.color = '#f87171';
         }
       };
-
-      const btnVerifyOtp = document.getElementById('btn-verify-otp');
-      const btnResendOtp = document.getElementById('btn-resend-otp');
-      const btnBackOtp = document.getElementById('btn-back-from-otp');
-
-      if (btnBackOtp) {
-        btnBackOtp.addEventListener('click', () => {
-          if (otpCountdownInterval) { clearInterval(otpCountdownInterval); otpCountdownInterval = null; }
-          showOtpError('');
-          showView('form');
-        });
-      }
-
-      if (btnVerifyOtp) {
-        btnVerifyOtp.addEventListener('click', async () => {
-          const otp = getOtpValue();
-          if (!/^\d{6}$/.test(otp)) {
-            showOtpError('Please enter all 6 digits of the verification code.');
-            return;
-          }
-          if (!pendingSignupData || !pendingSignupData.email) {
-            showOtpError('Session expired. Please go back and try again.');
-            return;
-          }
-          showOtpError('');
-          btnVerifyOtp.disabled = true;
-          btnVerifyOtp.textContent = 'Verifying...';
-          try {
-            const res = await fetch('/api/email-auth', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'verify_otp', email: pendingSignupData.email, otp })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.success) {
-              showOtpError(data.error || 'Verification failed.');
-              return;
-            }
-            if (otpCountdownInterval) { clearInterval(otpCountdownInterval); otpCountdownInterval = null; }
-            await handleSuccessfulLogin(data.user);
-          } catch (err) {
-            showOtpError('Network error. Please try again.');
-          } finally {
-            btnVerifyOtp.disabled = false;
-            btnVerifyOtp.textContent = 'Verify & Create Account';
-          }
-        });
-      }
-
-      if (btnResendOtp) {
-        btnResendOtp.addEventListener('click', async () => {
-          if (!pendingSignupData) return;
-          showOtpError('');
-          btnResendOtp.disabled = true;
-          btnResendOtp.textContent = 'Sending...';
-          try {
-            const res = await fetch('/api/email-auth', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'send_otp', ...pendingSignupData })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-              showOtpError(data.error || 'Failed to resend OTP.');
-            } else {
-              clearOtpBoxes();
-              startOtpCountdown(data.expiresInSeconds || 180);
-            }
-          } catch (err) {
-            showOtpError('Network error while resending OTP.');
-          } finally {
-            btnResendOtp.disabled = false;
-            btnResendOtp.textContent = 'Resend OTP';
-          }
-        });
-      }
-
-      // Forgot Password flow (Send OTP -> Reset Password)
-      let forgotEmail = '';
-      let forgotTimerInterval = null;
-      const forgotBoxes = Array.from(document.querySelectorAll('#forgot-otp-boxes .forgot-otp-box'));
-      const forgotTimerEl = document.getElementById('forgot-otp-timer');
-
-      const showForgotError = (msg) => {
-        const el = document.getElementById('auth-forgot-error');
-        if (el) {
-          el.textContent = msg;
-          el.style.display = msg ? 'block' : 'none';
-        }
-      };
-
-      const startForgotCountdown = (seconds = 180) => {
-        if (forgotTimerInterval) clearInterval(forgotTimerInterval);
-        let rem = seconds;
-        const render = () => {
-          if (!forgotTimerEl) return;
-          const m = String(Math.floor(rem / 60)).padStart(2, '0');
-          const s = String(rem % 60).padStart(2, '0');
-          if (rem > 0) {
-            forgotTimerEl.textContent = `Expires in ${m}:${s}`;
-            forgotTimerEl.style.color = rem <= 30 ? '#f87171' : '#ffffff';
-          } else {
-            forgotTimerEl.textContent = 'Expired · Resend OTP';
-            forgotTimerEl.style.color = '#f87171';
-          }
-        };
+      render();
+      otpCountdownInterval = setInterval(() => {
+        rem--;
         render();
-        forgotTimerInterval = setInterval(() => {
-          rem--;
-          render();
-          if (rem <= 0) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
-        }, 1000);
-      };
+        if (rem <= 0) {
+          clearInterval(otpCountdownInterval);
+          otpCountdownInterval = null;
+        }
+      }, 1000);
+    };
 
-      forgotBoxes.forEach((box, idx) => {
-        box.addEventListener('input', () => {
-          const digits = (box.value || '').replace(/\D/g, '');
-          if (digits.length > 1) {
-            digits.slice(0, 6).split('').forEach((d, offset) => {
-              if (forgotBoxes[idx + offset]) forgotBoxes[idx + offset].value = d;
-            });
-            const nextIdx = Math.min(5, idx + digits.length);
-            if (forgotBoxes[nextIdx]) forgotBoxes[nextIdx].focus();
-            return;
-          }
-          box.value = digits;
-          if (digits && idx < forgotBoxes.length - 1) forgotBoxes[idx + 1].focus();
-        });
-        box.addEventListener('keydown', (e) => {
-          if (e.key === 'Backspace' && !box.value && idx > 0) {
-            forgotBoxes[idx - 1].value = '';
-            forgotBoxes[idx - 1].focus();
-          } else if (e.key === 'ArrowLeft' && idx > 0) {
-            forgotBoxes[idx - 1].focus();
-          } else if (e.key === 'ArrowRight' && idx < forgotBoxes.length - 1) {
-            forgotBoxes[idx + 1].focus();
-          }
-        });
-        box.addEventListener('paste', (e) => {
-          const text = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
-          if (!text) return;
-          e.preventDefault();
-          text.slice(0, 6).split('').forEach((d, i) => {
-            if (forgotBoxes[i]) forgotBoxes[i].value = d;
+    otpBoxes.forEach((box, idx) => {
+      box.addEventListener('input', (e) => {
+        const digits = (box.value || '').replace(/\D/g, '');
+        if (digits.length > 1) {
+          // Handle SMS/Mail autofill or multi-digit paste
+          digits.slice(0, 6).split('').forEach((d, offset) => {
+            if (otpBoxes[idx + offset]) otpBoxes[idx + offset].value = d;
           });
-          const focusIdx = Math.min(5, text.length);
-          if (forgotBoxes[focusIdx]) forgotBoxes[focusIdx].focus();
-        });
+          const nextIdx = Math.min(5, idx + digits.length);
+          if (otpBoxes[nextIdx]) otpBoxes[nextIdx].focus();
+          return;
+        }
+        box.value = digits;
+        if (digits && idx < otpBoxes.length - 1) {
+          otpBoxes[idx + 1].focus();
+        }
       });
-
-      const btnOpenForgot = document.getElementById('btn-open-forgot');
-      const btnBackForgot = document.getElementById('btn-back-from-forgot');
-      const btnForgotSend = document.getElementById('btn-forgot-send-otp');
-      const btnForgotVerify = document.getElementById('btn-forgot-verify-otp');
-      const btnForgotResend = document.getElementById('btn-forgot-resend');
-      const btnForgotReset = document.getElementById('btn-forgot-reset');
-
-      if (btnOpenForgot) {
-        btnOpenForgot.addEventListener('click', () => {
-          showForgotError('');
-          const step1 = document.getElementById('forgot-step-email');
-          const stepOtp = document.getElementById('forgot-step-otp');
-          const step2 = document.getElementById('forgot-step-reset');
-          if (step1) step1.style.display = 'block';
-          if (stepOtp) stepOtp.style.display = 'none';
-          if (step2) step2.style.display = 'none';
-          const loginEmailEl = document.getElementById('auth-input-email');
-          const fEmailEl = document.getElementById('forgot-input-email');
-          if (fEmailEl && loginEmailEl && loginEmailEl.value) fEmailEl.value = loginEmailEl.value.trim();
-          showView('forgot');
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && idx > 0) {
+          otpBoxes[idx - 1].value = '';
+          otpBoxes[idx - 1].focus();
+        } else if (e.key === 'ArrowLeft' && idx > 0) {
+          otpBoxes[idx - 1].focus();
+        } else if (e.key === 'ArrowRight' && idx < otpBoxes.length - 1) {
+          otpBoxes[idx + 1].focus();
+        } else if (e.key === 'Enter') {
+          const btnV = document.getElementById('btn-verify-otp');
+          if (btnV) btnV.click();
+        }
+      });
+      box.addEventListener('paste', (e) => {
+        const text = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
+        if (!text) return;
+        e.preventDefault();
+        text.slice(0, 6).split('').forEach((d, i) => {
+          if (otpBoxes[i]) otpBoxes[i].value = d;
         });
-      }
+        const focusIdx = Math.min(5, text.length);
+        if (otpBoxes[focusIdx]) otpBoxes[focusIdx].focus();
+      });
+    });
 
-      if (btnBackForgot) {
-        btnBackForgot.addEventListener('click', () => {
-          if (forgotTimerInterval) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
-          showForgotError('');
-          setFormMode('login');
-          showView('form');
-        });
+    const showOtpError = (msg) => {
+      const eb = document.getElementById('auth-otp-error');
+      if (eb) {
+        eb.textContent = msg;
+        eb.style.display = msg ? 'block' : 'none';
       }
+    };
 
-      const sendForgotOtp = async (btn) => {
-        const fEmailEl = document.getElementById('forgot-input-email');
-        const emailVal = (fEmailEl ? fEmailEl.value : forgotEmail).trim().toLowerCase();
-        if (!emailVal) { showForgotError('Please enter your registered email address.'); return; }
-        showForgotError('');
-        if (btn) { btn.disabled = true; btn.textContent = 'Sending OTP...'; }
+    const btnVerifyOtp = document.getElementById('btn-verify-otp');
+    const btnResendOtp = document.getElementById('btn-resend-otp');
+    const btnBackOtp = document.getElementById('btn-back-from-otp');
+
+    if (btnBackOtp) {
+      btnBackOtp.addEventListener('click', () => {
+        if (otpCountdownInterval) { clearInterval(otpCountdownInterval); otpCountdownInterval = null; }
+        showOtpError('');
+        showView('form');
+      });
+    }
+
+    if (btnVerifyOtp) {
+      btnVerifyOtp.addEventListener('click', async () => {
+        const otp = getOtpValue();
+        if (!/^\d{6}$/.test(otp)) {
+          showOtpError('Please enter all 6 digits of the verification code.');
+          return;
+        }
+        if (!pendingSignupData || !pendingSignupData.email) {
+          showOtpError('Session expired. Please go back and try again.');
+          return;
+        }
+        showOtpError('');
+        btnVerifyOtp.disabled = true;
+        btnVerifyOtp.textContent = 'Verifying...';
         try {
           const res = await fetch('/api/email-auth', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'forgot_send_otp', email: emailVal })
+            body: JSON.stringify({ action: 'verify_otp', email: pendingSignupData.email, otp })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.success) {
-            showForgotError(data.error || 'Failed to send verification code.');
+            showOtpError(data.error || 'Verification failed.');
             return;
           }
-          forgotEmail = emailVal;
-          const lbl = document.getElementById('forgot-email-label');
-          if (lbl) lbl.textContent = emailVal;
-          const step1 = document.getElementById('forgot-step-email');
+          if (otpCountdownInterval) { clearInterval(otpCountdownInterval); otpCountdownInterval = null; }
+          await handleSuccessfulLogin(data.user);
+        } catch (err) {
+          showOtpError('Network error. Please try again.');
+        } finally {
+          btnVerifyOtp.disabled = false;
+          btnVerifyOtp.textContent = 'Verify & Create Account';
+        }
+      });
+    }
+
+    if (btnResendOtp) {
+      btnResendOtp.addEventListener('click', async () => {
+        if (!pendingSignupData) return;
+        showOtpError('');
+        btnResendOtp.disabled = true;
+        btnResendOtp.textContent = 'Sending...';
+        try {
+          const res = await fetch('/api/email-auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'send_otp', ...pendingSignupData })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showOtpError(data.error || 'Failed to resend OTP.');
+          } else {
+            clearOtpBoxes();
+            startOtpCountdown(data.expiresInSeconds || 180);
+          }
+        } catch (err) {
+          showOtpError('Network error while resending OTP.');
+        } finally {
+          btnResendOtp.disabled = false;
+          btnResendOtp.textContent = 'Resend OTP';
+        }
+      });
+    }
+
+    // Forgot Password flow (Send OTP -> Reset Password)
+    let forgotEmail = '';
+    let forgotTimerInterval = null;
+    const forgotBoxes = Array.from(document.querySelectorAll('#forgot-otp-boxes .forgot-otp-box'));
+    const forgotTimerEl = document.getElementById('forgot-otp-timer');
+
+    const showForgotError = (msg) => {
+      const el = document.getElementById('auth-forgot-error');
+      if (el) {
+        el.textContent = msg;
+        el.style.display = msg ? 'block' : 'none';
+      }
+    };
+
+    const startForgotCountdown = (seconds = 180) => {
+      if (forgotTimerInterval) clearInterval(forgotTimerInterval);
+      let rem = seconds;
+      const render = () => {
+        if (!forgotTimerEl) return;
+        const m = String(Math.floor(rem / 60)).padStart(2, '0');
+        const s = String(rem % 60).padStart(2, '0');
+        if (rem > 0) {
+          forgotTimerEl.textContent = `Expires in ${m}:${s}`;
+          forgotTimerEl.style.color = rem <= 30 ? '#f87171' : '#ffffff';
+        } else {
+          forgotTimerEl.textContent = 'Expired · Resend OTP';
+          forgotTimerEl.style.color = '#f87171';
+        }
+      };
+      render();
+      forgotTimerInterval = setInterval(() => {
+        rem--;
+        render();
+        if (rem <= 0) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
+      }, 1000);
+    };
+
+    forgotBoxes.forEach((box, idx) => {
+      box.addEventListener('input', () => {
+        const digits = (box.value || '').replace(/\D/g, '');
+        if (digits.length > 1) {
+          digits.slice(0, 6).split('').forEach((d, offset) => {
+            if (forgotBoxes[idx + offset]) forgotBoxes[idx + offset].value = d;
+          });
+          const nextIdx = Math.min(5, idx + digits.length);
+          if (forgotBoxes[nextIdx]) forgotBoxes[nextIdx].focus();
+          return;
+        }
+        box.value = digits;
+        if (digits && idx < forgotBoxes.length - 1) forgotBoxes[idx + 1].focus();
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && idx > 0) {
+          forgotBoxes[idx - 1].value = '';
+          forgotBoxes[idx - 1].focus();
+        } else if (e.key === 'ArrowLeft' && idx > 0) {
+          forgotBoxes[idx - 1].focus();
+        } else if (e.key === 'ArrowRight' && idx < forgotBoxes.length - 1) {
+          forgotBoxes[idx + 1].focus();
+        }
+      });
+      box.addEventListener('paste', (e) => {
+        const text = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
+        if (!text) return;
+        e.preventDefault();
+        text.slice(0, 6).split('').forEach((d, i) => {
+          if (forgotBoxes[i]) forgotBoxes[i].value = d;
+        });
+        const focusIdx = Math.min(5, text.length);
+        if (forgotBoxes[focusIdx]) forgotBoxes[focusIdx].focus();
+      });
+    });
+
+    const btnOpenForgot = document.getElementById('btn-open-forgot');
+    const btnBackForgot = document.getElementById('btn-back-from-forgot');
+    const btnForgotSend = document.getElementById('btn-forgot-send-otp');
+    const btnForgotVerify = document.getElementById('btn-forgot-verify-otp');
+    const btnForgotResend = document.getElementById('btn-forgot-resend');
+    const btnForgotReset = document.getElementById('btn-forgot-reset');
+
+    if (btnOpenForgot) {
+      btnOpenForgot.addEventListener('click', () => {
+        showForgotError('');
+        const step1 = document.getElementById('forgot-step-email');
+        const stepOtp = document.getElementById('forgot-step-otp');
+        const step2 = document.getElementById('forgot-step-reset');
+        if (step1) step1.style.display = 'block';
+        if (stepOtp) stepOtp.style.display = 'none';
+        if (step2) step2.style.display = 'none';
+        const loginEmailEl = document.getElementById('auth-input-email');
+        const fEmailEl = document.getElementById('forgot-input-email');
+        if (fEmailEl && loginEmailEl && loginEmailEl.value) fEmailEl.value = loginEmailEl.value.trim();
+        showView('forgot');
+      });
+    }
+
+    if (btnBackForgot) {
+      btnBackForgot.addEventListener('click', () => {
+        if (forgotTimerInterval) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
+        showForgotError('');
+        setFormMode('login');
+        showView('form');
+      });
+    }
+
+    const sendForgotOtp = async (btn) => {
+      const fEmailEl = document.getElementById('forgot-input-email');
+      const emailVal = (fEmailEl ? fEmailEl.value : forgotEmail).trim().toLowerCase();
+      if (!emailVal) { showForgotError('Please enter your registered email address.'); return; }
+      showForgotError('');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending OTP...'; }
+      try {
+        const res = await fetch('/api/email-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'forgot_send_otp', email: emailVal })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showForgotError(data.error || 'Failed to send verification code.');
+          return;
+        }
+        forgotEmail = emailVal;
+        const lbl = document.getElementById('forgot-email-label');
+        if (lbl) lbl.textContent = emailVal;
+        const step1 = document.getElementById('forgot-step-email');
+        const stepOtp = document.getElementById('forgot-step-otp');
+        const step2 = document.getElementById('forgot-step-reset');
+        if (step1) step1.style.display = 'none';
+        if (stepOtp) stepOtp.style.display = 'block';
+        if (step2) step2.style.display = 'none';
+        forgotBoxes.forEach(b => { b.value = ''; });
+        if (forgotBoxes[0]) setTimeout(() => forgotBoxes[0].focus(), 60);
+        startForgotCountdown(data.expiresInSeconds || 180);
+      } catch (err) {
+        showForgotError('Network error. Please try again.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = btn.id === 'btn-forgot-resend' ? 'Resend OTP' : 'Send Verification OTP'; }
+      }
+    };
+
+    if (btnForgotSend) btnForgotSend.addEventListener('click', () => sendForgotOtp(btnForgotSend));
+    if (btnForgotResend) btnForgotResend.addEventListener('click', () => sendForgotOtp(btnForgotResend));
+
+    if (btnForgotVerify) {
+      btnForgotVerify.addEventListener('click', async () => {
+        const otp = forgotBoxes.map(b => (b.value || '').replace(/\D/g, '')).join('').slice(0, 6);
+        if (!/^\d{6}$/.test(otp)) { showForgotError('Please enter the 6-digit verification code.'); return; }
+        showForgotError('');
+        btnForgotVerify.disabled = true;
+        btnForgotVerify.textContent = 'Verifying...';
+        try {
+          const res = await fetch('/api/email-auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'forgot_verify_otp', email: forgotEmail, otp })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.verified) {
+            showForgotError(data.error || 'Invalid verification code.');
+            return;
+          }
+          if (forgotTimerInterval) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
+          const vLbl = document.getElementById('forgot-verified-email-label');
+          if (vLbl) vLbl.textContent = forgotEmail;
           const stepOtp = document.getElementById('forgot-step-otp');
           const step2 = document.getElementById('forgot-step-reset');
-          if (step1) step1.style.display = 'none';
-          if (stepOtp) stepOtp.style.display = 'block';
-          if (step2) step2.style.display = 'none';
-          forgotBoxes.forEach(b => { b.value = ''; });
-          if (forgotBoxes[0]) setTimeout(() => forgotBoxes[0].focus(), 60);
-          startForgotCountdown(data.expiresInSeconds || 180);
+          if (stepOtp) stepOtp.style.display = 'none';
+          if (step2) step2.style.display = 'block';
+          const npEl = document.getElementById('forgot-new-password');
+          if (npEl) setTimeout(() => npEl.focus(), 60);
         } catch (err) {
           showForgotError('Network error. Please try again.');
         } finally {
-          if (btn) { btn.disabled = false; btn.textContent = btn.id === 'btn-forgot-resend' ? 'Resend OTP' : 'Send Verification OTP'; }
+          btnForgotVerify.disabled = false;
+          btnForgotVerify.textContent = 'Verify Code →';
         }
-      };
+      });
+    }
 
-      if (btnForgotSend) btnForgotSend.addEventListener('click', () => sendForgotOtp(btnForgotSend));
-      if (btnForgotResend) btnForgotResend.addEventListener('click', () => sendForgotOtp(btnForgotResend));
-
-      if (btnForgotVerify) {
-        btnForgotVerify.addEventListener('click', async () => {
-          const otp = forgotBoxes.map(b => (b.value || '').replace(/\D/g, '')).join('').slice(0, 6);
-          if (!/^\d{6}$/.test(otp)) { showForgotError('Please enter the 6-digit verification code.'); return; }
-          showForgotError('');
-          btnForgotVerify.disabled = true;
-          btnForgotVerify.textContent = 'Verifying...';
-          try {
-            const res = await fetch('/api/email-auth', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'forgot_verify_otp', email: forgotEmail, otp })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.verified) {
-              showForgotError(data.error || 'Invalid verification code.');
-              return;
-            }
-            if (forgotTimerInterval) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
-            const vLbl = document.getElementById('forgot-verified-email-label');
-            if (vLbl) vLbl.textContent = forgotEmail;
-            const stepOtp = document.getElementById('forgot-step-otp');
-            const step2 = document.getElementById('forgot-step-reset');
-            if (stepOtp) stepOtp.style.display = 'none';
-            if (step2) step2.style.display = 'block';
-            const npEl = document.getElementById('forgot-new-password');
-            if (npEl) setTimeout(() => npEl.focus(), 60);
-          } catch (err) {
-            showForgotError('Network error. Please try again.');
-          } finally {
-            btnForgotVerify.disabled = false;
-            btnForgotVerify.textContent = 'Verify Code →';
-          }
-        });
-      }
-
-      if (btnForgotReset) {
-        btnForgotReset.addEventListener('click', async () => {
-          const otp = forgotBoxes.map(b => (b.value || '').replace(/\D/g, '')).join('').slice(0, 6);
-          const np = (document.getElementById('forgot-new-password') ? document.getElementById('forgot-new-password').value : '');
-          const cp = (document.getElementById('forgot-confirm-password') ? document.getElementById('forgot-confirm-password').value : '');
-          if (!/^\d{6}$/.test(otp)) { showForgotError('Please enter the 6-digit verification code.'); return; }
-          if (np !== cp) { showForgotError('Passwords do not match. Please try again.'); return; }
-          if (np.length < 8 || !/[A-Z]/.test(np) || !/[0-9]/.test(np) || !/[^A-Za-z0-9]/.test(np)) {
-            showForgotError('Password needs min 8 chars, 1 uppercase letter, 1 number & 1 special character.');
+    if (btnForgotReset) {
+      btnForgotReset.addEventListener('click', async () => {
+        const otp = forgotBoxes.map(b => (b.value || '').replace(/\D/g, '')).join('').slice(0, 6);
+        const np = (document.getElementById('forgot-new-password') ? document.getElementById('forgot-new-password').value : '');
+        const cp = (document.getElementById('forgot-confirm-password') ? document.getElementById('forgot-confirm-password').value : '');
+        if (!/^\d{6}$/.test(otp)) { showForgotError('Please enter the 6-digit verification code.'); return; }
+        if (np !== cp) { showForgotError('Passwords do not match. Please try again.'); return; }
+        if (np.length < 8 || !/[A-Z]/.test(np) || !/[0-9]/.test(np) || !/[^A-Za-z0-9]/.test(np)) {
+          showForgotError('Password needs min 8 chars, 1 uppercase letter, 1 number & 1 special character.');
+          return;
+        }
+        showForgotError('');
+        btnForgotReset.disabled = true;
+        btnForgotReset.textContent = 'Resetting...';
+        try {
+          const res = await fetch('/api/email-auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'forgot_reset', email: forgotEmail, otp, newPassword: np })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            showForgotError(data.error || 'Failed to reset password.');
             return;
           }
-          showForgotError('');
-          btnForgotReset.disabled = true;
-          btnForgotReset.textContent = 'Resetting...';
-          try {
-            const res = await fetch('/api/email-auth', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'forgot_reset', email: forgotEmail, otp, newPassword: np })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.success) {
-              showForgotError(data.error || 'Failed to reset password.');
-              return;
-            }
-            if (forgotTimerInterval) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
-            await handleSuccessfulLogin(data.user);
-          } catch (err) {
-            showForgotError('Network error. Please try again.');
-          } finally {
-            btnForgotReset.disabled = false;
-            btnForgotReset.textContent = 'Reset Password & Sign In';
-          }
-        });
-      }
+          if (forgotTimerInterval) { clearInterval(forgotTimerInterval); forgotTimerInterval = null; }
+          await handleSuccessfulLogin(data.user);
+        } catch (err) {
+          showForgotError('Network error. Please try again.');
+        } finally {
+          btnForgotReset.disabled = false;
+          btnForgotReset.textContent = 'Reset Password & Sign In';
+        }
+      });
+    }
 
-      const bindPasswordStrengthMeter = (inputEl, barsSelector, labelId, pillIds) => {
-        if (!inputEl) return;
-        const update = (val) => {
-          const s = String(val || '');
-          const hasLen = s.length >= 8;
-          const hasUpper = /[A-Z]/.test(s);
-          const hasNum = /[0-9]/.test(s);
-          const hasSpec = /[^A-Za-z0-9]/.test(s);
-          const score = [hasLen, hasUpper, hasNum, hasSpec].filter(Boolean).length;
+    const bindPasswordStrengthMeter = (inputEl, barsSelector, labelId, pillIds) => {
+      if (!inputEl) return;
+      const update = (val) => {
+        const s = String(val || '');
+        const hasLen = s.length >= 8;
+        const hasUpper = /[A-Z]/.test(s);
+        const hasNum = /[0-9]/.test(s);
+        const hasSpec = /[^A-Za-z0-9]/.test(s);
+        const score = [hasLen, hasUpper, hasNum, hasSpec].filter(Boolean).length;
 
-          const setPill = (id, ok) => {
-            const el = document.getElementById(id);
-            if (el) el.classList.toggle('met', ok);
-          };
-          setPill(pillIds.len, hasLen);
-          setPill(pillIds.upper, hasUpper);
-          setPill(pillIds.num, hasNum);
-          setPill(pillIds.spec, hasSpec);
-
-          const bars = document.querySelectorAll(barsSelector);
-          const label = document.getElementById(labelId);
-          const levelClass = score <= 1 ? 'lvl-1' : score === 2 ? 'lvl-2' : score === 3 ? 'lvl-3' : 'lvl-4';
-          bars.forEach((b, i) => {
-            b.classList.remove('lvl-1', 'lvl-2', 'lvl-3', 'lvl-4');
-            if (s.length > 0 && i < Math.max(1, score)) b.classList.add(levelClass);
-          });
-          if (label) {
-            if (!s.length) {
-              label.textContent = 'Weak';
-              label.style.color = '#71717a';
-            } else if (score <= 1) {
-              label.textContent = 'Weak';
-              label.style.color = '#ef4444';
-            } else if (score === 2) {
-              label.textContent = 'Fair';
-              label.style.color = '#f59e0b';
-            } else if (score === 3) {
-              label.textContent = 'Medium';
-              label.style.color = '#eab308';
-            } else {
-              label.textContent = 'Strong';
-              label.style.color = '#10b981';
-            }
-          }
+        const setPill = (id, ok) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('met', ok);
         };
-        inputEl.addEventListener('input', () => update(inputEl.value));
+        setPill(pillIds.len, hasLen);
+        setPill(pillIds.upper, hasUpper);
+        setPill(pillIds.num, hasNum);
+        setPill(pillIds.spec, hasSpec);
+
+        const bars = document.querySelectorAll(barsSelector);
+        const label = document.getElementById(labelId);
+        const levelClass = score <= 1 ? 'lvl-1' : score === 2 ? 'lvl-2' : score === 3 ? 'lvl-3' : 'lvl-4';
+        bars.forEach((b, i) => {
+          b.classList.remove('lvl-1', 'lvl-2', 'lvl-3', 'lvl-4');
+          if (s.length > 0 && i < Math.max(1, score)) b.classList.add(levelClass);
+        });
+        if (label) {
+          if (!s.length) {
+            label.textContent = 'Weak';
+            label.style.color = '#71717a';
+          } else if (score <= 1) {
+            label.textContent = 'Weak';
+            label.style.color = '#ef4444';
+          } else if (score === 2) {
+            label.textContent = 'Fair';
+            label.style.color = '#f59e0b';
+          } else if (score === 3) {
+            label.textContent = 'Medium';
+            label.style.color = '#eab308';
+          } else {
+            label.textContent = 'Strong';
+            label.style.color = '#10b981';
+          }
+        }
       };
+      inputEl.addEventListener('input', () => update(inputEl.value));
+    };
 
       const bindPwdToggle = (toggleId, inputId) => {
         const btn = document.getElementById(toggleId);
@@ -1110,110 +1110,110 @@
       bindPwdToggle('forgot-new-pwd-toggle', 'forgot-new-password');
       bindPwdToggle('forgot-confirm-pwd-toggle', 'forgot-confirm-password');
 
-      bindPasswordStrengthMeter(
-        document.getElementById('auth-input-password'),
-        '#pwd-strength-bars .pwd-strength-bar',
-        'pwd-strength-text',
-        { len: 'req-len', upper: 'req-upper', num: 'req-num', spec: 'req-spec' }
-      );
-      bindPasswordStrengthMeter(
-        document.getElementById('forgot-new-password'),
-        '#forgot-pwd-strength-bars .pwd-strength-bar',
-        'forgot-pwd-strength-text',
-        { len: 'forgot-req-len', upper: 'forgot-req-upper', num: 'forgot-req-num', spec: 'forgot-req-spec' }
-      );
+    bindPasswordStrengthMeter(
+      document.getElementById('auth-input-password'),
+      '#pwd-strength-bars .pwd-strength-bar',
+      'pwd-strength-text',
+      { len: 'req-len', upper: 'req-upper', num: 'req-num', spec: 'req-spec' }
+    );
+    bindPasswordStrengthMeter(
+      document.getElementById('forgot-new-password'),
+      '#forgot-pwd-strength-bars .pwd-strength-bar',
+      'forgot-pwd-strength-text',
+      { len: 'forgot-req-len', upper: 'forgot-req-upper', num: 'forgot-req-num', spec: 'forgot-req-spec' }
+    );
 
-      if (emailForm) emailForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        clearFormError();
-        const email = (document.getElementById('auth-input-email').value || '').trim();
-        const pass = (document.getElementById('auth-input-password').value || '');
-        const name = (document.getElementById('auth-input-name') ? document.getElementById('auth-input-name').value : '').trim();
+    if (emailForm) emailForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearFormError();
+      const email = (document.getElementById('auth-input-email').value || '').trim();
+      const pass = (document.getElementById('auth-input-password').value || '');
+      const name = (document.getElementById('auth-input-name') ? document.getElementById('auth-input-name').value : '').trim();
 
-        if (!email || !pass) {
-          showFormError('Please enter both email and password.');
+      if (!email || !pass) {
+        showFormError('Please enter both email and password.');
+        return;
+      }
+
+      if (currentFormMode === 'signup') {
+        if (!name) {
+          showFormError('Please enter your full name.');
           return;
         }
-
-        if (currentFormMode === 'signup') {
-          if (!name) {
-            showFormError('Please enter your full name.');
-            return;
-          }
-          const confirmPass = (document.getElementById('auth-input-confirm-password') ? document.getElementById('auth-input-confirm-password').value : '');
-          if (pass !== confirmPass) {
-            showFormError('Passwords do not match. Please try again.');
-            return;
-          }
-          if (pass.length < 8 || !/[A-Z]/.test(pass) || !/[0-9]/.test(pass) || !/[^A-Za-z0-9]/.test(pass)) {
-            showFormError('Password needs min 8 chars, 1 uppercase letter, 1 number & 1 special character.');
-            return;
-          }
-
-          const submitBtn = document.getElementById('btn-auth-form-submit');
-          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending OTP...'; }
-          try {
-            const res = await fetch('/api/email-auth', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'send_otp', name, email, password: pass })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.success) {
-              showFormError(data.error || 'Failed to send verification OTP.');
-              return;
-            }
-            pendingSignupData = { name, email, password: pass };
-            const lbl = document.getElementById('auth-otp-email-label');
-            if (lbl) lbl.textContent = email.toLowerCase();
-            showOtpError('');
-            showView('otp');
-            clearOtpBoxes();
-            startOtpCountdown(data.expiresInSeconds || 180);
-          } catch (err) {
-            showFormError('Network error. Please try again.');
-          } finally {
-            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Create Account & Continue'; }
-          }
+        const confirmPass = (document.getElementById('auth-input-confirm-password') ? document.getElementById('auth-input-confirm-password').value : '');
+        if (pass !== confirmPass) {
+          showFormError('Passwords do not match. Please try again.');
           return;
         }
-
-        // Login mode (NO OTP required): 1) Check exact 5 VIP free accounts (case-sensitive), 2) Check verified Upstash KV email users
-        const vip = Object.prototype.hasOwnProperty.call(VIP_FREE_ACCOUNTS, email) ? VIP_FREE_ACCOUNTS[email] : null;
-        if (vip) {
-          if (pass !== vip.password) {
-            showFormError('Incorrect password. Please check every character including capital letters.');
-            return;
-          }
-          await handleSuccessfulLogin({ name: vip.name, email, provider: 'email' });
-          return;
-        }
-
-        if (email.toLowerCase().endsWith('@learningsportal.com')) {
-          showFormError('Invalid email ID or password. Please check every character including capital letters.');
+        if (pass.length < 8 || !/[A-Z]/.test(pass) || !/[0-9]/.test(pass) || !/[^A-Za-z0-9]/.test(pass)) {
+          showFormError('Password needs min 8 chars, 1 uppercase letter, 1 number & 1 special character.');
           return;
         }
 
         const submitBtn = document.getElementById('btn-auth-form-submit');
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Signing In...'; }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending OTP...'; }
         try {
           const res = await fetch('/api/email-auth', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'login', email, password: pass })
+            body: JSON.stringify({ action: 'send_otp', name, email, password: pass })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.success) {
-            showFormError(data.error || 'Invalid email ID or password.');
+            showFormError(data.error || 'Failed to send verification OTP.');
             return;
           }
-          await handleSuccessfulLogin(data.user);
+          pendingSignupData = { name, email, password: pass };
+          const lbl = document.getElementById('auth-otp-email-label');
+          if (lbl) lbl.textContent = email.toLowerCase();
+          showOtpError('');
+          showView('otp');
+          clearOtpBoxes();
+          startOtpCountdown(data.expiresInSeconds || 180);
         } catch (err) {
           showFormError('Network error. Please try again.');
         } finally {
-          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Sign In & Continue'; }
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Create Account & Continue'; }
         }
-      });
+        return;
+      }
+
+      // Login mode (NO OTP required): 1) Check exact 5 VIP free accounts (case-sensitive), 2) Check verified Upstash KV email users
+      const vip = Object.prototype.hasOwnProperty.call(VIP_FREE_ACCOUNTS, email) ? VIP_FREE_ACCOUNTS[email] : null;
+      if (vip) {
+        if (pass !== vip.password) {
+          showFormError('Incorrect password. Please check every character including capital letters.');
+          return;
+        }
+        await handleSuccessfulLogin({ name: vip.name, email, provider: 'email' });
+        return;
+      }
+
+      if (email.toLowerCase().endsWith('@learningsportal.com')) {
+        showFormError('Invalid email ID or password. Please check every character including capital letters.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-auth-form-submit');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Signing In...'; }
+      try {
+        const res = await fetch('/api/email-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'login', email, password: pass })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showFormError(data.error || 'Invalid email ID or password.');
+          return;
+        }
+        await handleSuccessfulLogin(data.user);
+      } catch (err) {
+        showFormError('Network error. Please try again.');
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Sign In & Continue'; }
+      }
+    });
   }
 
   /* ───── REAL GOOGLE IDENTITY SERVICES TRIGGER ───── */
@@ -1367,7 +1367,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'save_avatar', email: user.email, picture: user.picture })
-        }).catch(() => {})
+        }).catch(() => { })
       );
     }
     try {
@@ -1375,7 +1375,7 @@
         Promise.all(tasks),
         new Promise(resolve => setTimeout(resolve, 2500))
       ]);
-    } catch (e) {}
+    } catch (e) { }
     closeModal();
 
     if (typeof activeCallback === 'function') {
@@ -1549,7 +1549,7 @@
           (parsed.samples || []).forEach(s => set.add(s));
         }
       }
-    } catch (e) {}
+    } catch (e) { }
     return set;
   }
 
@@ -1571,7 +1571,7 @@
         email: user.email,
         samples: Array.from(set)
       }));
-    } catch (e) {}
+    } catch (e) { }
     refreshDmatLockBadges();
     try {
       await fetch('/api/orders', {
@@ -1579,7 +1579,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'use_sample', email: user.email, sampleKey })
       });
-    } catch (e) {}
+    } catch (e) { }
   }
 
   const DMAT_PRODUCTS = {
@@ -1617,7 +1617,7 @@
           (parsed.items || []).forEach(k => set.add(k));
         }
       }
-    } catch (e) {}
+    } catch (e) { }
     getCachedOrders().forEach(o => {
       if (o && o.status === 'paid' && (!user.email || !o.email || o.email.toLowerCase() === user.email.toLowerCase())) {
         const k = o.itemKey || o.product;
@@ -1654,19 +1654,19 @@
       if (!res.ok) return { paid: false, paidItems: Array.from(getUnlockedItemsSet()), orders: getCachedOrders() };
       const data = await res.json();
       if (data && Array.isArray(data.orders)) {
-        try { localStorage.setItem(DMAT_ORDERS_KEY, JSON.stringify(data.orders)); } catch (e) {}
+        try { localStorage.setItem(DMAT_ORDERS_KEY, JSON.stringify(data.orders)); } catch (e) { }
         const items = Array.from(new Set(
           data.orders.filter(o => o && o.status === 'paid').map(o => o.itemKey || o.product).filter(Boolean)
         ));
         try {
           localStorage.setItem(DMAT_UNLOCKED_KEY, JSON.stringify({ email: user.email, items }));
-        } catch (e) {}
+        } catch (e) { }
         refreshDmatLockBadges();
       }
       if (data && Array.isArray(data.usedSamples)) {
         try {
           localStorage.setItem(DMAT_SAMPLE_USED_KEY, JSON.stringify({ email: user.email, samples: data.usedSamples }));
-        } catch (e) {}
+        } catch (e) { }
         refreshDmatLockBadges();
       }
       return { paid: !!(data && data.paid), paidItems: (data && data.paidItems) || [], usedSamples: (data && data.usedSamples) || [], orders: (data && data.orders) || [] };
@@ -1686,11 +1686,11 @@
           email: user.email || '',
           items: Array.from(set)
         }));
-      } catch (e) {}
+      } catch (e) { }
     }
     if (orderObj) {
       const cur = getCachedOrders().filter(o => !(o.paymentRef === orderObj.paymentRef && (o.itemKey || o.product) === itemKey));
-      try { localStorage.setItem(DMAT_ORDERS_KEY, JSON.stringify([orderObj, ...cur])); } catch (e) {}
+      try { localStorage.setItem(DMAT_ORDERS_KEY, JSON.stringify([orderObj, ...cur])); } catch (e) { }
     }
     refreshDmatLockBadges();
   }
@@ -1974,7 +1974,7 @@
                     const d = await r.json();
                     if (d && d.order) savedOrder = d.order;
                   }
-                } catch (e) {}
+                } catch (e) { }
 
                 saveDmatPayment(response.razorpay_payment_id, savedOrder || {
                   id: response.razorpay_order_id || `ord_${Date.now()}`,
@@ -2089,7 +2089,7 @@
 
     if (isDmatGated && isLoggedIn()) {
       refreshDmatLockBadges();
-      syncOrdersFromServer().catch(() => {});
+      syncOrdersFromServer().catch(() => { });
     }
 
     prefillCandidateInputs();
@@ -2201,22 +2201,40 @@
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  /* ───── AUTO-LOAD AI TUTOR WIDGET ───── */
+  function loadAiTutorAssets() {
+    if (window.location.pathname.toLowerCase().includes('admin')) return;
+    if (!document.querySelector('link[href="ai_tutor.css"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'ai_tutor.css';
+      document.head.appendChild(link);
+    }
+    if (!document.querySelector('script[src="ai_tutor.js"]')) {
+      const script = document.createElement('script');
+      script.src = 'ai_tutor.js';
+      script.defer = true;
+      document.body.appendChild(script);
+    }
+  }
+
   /* ───── BOOTSTRAP ───── */
   function init() {
     createModalHtml();
     updateHeaderUI();
     autoProtectFeatures();
+    loadAiTutorAssets();
     if (isLoggedIn()) {
-      syncOrdersFromServer().catch(() => {});
-      checkDeviceSession().catch(() => {});
+      syncOrdersFromServer().catch(() => { });
+      checkDeviceSession().catch(() => { });
       setInterval(() => {
         if (isLoggedIn() && document.visibilityState === 'visible') {
-          checkDeviceSession().catch(() => {});
+          checkDeviceSession().catch(() => { });
         }
       }, 15000);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && isLoggedIn()) {
-          checkDeviceSession().catch(() => {});
+          checkDeviceSession().catch(() => { });
         }
       });
     }
