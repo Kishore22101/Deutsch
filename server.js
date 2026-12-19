@@ -2788,6 +2788,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (pathname === '/index' || pathname === '/index.html') {
+    res.writeHead(301, { Location: '/' });
+    res.end();
+    return;
+  }
+
   if (pathname === '/') {
     pathname = '/index.html';
   }
