@@ -29,6 +29,9 @@
     drillIndex: 0,
     recording: false,
     recognition: null,
+    mediaRecorder: null,
+    audioChunks: [],
+    audioStream: null,
     imageBase64: '',
     imageMime: '',
     imageName: ''
@@ -258,15 +261,21 @@
     }
   }
 
-  function toggleMic() {
+  function handleTranscriptResult(transcript) {
+    if (!transcript) return;
+    if (state.mode === 'speaking' && state.drillMode) {
+      evaluatePronunciation(transcript);
+    } else {
+      const inp = document.getElementById('lp-ai-input');
+      if (inp) inp.value = transcript;
+      sendMessage();
+    }
+  }
+
+  function startBrowserSpeechFallback(micBtn) {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
       alert('Voice input requires Chrome, Edge, or Safari.');
-      return;
-    }
-    const micBtn = document.getElementById('lp-ai-mic');
-    if (state.recording && state.recognition) {
-      state.recognition.stop();
       return;
     }
     const rec = new SpeechRec();
@@ -279,14 +288,7 @@
 
     rec.onresult = (ev) => {
       const transcript = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
-      if (!transcript) return;
-      if (state.mode === 'speaking' && state.drillMode) {
-        evaluatePronunciation(transcript);
-      } else {
-        const inp = document.getElementById('lp-ai-input');
-        if (inp) inp.value = transcript;
-        sendMessage();
-      }
+      handleTranscriptResult(transcript);
     };
     rec.onerror = () => {
       state.recording = false;
@@ -297,6 +299,104 @@
       if (micBtn) micBtn.classList.remove('recording');
     };
     rec.start();
+  }
+
+  async function toggleMic() {
+    const micBtn = document.getElementById('lp-ai-mic');
+    if (state.recording) {
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.stop();
+        return;
+      }
+      if (state.recognition) {
+        state.recognition.stop();
+        return;
+      }
+    }
+
+    // Prefer Groq Whisper STT (via MediaRecorder -> /api/transcribe) for accurate German & cross-browser voice
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.audioStream = stream;
+        state.audioChunks = [];
+        const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+        const chosenMime = preferredTypes.find(t => {
+          try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; }
+        }) || '';
+        const recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        state.mediaRecorder = recorder;
+        state.recording = true;
+        if (micBtn) {
+          micBtn.classList.add('recording');
+          micBtn.title = 'Tap to stop recording';
+        }
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) state.audioChunks.push(ev.data);
+        };
+
+        recorder.onstop = async () => {
+          state.recording = false;
+          if (micBtn) {
+            micBtn.classList.remove('recording');
+            micBtn.title = 'Speak (de-DE / en)';
+          }
+          if (state.audioStream) {
+            state.audioStream.getTracks().forEach(t => t.stop());
+            state.audioStream = null;
+          }
+          const mimeType = recorder.mimeType || chosenMime || 'audio/webm';
+          const blob = new Blob(state.audioChunks, { type: mimeType });
+          state.audioChunks = [];
+          if (blob.size < 1000) return;
+
+          const inp = document.getElementById('lp-ai-input');
+          const oldPlaceholder = inp ? inp.placeholder : '';
+          if (inp) inp.placeholder = 'Transcribing voice...';
+
+          try {
+            const b64 = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result || ''));
+              reader.onerror = reject;
+              reader.readAsDataURL(blob);
+            });
+            const lang = (state.mode === 'speaking' || state.mode === 'german') ? 'de' : 'en';
+            const r = await fetch('/api/transcribe', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ audioBase64: b64, audioMime: mimeType, language: lang })
+            });
+            const data = await r.json().catch(() => ({}));
+            if (r.ok && data.text) {
+              handleTranscriptResult(data.text);
+            } else {
+              console.warn('Groq transcribe error:', data.error);
+              const resEl = document.getElementById('lp-ai-drill-result');
+              if (state.mode === 'speaking' && state.drillMode && resEl) {
+                resEl.textContent = data.error || 'Could not transcribe audio. Please try again.';
+              }
+            }
+          } catch (err) {
+            console.warn('Transcribe request failed:', err);
+          } finally {
+            if (inp) inp.placeholder = oldPlaceholder;
+          }
+        };
+
+        recorder.start();
+        return;
+      } catch (permErr) {
+        // Fall through to browser SpeechRecognition if MediaRecorder fails
+        if (permErr && permErr.name === 'NotAllowedError') {
+          alert('Please allow microphone access to use voice input.');
+          return;
+        }
+      }
+    }
+
+    startBrowserSpeechFallback(micBtn);
   }
 
   function renderSpeakingBar() {

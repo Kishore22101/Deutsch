@@ -1,4 +1,4 @@
-// api/chat.js – Free AI Tutor Backend (Google Gemini) for dMAT Doubts, German Doubts & German Speaking
+// api/chat.js – Free AI Tutor Backend (Groq fast chat + Google Gemini vision/fallback)
 
 function parseBody(body) {
   if (!body) return {};
@@ -32,30 +32,46 @@ Rules:
 3. Keep the conversation moving by ending with a simple German question.`
 };
 
-module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+async function callGroqChat({ mode, message, history, groqKey }) {
+  const model = process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
+  const messages = [{ role: 'system', content: SYSTEM_PROMPTS[mode] }];
+  history.forEach(item => {
+    if (!item || !item.text) return;
+    messages.push({
+      role: item.role === 'model' ? 'assistant' : 'user',
+      content: String(item.text).slice(0, 2000)
+    });
+  });
+  messages.push({ role: 'user', content: message.slice(0, 3000) });
 
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${groqKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model,
+      messages,
+      temperature: mode === 'speaking' ? 0.7 : 0.4,
+      max_tokens: 700
+    })
+  });
 
-  const apiKey = process.env.GEMINI_API_KEY || '';
-  if (!apiKey) {
-    return res.status(500).json({ error: 'GEMINI_API_KEY is not configured on the server.' });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const err = new Error((data && data.error && data.error.message) || 'Groq API request failed.');
+    err.status = r.status;
+    throw err;
   }
 
-  const body = parseBody(req.body);
-  const mode = SYSTEM_PROMPTS[body.mode] ? body.mode : 'dmat';
-  const message = String(body.message || '').trim();
-  const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
-  const imageBase64 = String(body.imageBase64 || '').trim();
-  const imageMime = String(body.imageMime || 'image/png').trim();
+  const raw = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+  const reply = String(raw).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  if (!reply) throw new Error('Empty response from Groq.');
+  return { reply, model, provider: 'groq' };
+}
 
-  if (!message && !imageBase64) {
-    return res.status(400).json({ error: 'Please enter a question or attach an image.' });
-  }
-
+async function callGeminiChat({ mode, message, history, imageBase64, imageMime, geminiKey }) {
   const contents = [];
   history.forEach(item => {
     if (!item || !item.text) return;
@@ -74,36 +90,84 @@ module.exports = async function handler(req, res) {
   contents.push({ role: 'user', parts: userParts });
 
   const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: SYSTEM_PROMPTS[mode] }] },
+      contents,
+      generationConfig: {
+        temperature: mode === 'speaking' ? 0.7 : 0.4,
+        maxOutputTokens: 700
+      }
+    })
+  });
+
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const err = new Error((data && data.error && data.error.message) || 'Gemini API request failed.');
+    err.status = r.status;
+    throw err;
+  }
+
+  const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+  const reply = parts.map(p => p.text || '').join('').trim();
+  if (!reply) throw new Error('No response generated. Please try rephrasing.');
+  return { reply, model, provider: 'gemini' };
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  const groqKey = process.env.GROQ_API_KEY || '';
+  const geminiKey = process.env.GEMINI_API_KEY || '';
+  if (!groqKey && !geminiKey) {
+    return res.status(500).json({ error: 'No AI API key (GROQ_API_KEY or GEMINI_API_KEY) is configured on the server.' });
+  }
+
+  const body = parseBody(req.body);
+  const mode = SYSTEM_PROMPTS[body.mode] ? body.mode : 'dmat';
+  const message = String(body.message || '').trim();
+  const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
+  const imageBase64 = String(body.imageBase64 || '').trim();
+  const imageMime = String(body.imageMime || 'image/png').trim();
+
+  if (!message && !imageBase64) {
+    return res.status(400).json({ error: 'Please enter a question or attach an image.' });
+  }
 
   try {
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM_PROMPTS[mode] }] },
-        contents,
-        generationConfig: {
-          temperature: mode === 'speaking' ? 0.7 : 0.4,
-          maxOutputTokens: 700
-        }
-      })
-    });
-
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const errMsg = (data && data.error && data.error.message) || 'Gemini API request failed.';
-      return res.status(r.status === 429 ? 429 : 500).json({ error: errMsg });
+    // Use Groq for fast voice/speaking chat & text-only fallback; use Gemini for image doubts or fallback
+    const preferGroq = !imageBase64 && !!groqKey && (mode === 'speaking' || !geminiKey);
+    if (preferGroq) {
+      try {
+        const result = await callGroqChat({ mode, message, history, groqKey });
+        return res.status(200).json({ ...result, mode });
+      } catch (groqErr) {
+        if (!geminiKey) throw groqErr;
+      }
     }
 
-    const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-    const reply = parts.map(p => p.text || '').join('').trim();
-    if (!reply) {
-      return res.status(500).json({ error: 'No response generated. Please try rephrasing.' });
+    if (geminiKey) {
+      try {
+        const result = await callGeminiChat({ mode, message, history, imageBase64, imageMime, geminiKey });
+        return res.status(200).json({ ...result, mode });
+      } catch (gemErr) {
+        if (imageBase64 || !groqKey) throw gemErr;
+      }
     }
 
-    return res.status(200).json({ reply, mode, model });
+    const fallback = await callGroqChat({ mode, message, history, groqKey });
+    return res.status(200).json({ ...fallback, mode });
   } catch (err) {
-    return res.status(500).json({ error: err && err.message ? err.message : 'Unable to reach AI service.' });
+    const status = err && err.status === 429 ? 429 : 500;
+    return res.status(status).json({ error: err && err.message ? err.message : 'Unable to reach AI service.' });
   }
 };

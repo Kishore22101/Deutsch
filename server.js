@@ -2751,7 +2751,8 @@ const server = http.createServer((req, res) => {
     '/api/verify-payment': './api/verify-payment.js',
     '/api/session': './api/session.js',
     '/api/email-auth': './api/email-auth.js',
-    '/api/chat': './api/chat.js'
+    '/api/chat': './api/chat.js',
+    '/api/transcribe': './api/transcribe.js'
   };
   if (apiRoutes[pathname]) {
     let rawBody = '';
