@@ -401,10 +401,11 @@
   display: none;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   flex: 1;
+  min-height: 0;
   padding: 12px 14px 16px;
-  gap: 10px;
+  gap: 12px;
   background: radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.08), transparent 64%), #09090b;
   overflow-y: auto;
   scrollbar-width: none;
@@ -426,6 +427,7 @@
   border-radius: 999px;
   background: #141417;
   border: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
 }
 
 .lp-ai-teacher-opt {
@@ -452,6 +454,7 @@
   align-items: center;
   gap: 8px;
   perspective: 800px;
+  flex-shrink: 0;
 }
 
 .lp-ai-teacher-aura {
@@ -611,13 +614,13 @@
   background: #141417;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 14px;
-  padding: 11px 14px;
+  padding: 12px 14px;
   text-align: center;
-  min-height: 78px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .lp-ai-cap-de {
@@ -657,6 +660,9 @@
   justify-content: center;
   gap: 12px;
   width: 100%;
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 .lp-ai-orb-btn {
@@ -745,4 +751,58 @@
     width: calc(100vw - 24px);
     height: min(540px, calc(100vh - 90px));
   }
+}
+
+/* ─── Full-Page AI Workspace (/ai) ─── */
+.lp-ai-page-shell {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+}
+
+.lp-ai-panel.lp-ai-page-mode {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  height: calc(100vh - 128px);
+  min-height: 580px;
+  display: flex;
+  z-index: 1;
+}
+
+.lp-ai-panel.lp-ai-page-mode .lp-ai-teacher-aura {
+  width: 332px;
+  height: 208px;
+}
+
+.lp-ai-panel.lp-ai-page-mode .lp-ai-teacher-frame {
+  width: 324px;
+  height: 200px;
+}
+
+.lp-ai-panel.lp-ai-page-mode .lp-ai-voice-stage {
+  padding: 18px 24px 22px;
+  gap: 16px;
+}
+
+.lp-ai-panel.lp-ai-page-mode .lp-ai-voice-captions {
+  max-width: 560px;
+  padding: 14px 18px;
+}
+
+.lp-ai-fullpage-link {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lp-ai-fullpage-link:hover {
+  background: rgba(255, 255, 255, 0.16);
 }

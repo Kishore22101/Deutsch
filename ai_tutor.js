@@ -276,6 +276,8 @@
     state.lipSyncRaf = requestAnimationFrame(loop);
   }
 
+  const ttsCache = new Map();
+
   function speakWithBrowserTTS(spoken, onVoiceState, reqId) {
     if (reqId !== state.ttsReqId) return;
     if (!('speechSynthesis' in window) || !spoken) {
@@ -288,7 +290,8 @@
     utter.rate = state.slowSpeech ? 0.75 : 1.0;
     const deVoice = pickGermanVoice();
     if (deVoice) utter.voice = deVoice;
-    utter.pitch = state.teacher === 'male' ? 0.85 : 1.08;
+    const hasMaleVoice = Boolean(deVoice && /stefan|markus|martin|conrad|killian|daniel|hans|yannick|male|herr|klaus|jonas|lukas|florian/i.test(deVoice.name));
+    utter.pitch = state.teacher === 'male' ? (hasMaleVoice ? 0.92 : 0.65) : 1.08;
     utter.onstart = () => {
       if (reqId !== state.ttsReqId) return;
       state.speakingNow = true;
@@ -325,22 +328,31 @@
     if (onVoiceState) setVoiceStatus('speaking');
 
     try {
-      const resp = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: spoken,
-          gender: state.teacher,
-          slow: state.slowSpeech
-        })
-      });
+      const cacheKey = `${state.teacher}:${state.slowSpeech ? '1' : '0'}:${spoken}`;
+      let blob = ttsCache.get(cacheKey);
+      if (!blob) {
+        const resp = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: spoken,
+            gender: state.teacher,
+            slow: state.slowSpeech
+          })
+        });
 
-      if (reqId !== state.ttsReqId) return;
-      if (!resp.ok) throw new Error('TTS HTTP ' + resp.status);
+        if (reqId !== state.ttsReqId) return;
+        if (!resp.ok) throw new Error('TTS HTTP ' + resp.status);
 
-      const blob = await resp.blob();
-      if (reqId !== state.ttsReqId) return;
-      if (!blob || blob.size < 200) throw new Error('Empty TTS audio');
+        blob = await resp.blob();
+        if (reqId !== state.ttsReqId) return;
+        if (!blob || blob.size < 200) throw new Error('Empty TTS audio');
+        if (ttsCache.size >= 40) {
+          const firstKey = ttsCache.keys().next().value;
+          ttsCache.delete(firstKey);
+        }
+        ttsCache.set(cacheKey, blob);
+      }
 
       const blobUrl = URL.createObjectURL(blob);
       if (!state.player) {
@@ -440,21 +452,31 @@
   }
 
   function buildWidget() {
-    if (document.getElementById('lp-ai-fab')) return;
+    if (document.getElementById('lp-ai-panel')) return;
 
-    const fab = document.createElement('button');
-    fab.id = 'lp-ai-fab';
-    fab.type = 'button';
-    fab.className = 'lp-ai-fab';
-    fab.setAttribute('aria-label', 'Open AI Tutor');
-    fab.innerHTML = `
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <span>AI Tutor</span>
-    `;
+    const pageRoot = document.getElementById('lp-ai-page-root');
+    const isFullPage = Boolean(pageRoot);
+    if (isFullPage) {
+      const qp = new URLSearchParams(window.location.search).get('mode');
+      state.mode = (qp === 'dmat' || qp === 'german' || qp === 'speaking') ? qp : 'speaking';
+      state.open = true;
+    }
+
+    const fab = isFullPage ? null : document.createElement('button');
+    if (fab) {
+      fab.id = 'lp-ai-fab';
+      fab.type = 'button';
+      fab.className = 'lp-ai-fab';
+      fab.setAttribute('aria-label', 'Open AI Tutor');
+      fab.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>AI Tutor</span>
+      `;
+    }
 
     const panel = document.createElement('div');
     panel.id = 'lp-ai-panel';
-    panel.className = 'lp-ai-panel';
+    panel.className = isFullPage ? 'lp-ai-panel lp-ai-page-mode open' : 'lp-ai-panel';
     panel.innerHTML = `
       <div class="lp-ai-header">
         <div class="lp-ai-brand">
@@ -467,12 +489,13 @@
           </div>
         </div>
         <div class="lp-ai-header-actions">
+          ${isFullPage ? '' : '<a class="lp-ai-fullpage-link" href="/ai">Full Page</a>'}
           <button type="button" class="lp-ai-icon-btn" id="lp-ai-clear" title="Clear chat" aria-label="Clear chat">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
           </button>
-          <button type="button" class="lp-ai-icon-btn" id="lp-ai-close" title="Close" aria-label="Close">
+          ${isFullPage ? '' : `<button type="button" class="lp-ai-icon-btn" id="lp-ai-close" title="Close" aria-label="Close">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
+          </button>`}
         </div>
       </div>
 
@@ -553,27 +576,34 @@
       </div>
     `;
 
-    document.body.appendChild(fab);
-    document.body.appendChild(panel);
+    if (isFullPage) {
+      pageRoot.appendChild(panel);
+    } else {
+      document.body.appendChild(fab);
+      document.body.appendChild(panel);
 
-    fab.addEventListener('click', () => {
-      state.open = !state.open;
-      panel.classList.toggle('open', state.open);
-      if (state.open) {
-        renderAll();
-        if (state.mode === 'speaking') {
-          requestAnimationFrame(() => mountAvatar3D());
+      fab.addEventListener('click', () => {
+        state.open = !state.open;
+        panel.classList.toggle('open', state.open);
+        if (state.open) {
+          renderAll();
+          if (state.mode === 'speaking') {
+            requestAnimationFrame(() => mountAvatar3D());
+          }
+          const inp = document.getElementById('lp-ai-input');
+          if (inp) setTimeout(() => inp.focus(), 80);
         }
-        const inp = document.getElementById('lp-ai-input');
-        if (inp) setTimeout(() => inp.focus(), 80);
-      }
-    });
+      });
 
-    document.getElementById('lp-ai-close').addEventListener('click', () => {
-      state.open = false;
-      panel.classList.remove('open');
-      stopSpeaking();
-    });
+      const closeBtn = document.getElementById('lp-ai-close');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          state.open = false;
+          panel.classList.remove('open');
+          stopSpeaking();
+        });
+      }
+    }
 
     document.getElementById('lp-ai-clear').addEventListener('click', () => {
       state.histories[state.mode] = [];
@@ -685,6 +715,9 @@
       setVoiceStatus('idle');
     });
     renderAll();
+    if (isFullPage && state.mode === 'speaking') {
+      requestAnimationFrame(() => mountAvatar3D());
+    }
   }
 
   function evaluatePronunciation(spoken) {

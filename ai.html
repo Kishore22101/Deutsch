@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Learning Portal AI – dMAT Doubts &amp; German Speaking</title>
+  <meta name="description" content="Practice German speaking with 3D AI teachers Anna and Lukas, or ask dMAT and German doubts."/>
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="stylesheet" href="dmat.css"/>
+  <link rel="stylesheet" href="auth.css"/>
+  <link rel="stylesheet" href="ai_tutor.css"/>
+  <link rel="icon" type="image/png" href="logo.png"/>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="logo">
+      <div class="logo-icon"><img src="logo.png" alt="Learning Portal" style="width:100%;height:100%;object-fit:cover;border-radius:7px;display:block;"/></div>
+      <span class="logo-text">Learning Portal</span>
+    </a>
+    <div class="header-actions">
+      <a href="/" class="dmat-btn-sub" style="text-decoration:none;">
+        <span>Home</span>
+      </a>
+      <a href="/dmat" class="dmat-btn-sub" style="text-decoration:none;" title="dMAT Portal">
+        <span>dMAT</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="lp-ai-page-shell">
+    <div id="lp-ai-page-root"></div>
+  </section>
+</main>
+
+<script src="ai_avatar_3d.js"></script>
+<script src="auth.js"></script>
+<script src="ai_tutor.js"></script>
+</body>
+</html>
