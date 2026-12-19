@@ -31,6 +31,7 @@
       try { return localStorage.getItem('lp_ai_teacher') === 'male' ? 'male' : 'female'; } catch (e) { return 'female'; }
     })(),
     recording: false,
+    cancelRecording: false,
     speakingNow: false,
     voiceStatus: 'idle', // idle | listening | thinking | speaking
     lastYou: '',
@@ -420,11 +421,16 @@
 
     document.getElementById('lp-ai-mic').addEventListener('click', toggleMic);
     document.getElementById('lp-ai-orb-btn').addEventListener('click', () => {
-      if (state.speakingNow) {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        state.speakingNow = false;
-        setVoiceStatus('idle');
+      // Warm up speechSynthesis inside the user tap gesture (fixes iOS Safari / mobile silent TTS)
+      if ('speechSynthesis' in window) {
+        try {
+          if (state.speakingNow) window.speechSynthesis.cancel();
+          const unlock = new SpeechSynthesisUtterance('');
+          unlock.volume = 0;
+          window.speechSynthesis.speak(unlock);
+        } catch (e) {}
       }
+      state.speakingNow = false;
       toggleMic();
     });
     document.getElementById('lp-ai-voice-replay').addEventListener('click', () => {
@@ -433,6 +439,7 @@
     document.getElementById('lp-ai-voice-stop').addEventListener('click', () => {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       state.speakingNow = false;
+      state.cancelRecording = true;
       if (state.recording && state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
         state.mediaRecorder.stop();
       } else if (state.recording && state.recognition) {
@@ -534,6 +541,7 @@
         }) || '';
         const recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
         state.mediaRecorder = recorder;
+        state.cancelRecording = false;
         state.recording = true;
         if (micBtn) {
           micBtn.classList.add('recording');
@@ -551,16 +559,29 @@
             micBtn.classList.remove('recording');
             micBtn.title = 'Speak (de-DE / en)';
           }
-          if (state.mode === 'speaking') setVoiceStatus('thinking');
           if (state.audioStream) {
             state.audioStream.getTracks().forEach(t => t.stop());
             state.audioStream = null;
           }
+          const wasCancelled = state.cancelRecording;
+          state.cancelRecording = false;
           const mimeType = recorder.mimeType || chosenMime || 'audio/webm';
           const blob = new Blob(state.audioChunks, { type: mimeType });
           state.audioChunks = [];
-          if (blob.size < 1000) return;
+          if (wasCancelled) {
+            if (state.mode === 'speaking') setVoiceStatus('idle');
+            return;
+          }
+          if (blob.size < 400) {
+            if (state.mode === 'speaking') {
+              const lbl = document.getElementById('lp-ai-voice-status');
+              setVoiceStatus('idle');
+              if (lbl) lbl.textContent = 'Too short — tap mic and speak again';
+            }
+            return;
+          }
 
+          if (state.mode === 'speaking') setVoiceStatus('thinking');
           const inp = document.getElementById('lp-ai-input');
           const oldPlaceholder = inp ? inp.placeholder : '';
           if (inp) inp.placeholder = 'Transcribing voice...';
@@ -582,20 +603,27 @@
             if (r.ok && data.text) {
               handleTranscriptResult(data.text);
             } else {
-              console.warn('Groq transcribe error:', data.error);
-              const resEl = document.getElementById('lp-ai-drill-result');
-              if (state.mode === 'speaking' && state.drillMode && resEl) {
-                resEl.textContent = data.error || 'Could not transcribe audio. Please try again.';
+              const errText = data.error || 'Could not hear clearly — tap mic and try again.';
+              if (state.mode === 'speaking') {
+                setVoiceStatus('idle');
+                const lbl = document.getElementById('lp-ai-voice-status');
+                if (lbl) lbl.textContent = errText;
+                const resEl = document.getElementById('lp-ai-drill-result');
+                if (state.drillMode && resEl) resEl.textContent = errText;
               }
             }
           } catch (err) {
-            console.warn('Transcribe request failed:', err);
+            if (state.mode === 'speaking') {
+              setVoiceStatus('idle');
+              const lbl = document.getElementById('lp-ai-voice-status');
+              if (lbl) lbl.textContent = 'Network error — tap mic to retry';
+            }
           } finally {
             if (inp) inp.placeholder = oldPlaceholder;
           }
         };
 
-        recorder.start();
+        recorder.start(250);
         return;
       } catch (permErr) {
         // Fall through to browser SpeechRecognition if MediaRecorder fails
