@@ -6,19 +6,30 @@
 (function () {
   if (window.LPAvatar3D) return;
 
-  const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+  const THREE_CDNS = [
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+  ];
   let threeLoadPromise = null;
 
   function loadThree() {
     if (window.THREE) return Promise.resolve(window.THREE);
     if (threeLoadPromise) return threeLoadPromise;
     threeLoadPromise = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = THREE_CDN;
-      s.async = true;
-      s.onload = () => (window.THREE ? resolve(window.THREE) : reject(new Error('THREE missing')));
-      s.onerror = () => reject(new Error('Failed to load Three.js'));
-      document.head.appendChild(s);
+      let idx = 0;
+      function tryNext() {
+        if (idx >= THREE_CDNS.length) {
+          threeLoadPromise = null;
+          return reject(new Error('Failed to load Three.js'));
+        }
+        const s = document.createElement('script');
+        s.src = THREE_CDNS[idx++];
+        s.async = true;
+        s.onload = () => (window.THREE ? resolve(window.THREE) : tryNext());
+        s.onerror = () => tryNext();
+        document.head.appendChild(s);
+      }
+      tryNext();
     });
     return threeLoadPromise;
   }
@@ -527,8 +538,8 @@
         const THREE = await loadThree();
         if (this.destroyed || !this.container) return;
 
-        const w = this.container.clientWidth || 320;
-        const h = this.container.clientHeight || 200;
+        const w = this.container.clientWidth || 276;
+        const h = this.container.clientHeight || 168;
 
         this.scene = new THREE.Scene();
         this.scene.background = createBackdropTexture(THREE, this.gender);
@@ -541,11 +552,11 @@
         this.renderer.setSize(w, h);
         this.renderer.outputEncoding = THREE.sRGBEncoding;
 
-        this.container.innerHTML = '';
         this.renderer.domElement.style.width = '100%';
         this.renderer.domElement.style.height = '100%';
         this.renderer.domElement.style.display = 'block';
-        this.container.appendChild(this.renderer.domElement);
+        this.renderer.domElement.style.position = 'relative';
+        this.renderer.domElement.style.zIndex = '2';
 
         // 3-point studio lighting
         const hemi = new THREE.HemisphereLight(0xfff4e6, 0x2a2f45, 0.92);
@@ -565,6 +576,12 @@
 
         this.rig = buildTeacherRig(THREE, this.gender);
         this.scene.add(this.rig.root);
+
+        // Render first frame BEFORE replacing the fallback <img>
+        this.renderer.render(this.scene, this.camera);
+        const fallbackImg = this.container.querySelector('.lp-ai-teacher-img');
+        if (fallbackImg) fallbackImg.style.display = 'none';
+        this.container.appendChild(this.renderer.domElement);
 
         this.resizeObserver = new ResizeObserver(() => this.handleResize());
         this.resizeObserver.observe(this.container);

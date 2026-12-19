@@ -44,7 +44,10 @@
     audioStream: null,
     avatar3d: null,
     activeAudio: null,
+    player: null,
     audioCtx: null,
+    analyser: null,
+    analyserSrcConnected: false,
     lipSyncRaf: null,
     ttsReqId: 0,
     imageBase64: '',
@@ -74,6 +77,8 @@
     return { name: 'Anna', img: '/assets/teacher_female.jpg' };
   }
 
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
   function ensureAudioCtx() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
@@ -82,6 +87,29 @@
       state.audioCtx.resume().catch(() => {});
     }
     return state.audioCtx;
+  }
+
+  function unlockAudioPlayback() {
+    ensureAudioCtx();
+    if (!state.player) {
+      state.player = new Audio();
+      state.player.preload = 'auto';
+    }
+    try {
+      if (!state.player.src || state.player.paused) {
+        state.player.src = SILENT_WAV;
+        state.player.volume = 0;
+        const p = state.player.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } catch (e) {}
+    if ('speechSynthesis' in window) {
+      try {
+        const unlock = new SpeechSynthesisUtterance('');
+        unlock.volume = 0;
+        window.speechSynthesis.speak(unlock);
+      } catch (e) {}
+    }
   }
 
   function loadAvatarScript() {
@@ -102,10 +130,16 @@
   }
 
   async function mountAvatar3D() {
+    if (!state.open || state.mode !== 'speaking') return;
     const wrap = document.getElementById('lp-ai-teacher-canvas-wrap');
-    if (!wrap || state.avatar3d) return;
+    if (!wrap) return;
+    if (state.avatar3d) {
+      state.avatar3d.handleResize();
+      state.avatar3d.triggerWave();
+      return;
+    }
     const mod = await loadAvatarScript();
-    if (!mod || state.avatar3d) return;
+    if (!mod || state.avatar3d || state.mode !== 'speaking') return;
     state.avatar3d = mod.mount(wrap, state.teacher);
     if (state.avatar3d) {
       state.avatar3d.setStatus(state.voiceStatus);
@@ -207,13 +241,20 @@
       cancelAnimationFrame(state.lipSyncRaf);
       state.lipSyncRaf = null;
     }
-    if (state.activeAudio) {
+    const audio = state.player || state.activeAudio;
+    if (audio) {
       try {
-        state.activeAudio.pause();
-        if (state.activeAudio._blobUrl) URL.revokeObjectURL(state.activeAudio._blobUrl);
+        audio.onplay = null;
+        audio.onended = null;
+        audio.onerror = null;
+        audio.pause();
+        if (audio._blobUrl) {
+          URL.revokeObjectURL(audio._blobUrl);
+          audio._blobUrl = '';
+        }
       } catch (e) {}
-      state.activeAudio = null;
     }
+    state.activeAudio = null;
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
@@ -302,25 +343,38 @@
       if (!blob || blob.size < 200) throw new Error('Empty TTS audio');
 
       const blobUrl = URL.createObjectURL(blob);
-      const audio = new Audio(blobUrl);
+      if (!state.player) {
+        state.player = new Audio();
+        state.player.preload = 'auto';
+      }
+      const audio = state.player;
+      if (audio._blobUrl) {
+        try { URL.revokeObjectURL(audio._blobUrl); } catch (e) {}
+      }
       audio._blobUrl = blobUrl;
+      audio.volume = 1;
+      audio.src = blobUrl;
       state.activeAudio = audio;
 
-      // Connect Web Audio AnalyserNode for real-time audio-driven lip-sync
-      let analyser = null;
+      // Connect Web Audio AnalyserNode once per reusable Audio element
       let dataArray = null;
       try {
         const ctx = ensureAudioCtx();
         if (ctx) {
-          const src = ctx.createMediaElementSource(audio);
-          analyser = ctx.createAnalyser();
-          analyser.fftSize = 256;
-          src.connect(analyser);
-          analyser.connect(ctx.destination);
-          dataArray = new Uint8Array(analyser.frequencyBinCount);
+          if (!state.analyserSrcConnected) {
+            const src = ctx.createMediaElementSource(audio);
+            state.analyser = ctx.createAnalyser();
+            state.analyser.fftSize = 256;
+            src.connect(state.analyser);
+            state.analyser.connect(ctx.destination);
+            state.analyserSrcConnected = true;
+          }
+          if (state.analyser) {
+            dataArray = new Uint8Array(state.analyser.frequencyBinCount);
+          }
         }
       } catch (e) {
-        analyser = null;
+        state.analyser = null;
       }
 
       const cleanup = () => {
@@ -332,6 +386,7 @@
         }
         if (state.avatar3d) state.avatar3d.setMouthOpen(0);
         try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+        audio._blobUrl = '';
         if (state.activeAudio === audio) state.activeAudio = null;
         if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
       };
@@ -341,10 +396,10 @@
         state.speakingNow = true;
         if (onVoiceState) setVoiceStatus('speaking');
 
-        if (analyser && dataArray) {
+        if (state.analyser && dataArray) {
           const tick = () => {
             if (!state.speakingNow || reqId !== state.ttsReqId) return;
-            analyser.getByteTimeDomainData(dataArray);
+            state.analyser.getByteTimeDomainData(dataArray);
             let sum = 0;
             for (let i = 0; i < dataArray.length; i++) {
               const v = (dataArray[i] - 128) / 128;
@@ -493,9 +548,6 @@
         <button type="button" class="lp-ai-icon-btn" id="lp-ai-attach" title="Attach screenshot" aria-label="Attach screenshot">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         </button>
-        <button type="button" class="lp-ai-icon-btn lp-ai-mic-btn" id="lp-ai-mic" title="Speak (de-DE / en)" aria-label="Voice input">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-        </button>
         <input type="text" class="lp-ai-input" id="lp-ai-input" placeholder="Ask a doubt..." />
         <button type="button" class="lp-ai-send-btn" id="lp-ai-send">Send</button>
       </div>
@@ -509,8 +561,9 @@
       panel.classList.toggle('open', state.open);
       if (state.open) {
         renderAll();
-        mountAvatar3D();
-        if (state.avatar3d) state.avatar3d.triggerWave();
+        if (state.mode === 'speaking') {
+          requestAnimationFrame(() => mountAvatar3D());
+        }
         const inp = document.getElementById('lp-ai-input');
         if (inp) setTimeout(() => inp.focus(), 80);
       }
@@ -532,8 +585,7 @@
         state.mode = tab.getAttribute('data-mode');
         renderAll();
         if (state.mode === 'speaking') {
-          mountAvatar3D();
-          if (state.avatar3d) state.avatar3d.triggerWave();
+          requestAnimationFrame(() => mountAvatar3D());
         }
       });
     });
@@ -569,6 +621,7 @@
     });
 
     document.getElementById('lp-ai-drill-listen').addEventListener('click', () => {
+      unlockAudioPlayback();
       speakGerman(DRILL_PHRASES[state.drillIndex]);
     });
 
@@ -610,23 +663,13 @@
       }
     });
 
-    document.getElementById('lp-ai-mic').addEventListener('click', toggleMic);
     document.getElementById('lp-ai-orb-btn').addEventListener('click', () => {
-      ensureAudioCtx();
-      // Warm up speechSynthesis inside the user tap gesture (fixes iOS Safari / mobile silent TTS)
-      if ('speechSynthesis' in window) {
-        try {
-          if (state.speakingNow) window.speechSynthesis.cancel();
-          const unlock = new SpeechSynthesisUtterance('');
-          unlock.volume = 0;
-          window.speechSynthesis.speak(unlock);
-        } catch (e) {}
-      }
+      unlockAudioPlayback();
       stopSpeaking();
       toggleMic();
     });
     document.getElementById('lp-ai-voice-replay').addEventListener('click', () => {
-      ensureAudioCtx();
+      unlockAudioPlayback();
       if (state.lastDe) speakGerman(state.lastDe, true);
     });
     document.getElementById('lp-ai-voice-stop').addEventListener('click', () => {
