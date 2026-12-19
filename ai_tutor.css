@@ -245,6 +245,62 @@
   color: #e4e4e7;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-bottom-left-radius: 4px;
+  white-space: normal;
+}
+
+.lp-ai-msg.model .lp-ai-p {
+  margin: 0 0 8px 0;
+}
+
+.lp-ai-msg.model .lp-ai-p:last-child {
+  margin-bottom: 0;
+}
+
+.lp-ai-msg.model .lp-ai-h {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 10px 0 5px 0;
+  line-height: 1.35;
+}
+
+.lp-ai-msg.model .lp-ai-h:first-child {
+  margin-top: 0;
+}
+
+.lp-ai-msg.model .lp-ai-hr {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 10px 0;
+}
+
+.lp-ai-msg.model .lp-ai-list {
+  margin: 4px 0 8px 0;
+  padding-left: 18px;
+}
+
+.lp-ai-msg.model .lp-ai-list li {
+  margin-bottom: 4px;
+}
+
+.lp-ai-msg.model strong {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.lp-ai-msg.model em {
+  color: #d4d4d8;
+  font-style: italic;
+}
+
+.lp-ai-msg.model .lp-ai-code {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.8px;
+  color: #ffffff;
 }
 
 .lp-ai-msg-actions {

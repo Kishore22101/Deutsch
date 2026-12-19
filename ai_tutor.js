@@ -44,8 +44,11 @@
   function speakGerman(text) {
     if (!('speechSynthesis' in window) || !text) return;
     window.speechSynthesis.cancel();
-    // Strip [Tip: ...] from spoken German so only German is spoken
-    const spoken = String(text).replace(/\[Tip:[\s\S]*?\]/gi, '').trim();
+    // Strip [Tip: ...] and markdown syntax from spoken German
+    const spoken = String(text)
+      .replace(/\[Tip:[\s\S]*?\]/gi, '')
+      .replace(/[#*_`>~]+/g, '')
+      .trim();
     if (!spoken) return;
     const utter = new SpeechSynthesisUtterance(spoken);
     utter.lang = 'de-DE';
@@ -422,6 +425,70 @@
     if (nameEl) nameEl.textContent = `Attached: ${state.imageName}`;
   }
 
+  function formatInlineMd(escaped) {
+    return escaped
+      .replace(/`([^`]+)`/g, '<code class="lp-ai-code">$1</code>')
+      .replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+  }
+
+  function formatMarkdown(raw) {
+    const lines = escapeHtml(raw).split(/\r?\n/);
+    const out = [];
+    let listType = null; // 'ul' | 'ol'
+
+    const closeList = () => {
+      if (listType) {
+        out.push(`</${listType}>`);
+        listType = null;
+      }
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) {
+        closeList();
+        continue;
+      }
+      if (/^---+$/.test(line) || /^\*\*\*+$/.test(line)) {
+        closeList();
+        out.push('<hr class="lp-ai-hr" />');
+        continue;
+      }
+      const hMatch = line.match(/^#{1,4}\s+(.+)$/);
+      if (hMatch) {
+        closeList();
+        out.push(`<div class="lp-ai-h">${formatInlineMd(hMatch[1])}</div>`);
+        continue;
+      }
+      const ulMatch = line.match(/^[-*•]\s+(.+)$/);
+      if (ulMatch) {
+        if (listType !== 'ul') {
+          closeList();
+          out.push('<ul class="lp-ai-list">');
+          listType = 'ul';
+        }
+        out.push(`<li>${formatInlineMd(ulMatch[1])}</li>`);
+        continue;
+      }
+      const olMatch = line.match(/^\d+[.)]\s+(.+)$/);
+      if (olMatch) {
+        if (listType !== 'ol') {
+          closeList();
+          out.push('<ol class="lp-ai-list">');
+          listType = 'ol';
+        }
+        out.push(`<li>${formatInlineMd(olMatch[1])}</li>`);
+        continue;
+      }
+      closeList();
+      out.push(`<p class="lp-ai-p">${formatInlineMd(line)}</p>`);
+    }
+    closeList();
+    return out.join('');
+  }
+
   function renderMessages() {
     const box = document.getElementById('lp-ai-messages');
     if (!box) return;
@@ -432,7 +499,11 @@
     items.forEach(msg => {
       const div = document.createElement('div');
       div.className = `lp-ai-msg ${msg.role === 'user' ? 'user' : 'model'}`;
-      div.textContent = msg.text;
+      if (msg.role === 'model' && !msg.isWelcome) {
+        div.innerHTML = formatMarkdown(msg.text);
+      } else {
+        div.textContent = msg.text;
+      }
 
       if (msg.role === 'model' && !msg.isWelcome && (state.mode === 'german' || state.mode === 'speaking')) {
         const actions = document.createElement('div');
