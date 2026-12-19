@@ -282,7 +282,7 @@
       return;
     }
     const rec = new SpeechRec();
-    rec.lang = (state.mode === 'speaking' || state.mode === 'german') ? 'de-DE' : 'en-IN';
+    rec.lang = state.mode === 'speaking' ? 'de-DE' : 'en-IN';
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     state.recognition = rec;
@@ -365,7 +365,7 @@
               reader.onerror = reject;
               reader.readAsDataURL(blob);
             });
-            const lang = (state.mode === 'speaking' || state.mode === 'german') ? 'de' : 'en';
+            const lang = state.mode === 'speaking' ? 'de' : 'en';
             const r = await fetch('/api/transcribe', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
