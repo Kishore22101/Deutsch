@@ -45,9 +45,6 @@
     avatar3d: null,
     activeAudio: null,
     player: null,
-    audioCtx: null,
-    analyser: null,
-    analyserSrcConnected: false,
     lipSyncRaf: null,
     ttsReqId: 0,
     imageBase64: '',
@@ -79,18 +76,15 @@
 
   const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
-  function ensureAudioCtx() {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    if (!state.audioCtx) state.audioCtx = new Ctx();
-    if (state.audioCtx.state === 'suspended') {
-      state.audioCtx.resume().catch(() => {});
-    }
-    return state.audioCtx;
-  }
+  // Preload both teacher portraits for instant switching
+  (function preloadTeachers() {
+    ['/assets/teacher_female.jpg', '/assets/teacher_male.jpg'].forEach(src => {
+      const im = new Image();
+      im.src = src;
+    });
+  })();
 
   function unlockAudioPlayback() {
-    ensureAudioCtx();
     if (!state.player) {
       state.player = new Audio();
       state.player.preload = 'auto';
@@ -368,27 +362,6 @@
       audio.src = blobUrl;
       state.activeAudio = audio;
 
-      // Connect Web Audio AnalyserNode once per reusable Audio element
-      let dataArray = null;
-      try {
-        const ctx = ensureAudioCtx();
-        if (ctx) {
-          if (!state.analyserSrcConnected) {
-            const src = ctx.createMediaElementSource(audio);
-            state.analyser = ctx.createAnalyser();
-            state.analyser.fftSize = 256;
-            src.connect(state.analyser);
-            state.analyser.connect(ctx.destination);
-            state.analyserSrcConnected = true;
-          }
-          if (state.analyser) {
-            dataArray = new Uint8Array(state.analyser.frequencyBinCount);
-          }
-        }
-      } catch (e) {
-        state.analyser = null;
-      }
-
       const cleanup = () => {
         if (reqId !== state.ttsReqId) return;
         state.speakingNow = false;
@@ -407,25 +380,7 @@
         if (reqId !== state.ttsReqId) return;
         state.speakingNow = true;
         if (onVoiceState) setVoiceStatus('speaking');
-
-        if (state.analyser && dataArray) {
-          const tick = () => {
-            if (!state.speakingNow || reqId !== state.ttsReqId) return;
-            state.analyser.getByteTimeDomainData(dataArray);
-            let sum = 0;
-            for (let i = 0; i < dataArray.length; i++) {
-              const v = (dataArray[i] - 128) / 128;
-              sum += v * v;
-            }
-            const rms = Math.sqrt(sum / dataArray.length);
-            const mouth = Math.min(1, Math.max(0, (rms - 0.012) * 5.8));
-            if (state.avatar3d) state.avatar3d.setMouthOpen(mouth);
-            state.lipSyncRaf = requestAnimationFrame(tick);
-          };
-          state.lipSyncRaf = requestAnimationFrame(tick);
-        } else {
-          startFallbackLipSync();
-        }
+        startFallbackLipSync();
       };
 
       audio.onended = cleanup;
@@ -622,12 +577,22 @@
 
     panel.querySelectorAll('.lp-ai-teacher-opt').forEach(btn => {
       btn.addEventListener('click', () => {
+        unlockAudioPlayback();
         stopSpeaking();
         state.teacher = btn.getAttribute('data-teacher') === 'male' ? 'male' : 'female';
         try { localStorage.setItem('lp_ai_teacher', state.teacher); } catch (e) {}
         updateTeacherUI();
-    setVoiceStatus('idle');
-        setVoiceStatus('idle');
+        if (state.teacher === 'male') {
+          state.lastDe = 'Hallo! Ich bin Lukas, dein Deutschlehrer. Wie geht es dir heute?';
+          state.lastEn = 'Hello! I am Lukas, your German teacher. How are you today?';
+        } else {
+          state.lastDe = 'Hallo! Ich bin Anna, deine Deutschlehrerin. Wie geht es dir heute?';
+          state.lastEn = 'Hello! I am Anna, your German teacher. How are you today?';
+        }
+        state.lastTip = '';
+        state.lastYou = '';
+        renderVoiceCaptions();
+        speakGerman(state.lastDe, true);
       });
     });
     updateTeacherUI();
