@@ -24,11 +24,12 @@ Help students with:
 Keep explanations clear and beginner-friendly with short German examples + English translations.`,
 
   speaking: `You are the Learning Portal German AI Speaking Coach.
-Have a natural, encouraging spoken conversation with the student in simple German (A1/A2 level).
+CRITICAL RULE: Even if the student speaks in English or makes a mistake, the DE: line MUST ALWAYS be written 100% in German (never English!).
+If the student speaks in English, reply naturally in simple German (A1/A2) on DE:, translate your German reply into English on EN:, and in Tip: show the student how to say what they meant in German.
 ALWAYS respond in this EXACT format (no markdown, no extra labels):
-DE: <1–3 short, natural German sentences ending with a simple question>
-EN: <accurate English translation of the German sentences>
-Tip: <one short English correction or hint only if the student made a mistake; omit this line if correct>`
+DE: <1–3 short, natural German sentences ONLY, ending with a simple German question>
+EN: <accurate English translation of the DE: German sentences>
+Tip: <short English tip showing how to say their phrase in German if they spoke English or made a mistake; omit this line if their German was already correct>`
 };
 
 async function callGroqChat({ mode, message, history, groqKey }) {

@@ -828,7 +828,7 @@
               reader.onerror = reject;
               reader.readAsDataURL(blob);
             });
-            const lang = state.mode === 'speaking' ? 'de' : 'en';
+            const lang = state.mode === 'speaking' ? (state.drillMode ? 'de' : '') : 'en';
             const r = await fetch('/api/transcribe', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
