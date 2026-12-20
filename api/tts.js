@@ -50,11 +50,11 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Text is required.' });
     }
 
-    // Distinct natural voices: Kore (warm female) vs Orus (clear male)
-    const voiceName = gender === 'male' ? 'Orus' : 'Kore';
+    // Fixed, distinct voices: Kore (female - Anna) vs Fenrir (deep male - Lukas)
+    const voiceName = gender === 'male' ? 'Fenrir' : 'Kore';
     const promptText = slow
-      ? `Speak clearly and slowly in natural German: ${text}`
-      : `Speak naturally in friendly German: ${text}`;
+      ? `[slowly and clearly] ${text}`
+      : text;
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
 
@@ -64,6 +64,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         contents: [{ parts: [{ text: promptText }] }],
         generationConfig: {
+          temperature: 0.1,
           responseModalities: ['AUDIO'],
           speechConfig: {
             voiceConfig: {

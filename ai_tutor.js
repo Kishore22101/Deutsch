@@ -242,7 +242,7 @@
     const deVoice = pickGermanVoice();
     if (deVoice) utter.voice = deVoice;
     const hasMaleVoice = Boolean(deVoice && /stefan|markus|martin|conrad|killian|daniel|hans|yannick|male|herr|klaus|jonas|lukas|florian/i.test(deVoice.name));
-    utter.pitch = state.teacher === 'male' ? (hasMaleVoice ? 0.92 : 0.65) : 1.08;
+    utter.pitch = state.teacher === 'male' ? (hasMaleVoice ? 0.90 : 0.55) : 1.08;
     utter.onstart = () => {
       if (reqId !== state.ttsReqId) return;
       state.speakingNow = true;
@@ -280,7 +280,7 @@
       const cacheKey = `${state.teacher}:${state.slowSpeech ? '1' : '0'}:${spoken}`;
       let blob = ttsCache.get(cacheKey);
       if (!blob) {
-        const resp = await fetch('/api/tts', {
+        const fetchTts = () => fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -289,6 +289,12 @@
             slow: state.slowSpeech
           })
         });
+        let resp = await fetchTts();
+        if (!resp.ok && (resp.status === 429 || resp.status >= 500)) {
+          await new Promise(r => setTimeout(r, 450));
+          if (reqId !== state.ttsReqId) return;
+          resp = await fetchTts();
+        }
 
         if (reqId !== state.ttsReqId) return;
         if (!resp.ok) throw new Error('TTS HTTP ' + resp.status);
@@ -422,9 +428,9 @@
       </div>
 
       <div class="lp-ai-voice-stage" id="lp-ai-voice-stage">
-        <div class="lp-ai-teacher-switch" role="group" aria-label="Choose 3D teacher">
-          <button type="button" class="lp-ai-teacher-opt" data-teacher="female">Anna (Girl)</button>
-          <button type="button" class="lp-ai-teacher-opt" data-teacher="male">Lukas (Boy)</button>
+        <div class="lp-ai-teacher-switch" role="group" aria-label="Choose teacher">
+          <button type="button" class="lp-ai-teacher-opt" data-teacher="female">Anna</button>
+          <button type="button" class="lp-ai-teacher-opt" data-teacher="male">Lukas</button>
         </div>
 
         <div class="lp-ai-teacher-stage">
@@ -513,9 +519,20 @@
       btn.addEventListener('click', () => {
         unlockAudioPlayback();
         stopSpeaking();
-        state.teacher = btn.getAttribute('data-teacher') === 'male' ? 'male' : 'female';
+        const nextTeacher = btn.getAttribute('data-teacher') === 'male' ? 'male' : 'female';
+        const changed = nextTeacher !== state.teacher;
+        state.teacher = nextTeacher;
         try { localStorage.setItem('lp_ai_teacher', state.teacher); } catch (e) {}
         updateTeacherUI();
+        if (changed) {
+          const frame = document.getElementById('lp-ai-teacher-frame');
+          if (frame) {
+            frame.classList.remove('swapping');
+            void frame.offsetWidth;
+            frame.classList.add('swapping');
+            setTimeout(() => frame.classList.remove('swapping'), 450);
+          }
+        }
         if (state.teacher === 'male') {
           state.lastDe = 'Hallo! Ich bin Lukas, dein Deutschlehrer. Wie geht es dir heute?';
           state.lastEn = 'Hello! I am Lukas, your German teacher. How are you today?';
