@@ -70,16 +70,16 @@
     if (state.teacher === 'male') {
       return {
         name: 'Lukas',
-        idle: '/assets/lukas_idle.jpg',
-        speak: '/assets/lukas_speak.jpg',
-        think: '/assets/lukas_think.jpg'
+        idle: '/assets/lukas_idle.png',
+        speak: '/assets/lukas_speak.png',
+        think: '/assets/lukas_think.png'
       };
     }
     return {
       name: 'Anna',
-      idle: '/assets/anna_idle.jpg',
-      speak: '/assets/anna_speak.jpg',
-      think: '/assets/anna_think.jpg'
+      idle: '/assets/anna_idle.png',
+      speak: '/assets/anna_speak.png',
+      think: '/assets/anna_think.png'
     };
   }
 
@@ -88,8 +88,8 @@
   // Preload all Anna & Lukas action poses for zero-latency lip-sync & state transitions
   (function preloadTeachers() {
     [
-      '/assets/anna_idle.jpg', '/assets/anna_speak.jpg', '/assets/anna_think.jpg',
-      '/assets/lukas_idle.jpg', '/assets/lukas_speak.jpg', '/assets/lukas_think.jpg'
+      '/assets/anna_idle.png', '/assets/anna_speak.png', '/assets/anna_think.png',
+      '/assets/lukas_idle.png', '/assets/lukas_speak.png', '/assets/lukas_think.png'
     ].forEach(src => {
       const im = new Image();
       im.src = src;
@@ -479,9 +479,9 @@
           <div class="lp-ai-teacher-aura" id="lp-ai-teacher-aura">
             <div class="lp-ai-teacher-frame" id="lp-ai-teacher-frame">
               <div class="lp-ai-teacher-canvas-wrap" id="lp-ai-teacher-canvas-wrap">
-                <img class="lp-ai-teacher-img pose-idle" id="lp-ai-teacher-img" src="/assets/anna_idle.jpg" alt="Anna" />
-                <img class="lp-ai-teacher-img pose-speak" id="lp-ai-teacher-img-speak" src="/assets/anna_speak.jpg" alt="Anna speaking" />
-                <img class="lp-ai-teacher-img pose-think" id="lp-ai-teacher-img-think" src="/assets/anna_think.jpg" alt="Anna thinking" />
+                <img class="lp-ai-teacher-img pose-idle" id="lp-ai-teacher-img" src="/assets/anna_idle.png" alt="Anna" />
+                <img class="lp-ai-teacher-img pose-speak" id="lp-ai-teacher-img-speak" src="/assets/anna_speak.png" alt="Anna speaking" />
+                <img class="lp-ai-teacher-img pose-think" id="lp-ai-teacher-img-think" src="/assets/anna_think.png" alt="Anna thinking" />
               </div>
               <svg class="lp-ai-gesture-spark" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
                 <line x1="6" y1="16" x2="13" y2="14" />
