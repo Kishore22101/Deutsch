@@ -521,7 +521,7 @@
 .lp-ai-teacher-aura {
   position: relative;
   width: 284px;
-  height: 176px;
+  height: 196px;
   border-radius: 20px;
   display: flex;
   align-items: center;
@@ -561,11 +561,11 @@
 
 .lp-ai-teacher-frame {
   width: 276px;
-  height: 168px;
+  height: 188px;
   border-radius: 18px;
   overflow: hidden;
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  background: #141418;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: #12141e;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), 0 0 24px rgba(255, 255, 255, 0.06);
   position: relative;
   transform-style: preserve-3d;
@@ -607,13 +607,53 @@
 }
 
 .lp-ai-teacher-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center 16%;
   display: block;
   transform-origin: center 55%;
-  transition: transform 0.14s ease-out;
+  transition: opacity 0.14s ease, transform 0.12s ease-out;
+}
+
+.lp-ai-teacher-img.pose-speak,
+.lp-ai-teacher-img.pose-think {
+  opacity: 0;
+}
+
+.lp-ai-teacher-frame.thinking .lp-ai-teacher-img.pose-think {
+  opacity: 1;
+}
+
+.lp-ai-teacher-frame.thinking .lp-ai-teacher-img.pose-idle {
+  opacity: 0;
+}
+
+.lp-ai-gesture-spark {
+  position: absolute;
+  left: 14px;
+  top: 46%;
+  width: 26px;
+  height: 26px;
+  color: rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transform: scale(0.7);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.lp-ai-teacher-frame.speaking .lp-ai-gesture-spark {
+  opacity: 1;
+  transform: scale(1);
+  animation: lpGestureSpark 0.9s ease-in-out infinite;
+}
+
+@keyframes lpGestureSpark {
+  0%, 100% { transform: scale(0.92) rotate(-4deg); opacity: 0.75; }
+  50% { transform: scale(1.1) rotate(6deg); opacity: 1; }
 }
 
 .lp-ai-teacher-frame.speaking .lp-ai-teacher-img {

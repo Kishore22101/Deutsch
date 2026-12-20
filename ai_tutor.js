@@ -68,16 +68,29 @@
 
   function getTeacherMeta() {
     if (state.teacher === 'male') {
-      return { name: 'Lukas', img: '/assets/teacher_male.jpg' };
+      return {
+        name: 'Lukas',
+        idle: '/assets/lukas_idle.jpg',
+        speak: '/assets/lukas_speak.jpg',
+        think: '/assets/lukas_think.jpg'
+      };
     }
-    return { name: 'Anna', img: '/assets/teacher_female.jpg' };
+    return {
+      name: 'Anna',
+      idle: '/assets/anna_idle.jpg',
+      speak: '/assets/anna_speak.jpg',
+      think: '/assets/anna_think.jpg'
+    };
   }
 
   const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
-  // Preload both teacher portraits for instant switching
+  // Preload all Anna & Lukas action poses for zero-latency lip-sync & state transitions
   (function preloadTeachers() {
-    ['/assets/teacher_female.jpg', '/assets/teacher_male.jpg'].forEach(src => {
+    [
+      '/assets/anna_idle.jpg', '/assets/anna_speak.jpg', '/assets/anna_think.jpg',
+      '/assets/lukas_idle.jpg', '/assets/lukas_speak.jpg', '/assets/lukas_think.jpg'
+    ].forEach(src => {
       const im = new Image();
       im.src = src;
     });
@@ -107,14 +120,21 @@
 
   function updateTeacherUI() {
     const meta = getTeacherMeta();
-    const imgEl = document.getElementById('lp-ai-teacher-img');
-    if (imgEl) {
-      imgEl.style.display = 'block';
-      if (imgEl.getAttribute('src') !== meta.img) {
-        imgEl.setAttribute('src', meta.img);
-        imgEl.setAttribute('alt', meta.name);
+    const poses = [
+      { id: 'lp-ai-teacher-img', src: meta.idle },
+      { id: 'lp-ai-teacher-img-speak', src: meta.speak },
+      { id: 'lp-ai-teacher-img-think', src: meta.think }
+    ];
+    poses.forEach(({ id, src }) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.display = 'block';
+        if (el.getAttribute('src') !== src) {
+          el.setAttribute('src', src);
+          el.setAttribute('alt', meta.name);
+        }
       }
-    }
+    });
     document.querySelectorAll('.lp-ai-teacher-opt').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-teacher') === state.teacher);
     });
@@ -192,6 +212,13 @@
     }
   }
 
+  function resetPoseAnim() {
+    const speakEl = document.getElementById('lp-ai-teacher-img-speak');
+    const wrapEl = document.getElementById('lp-ai-teacher-canvas-wrap');
+    if (speakEl) speakEl.style.opacity = '';
+    if (wrapEl) wrapEl.style.transform = '';
+  }
+
   function stopSpeaking() {
     state.ttsReqId++;
     state.speakingNow = false;
@@ -199,6 +226,7 @@
       cancelAnimationFrame(state.lipSyncRaf);
       state.lipSyncRaf = null;
     }
+    resetPoseAnim();
     const audio = state.player || state.activeAudio;
     if (audio) {
       try {
@@ -220,8 +248,22 @@
 
   function startFallbackLipSync() {
     if (state.lipSyncRaf) cancelAnimationFrame(state.lipSyncRaf);
+    const speakEl = document.getElementById('lp-ai-teacher-img-speak');
+    const wrapEl = document.getElementById('lp-ai-teacher-canvas-wrap');
     const loop = () => {
-      if (!state.speakingNow) return;
+      if (!state.speakingNow) {
+        resetPoseAnim();
+        return;
+      }
+      const t = performance.now() / 1000;
+      // Natural syllable lip movement + gentle head/hand motion
+      const pulse = Math.abs(Math.sin(t * 9.5)) * 0.65 + Math.abs(Math.sin(t * 4.2)) * 0.35;
+      if (speakEl) speakEl.style.opacity = (0.35 + pulse * 0.65).toFixed(2);
+      if (wrapEl) {
+        const ty = (-pulse * 2.2).toFixed(1);
+        const rot = (Math.sin(t * 3.1) * 1.1).toFixed(2);
+        wrapEl.style.transform = `translateY(${ty}px) rotate(${rot}deg) scale(1.02)`;
+      }
       state.lipSyncRaf = requestAnimationFrame(loop);
     };
     state.lipSyncRaf = requestAnimationFrame(loop);
@@ -437,8 +479,15 @@
           <div class="lp-ai-teacher-aura" id="lp-ai-teacher-aura">
             <div class="lp-ai-teacher-frame" id="lp-ai-teacher-frame">
               <div class="lp-ai-teacher-canvas-wrap" id="lp-ai-teacher-canvas-wrap">
-                <img class="lp-ai-teacher-img" id="lp-ai-teacher-img" src="/assets/teacher_female.jpg" alt="Anna" />
+                <img class="lp-ai-teacher-img pose-idle" id="lp-ai-teacher-img" src="/assets/anna_idle.jpg" alt="Anna" />
+                <img class="lp-ai-teacher-img pose-speak" id="lp-ai-teacher-img-speak" src="/assets/anna_speak.jpg" alt="Anna speaking" />
+                <img class="lp-ai-teacher-img pose-think" id="lp-ai-teacher-img-think" src="/assets/anna_think.jpg" alt="Anna thinking" />
               </div>
+              <svg class="lp-ai-gesture-spark" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                <line x1="6" y1="16" x2="13" y2="14" />
+                <line x1="8" y1="9" x2="15" y2="11" />
+                <line x1="14" y1="4" x2="18" y2="9" />
+              </svg>
               <div class="lp-ai-voice-bars" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span>
               </div>
