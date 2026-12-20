@@ -42,7 +42,6 @@
     mediaRecorder: null,
     audioChunks: [],
     audioStream: null,
-    avatar3d: null,
     activeAudio: null,
     player: null,
     lipSyncRaf: null,
@@ -106,49 +105,15 @@
     }
   }
 
-  function loadAvatarScript() {
-    if (window.LPAvatar3D) return Promise.resolve(window.LPAvatar3D);
-    return new Promise((resolve) => {
-      const existing = document.querySelector('script[src="/ai_avatar_3d.js"], script[src="ai_avatar_3d.js"]');
-      if (existing) {
-        existing.addEventListener('load', () => resolve(window.LPAvatar3D || null));
-        return;
-      }
-      const s = document.createElement('script');
-      s.src = '/ai_avatar_3d.js';
-      s.async = true;
-      s.onload = () => resolve(window.LPAvatar3D || null);
-      s.onerror = () => resolve(null);
-      document.head.appendChild(s);
-    });
-  }
-
-  async function mountAvatar3D() {
-    if (!state.open || state.mode !== 'speaking') return;
-    const wrap = document.getElementById('lp-ai-teacher-canvas-wrap');
-    if (!wrap) return;
-    if (state.avatar3d) {
-      state.avatar3d.handleResize();
-      state.avatar3d.triggerWave();
-      return;
-    }
-    const mod = await loadAvatarScript();
-    if (!mod || state.avatar3d || state.mode !== 'speaking') return;
-    state.avatar3d = mod.mount(wrap, state.teacher);
-    if (state.avatar3d) {
-      state.avatar3d.setStatus(state.voiceStatus);
-    }
-  }
-
   function updateTeacherUI() {
     const meta = getTeacherMeta();
     const imgEl = document.getElementById('lp-ai-teacher-img');
-    if (imgEl && imgEl.getAttribute('src') !== meta.img) {
-      imgEl.setAttribute('src', meta.img);
-      imgEl.setAttribute('alt', meta.name);
-    }
-    if (state.avatar3d) {
-      state.avatar3d.setGender(state.teacher);
+    if (imgEl) {
+      imgEl.style.display = 'block';
+      if (imgEl.getAttribute('src') !== meta.img) {
+        imgEl.setAttribute('src', meta.img);
+        imgEl.setAttribute('alt', meta.name);
+      }
     }
     document.querySelectorAll('.lp-ai-teacher-opt').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-teacher') === state.teacher);
@@ -169,7 +134,6 @@
 
   function setVoiceStatus(status) {
     state.voiceStatus = status;
-    if (state.avatar3d) state.avatar3d.setStatus(status);
     const aura = document.getElementById('lp-ai-teacher-aura');
     const frame = document.getElementById('lp-ai-teacher-frame');
     const orb = document.getElementById('lp-ai-orb-btn');
@@ -252,19 +216,12 @@
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
-    if (state.avatar3d) state.avatar3d.setMouthOpen(0);
   }
 
   function startFallbackLipSync() {
     if (state.lipSyncRaf) cancelAnimationFrame(state.lipSyncRaf);
     const loop = () => {
-      if (!state.speakingNow) {
-        if (state.avatar3d) state.avatar3d.setMouthOpen(0);
-        return;
-      }
-      const t = performance.now() / 1000;
-      const env = Math.max(0.08, Math.abs(Math.sin(t * 11.5)) * 0.65 + Math.abs(Math.sin(t * 5.2)) * 0.35);
-      if (state.avatar3d) state.avatar3d.setMouthOpen(env);
+      if (!state.speakingNow) return;
       state.lipSyncRaf = requestAnimationFrame(loop);
     };
     state.lipSyncRaf = requestAnimationFrame(loop);
@@ -295,13 +252,11 @@
     utter.onend = () => {
       if (reqId !== state.ttsReqId) return;
       state.speakingNow = false;
-      if (state.avatar3d) state.avatar3d.setMouthOpen(0);
       if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
     };
     utter.onerror = () => {
       if (reqId !== state.ttsReqId) return;
       state.speakingNow = false;
-      if (state.avatar3d) state.avatar3d.setMouthOpen(0);
       if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
     };
     window.speechSynthesis.speak(utter);
@@ -369,7 +324,6 @@
           cancelAnimationFrame(state.lipSyncRaf);
           state.lipSyncRaf = null;
         }
-        if (state.avatar3d) state.avatar3d.setMouthOpen(0);
         try { URL.revokeObjectURL(blobUrl); } catch (e) {}
         audio._blobUrl = '';
         if (state.activeAudio === audio) state.activeAudio = null;
@@ -409,29 +363,19 @@
   function buildWidget() {
     if (document.getElementById('lp-ai-panel')) return;
 
-    const pageRoot = document.getElementById('lp-ai-page-root');
-    const isFullPage = Boolean(pageRoot);
-    if (isFullPage) {
-      const qp = new URLSearchParams(window.location.search).get('mode');
-      state.mode = (qp === 'dmat' || qp === 'german' || qp === 'speaking') ? qp : 'speaking';
-      state.open = true;
-    }
-
-    const fab = isFullPage ? null : document.createElement('button');
-    if (fab) {
-      fab.id = 'lp-ai-fab';
-      fab.type = 'button';
-      fab.className = 'lp-ai-fab';
-      fab.setAttribute('aria-label', 'Open AI Tutor');
-      fab.innerHTML = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>AI Tutor</span>
-      `;
-    }
+    const fab = document.createElement('button');
+    fab.id = 'lp-ai-fab';
+    fab.type = 'button';
+    fab.className = 'lp-ai-fab';
+    fab.setAttribute('aria-label', 'Open AI Tutor');
+    fab.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>AI Tutor</span>
+    `;
 
     const panel = document.createElement('div');
     panel.id = 'lp-ai-panel';
-    panel.className = isFullPage ? 'lp-ai-panel lp-ai-page-mode open' : 'lp-ai-panel';
+    panel.className = 'lp-ai-panel';
     panel.innerHTML = `
       <div class="lp-ai-header">
         <div class="lp-ai-brand">
@@ -444,13 +388,12 @@
           </div>
         </div>
         <div class="lp-ai-header-actions">
-          ${isFullPage ? '' : '<a class="lp-ai-fullpage-link" href="/ai">Full Page</a>'}
           <button type="button" class="lp-ai-icon-btn" id="lp-ai-clear" title="Clear chat" aria-label="Clear chat">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
           </button>
-          ${isFullPage ? '' : `<button type="button" class="lp-ai-icon-btn" id="lp-ai-close" title="Close" aria-label="Close">
+          <button type="button" class="lp-ai-icon-btn" id="lp-ai-close" title="Close" aria-label="Close">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>`}
+          </button>
         </div>
       </div>
 
@@ -531,34 +474,28 @@
       </div>
     `;
 
-    if (isFullPage) {
-      pageRoot.appendChild(panel);
-    } else {
-      document.body.appendChild(fab);
-      document.body.appendChild(panel);
+    document.body.appendChild(fab);
+    document.body.appendChild(panel);
 
-      fab.addEventListener('click', () => {
-        state.open = !state.open;
-        panel.classList.toggle('open', state.open);
-        if (state.open) {
-          renderAll();
-          if (state.mode === 'speaking') {
-            requestAnimationFrame(() => mountAvatar3D());
-          }
-          const inp = document.getElementById('lp-ai-input');
-          if (inp) setTimeout(() => inp.focus(), 80);
-        }
-      });
-
-      const closeBtn = document.getElementById('lp-ai-close');
-      if (closeBtn) {
-        closeBtn.addEventListener('click', () => {
-          state.open = false;
-          panel.classList.remove('open');
-          stopSpeaking();
-        });
+    fab.addEventListener('click', () => {
+      state.open = !state.open;
+      panel.classList.toggle('open', state.open);
+      fab.classList.toggle('open', state.open);
+      if (state.open) {
+        renderAll();
+        const inp = document.getElementById('lp-ai-input');
+        if (inp) setTimeout(() => inp.focus(), 80);
+      } else {
+        stopSpeaking();
       }
-    }
+    });
+
+    document.getElementById('lp-ai-close').addEventListener('click', () => {
+      state.open = false;
+      panel.classList.remove('open');
+      fab.classList.remove('open');
+      stopSpeaking();
+    });
 
     document.getElementById('lp-ai-clear').addEventListener('click', () => {
       state.histories[state.mode] = [];
@@ -569,9 +506,6 @@
       tab.addEventListener('click', () => {
         state.mode = tab.getAttribute('data-mode');
         renderAll();
-        if (state.mode === 'speaking') {
-          requestAnimationFrame(() => mountAvatar3D());
-        }
       });
     });
 
@@ -680,9 +614,6 @@
       setVoiceStatus('idle');
     });
     renderAll();
-    if (isFullPage && state.mode === 'speaking') {
-      requestAnimationFrame(() => mountAvatar3D());
-    }
   }
 
   function evaluatePronunciation(spoken) {
@@ -982,7 +913,9 @@
     items.forEach(msg => {
       const div = document.createElement('div');
       div.className = `lp-ai-msg ${msg.role === 'user' ? 'user' : 'model'}`;
-      if (msg.role === 'model' && !msg.isWelcome) {
+      if (msg.isThinking) {
+        div.innerHTML = `<div class="lp-ai-typing-dots" aria-label="Thinking"><span></span><span></span><span></span></div>`;
+      } else if (msg.role === 'model' && !msg.isWelcome) {
         div.innerHTML = formatMarkdown(msg.text);
       } else {
         div.textContent = msg.text;
@@ -1050,7 +983,7 @@
     if (activeMode === 'speaking') {
       setVoiceStatus('thinking');
     } else {
-      state.histories[activeMode].push({ role: 'model', text: 'Thinking...', isWelcome: true });
+      state.histories[activeMode].push({ role: 'model', text: 'Thinking...', isWelcome: true, isThinking: true });
       renderMessages();
     }
 
