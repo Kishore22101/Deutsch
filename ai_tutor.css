@@ -64,11 +64,11 @@
   z-index: 9995;
   width: min(410px, calc(100vw - 24px));
   height: min(580px, calc(100vh - 104px));
-  background: #09090b;
+  background: linear-gradient(180deg, #0e0e12 0%, #09090b 100%);
   color: #f4f4f5;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 16px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+  border-radius: 20px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -90,9 +90,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 13px 16px;
-  background: #111114;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(17, 17, 21, 0.95) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .lp-ai-brand {
@@ -102,11 +102,12 @@
 }
 
 .lp-ai-brand-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -154,29 +155,38 @@
 .lp-ai-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  padding: 10px 12px;
-  background: #09090b;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 4px;
+  margin: 10px 12px 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #141418;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
 }
 
 .lp-ai-tab {
   padding: 7px 6px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
   color: #a1a1aa;
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   text-align: center;
+}
+
+.lp-ai-tab:hover:not(.active) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .lp-ai-tab.active {
   background: #ffffff;
   color: #09090b;
   border-color: #ffffff;
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.16);
 }
 
 .lp-ai-speaking-bar {
@@ -248,7 +258,8 @@
   padding: 14px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.04), transparent 55%);
   scrollbar-width: thin;
   scrollbar-color: #27272a transparent;
 }
@@ -294,18 +305,20 @@
 
 .lp-ai-msg.user {
   align-self: flex-end;
-  background: #ffffff;
+  background: linear-gradient(135deg, #ffffff 0%, #e4e4e7 100%);
   color: #09090b;
   font-weight: 600;
   border-bottom-right-radius: 4px;
+  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.08);
 }
 
 .lp-ai-msg.model {
   align-self: flex-start;
-  background: #141417;
+  background: linear-gradient(155deg, #18181d 0%, #111115 100%);
   color: #e4e4e7;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-bottom-left-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
   white-space: normal;
 }
 
@@ -407,26 +420,35 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 12px;
-  background: #111114;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 0 12px 12px;
+  padding: 5px 6px;
+  background: #141418;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lp-ai-input-row:focus-within {
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(255, 255, 255, 0.06);
 }
 
 .lp-ai-input {
   flex: 1;
   min-width: 0;
-  background: #09090b;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 10px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
   color: #ffffff;
-  padding: 9px 11px;
+  padding: 8px 8px;
   font-size: 12.8px;
   font-family: inherit;
   outline: none;
 }
 
-.lp-ai-input:focus {
-  border-color: rgba(255, 255, 255, 0.35);
+.lp-ai-input::placeholder {
+  color: #71717a;
 }
 
 .lp-ai-mic-btn.recording {
@@ -437,7 +459,7 @@
 }
 
 .lp-ai-send-btn {
-  padding: 9px 13px;
+  padding: 8px 14px;
   border-radius: 10px;
   background: #ffffff;
   color: #09090b;
@@ -445,6 +467,12 @@
   font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.lp-ai-send-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.18);
 }
 
 .lp-ai-send-btn:disabled {
@@ -710,11 +738,13 @@
 
 .lp-ai-voice-captions {
   width: 100%;
-  background: #141417;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(160deg, rgba(24, 24, 29, 0.92), rgba(16, 16, 20, 0.92));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
   padding: 12px 14px;
   text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
