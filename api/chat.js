@@ -133,20 +133,43 @@ async function ensureBilingualSpeaking(result, groqKey) {
   const raw = String((result && result.reply) || '').trim();
   const deMatch = raw.match(/DE:\s*([\s\S]*?)(?=\n\s*(?:EN:|Tip:)|$)/i);
   const enMatch = raw.match(/EN:\s*([\s\S]*?)(?=\n\s*Tip:|$)/i);
-  const hasBoth = Boolean(deMatch && deMatch[1].trim() && enMatch && enMatch[1].trim());
-  if (hasBoth && !looksEnglishOnly(deMatch[1])) {
+  const tipMatch = raw.match(/(?:Tip:|\[Tip:)\s*([\s\S]*?)(?:\]|$)/i);
+  const deText = deMatch ? deMatch[1].trim() : '';
+  const enText = enMatch ? enMatch[1].trim() : '';
+  const hasBoth = Boolean(deText && enText);
+  const sameText = deText && enText && deText.toLowerCase() === enText.toLowerCase();
+
+  if (hasBoth && !sameText && !looksEnglishOnly(deText)) {
     return result;
   }
   if (!groqKey) return result;
   try {
-    const fixed = await callGroqChat({
-      mode: 'speaking',
-      history: [],
-      groqKey,
-      message: `Convert this coach reply into strict bilingual format where DE: is 100% simple German and EN: is its English translation. Reply ONLY with DE: and EN: lines.\n\nOriginal reply: ${raw}`
+    const sourceEn = enText || deText || raw;
+    const model = process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${groqKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          {
+            role: 'system',
+            content: 'You are a strict German translator. Translate the given English text into natural simple German (A1/A2). Output ONLY:\nDE: <German translation>\nEN: <original English text>'
+          },
+          { role: 'user', content: sourceEn.slice(0, 1200) }
+        ],
+        temperature: 0.2,
+        max_tokens: 400
+      })
     });
-    if (fixed && fixed.reply && /DE:/i.test(fixed.reply) && /EN:/i.test(fixed.reply)) {
-      return { ...result, reply: fixed.reply };
+    const data = await r.json().catch(() => ({}));
+    const translated = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+    if (translated && /DE:/i.test(translated) && /EN:/i.test(translated)) {
+      const tipLine = tipMatch && tipMatch[1].trim() ? `\nTip: ${tipMatch[1].trim()}` : '';
+      return { ...result, reply: translated.trim() + tipLine };
     }
   } catch (e) {}
   return result;
