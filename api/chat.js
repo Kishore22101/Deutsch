@@ -42,7 +42,10 @@ async function callGroqChat({ mode, message, history, groqKey }) {
       content: String(item.text).slice(0, 2000)
     });
   });
-  messages.push({ role: 'user', content: message.slice(0, 3000) });
+  const userPrompt = mode === 'speaking'
+    ? `${message.slice(0, 2600)}\n\n[Format reminder: Output DE: <1-3 simple German sentences ONLY> and EN: <English translation>.]`
+    : message.slice(0, 3000);
+  messages.push({ role: 'user', content: userPrompt });
 
   const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
@@ -118,6 +121,37 @@ async function callGeminiChat({ mode, message, history, imageBase64, imageMime, 
   return { reply, model, provider: 'gemini' };
 }
 
+function looksEnglishOnly(text) {
+  const s = String(text || '').toLowerCase();
+  if (!s) return true;
+  if (/[äöüß]/i.test(s)) return false;
+  const deWords = /\b(ich|du|sie|er|es|wir|ihr|und|ist|sind|bin|bist|haben|habe|hast|hat|wie|was|wo|wer|warum|wann|nicht|ein|eine|einen|der|die|das|mit|für|auf|zu|in|am|im|aus|von|sehr|gut|danke|bitte|hallo|guten|heute|morgen|gerne|deutsch|sprich|kannst|möchte|will)\b/i;
+  return !deWords.test(s);
+}
+
+async function ensureBilingualSpeaking(result, groqKey) {
+  const raw = String((result && result.reply) || '').trim();
+  const deMatch = raw.match(/DE:\s*([\s\S]*?)(?=\n\s*(?:EN:|Tip:)|$)/i);
+  const enMatch = raw.match(/EN:\s*([\s\S]*?)(?=\n\s*Tip:|$)/i);
+  const hasBoth = Boolean(deMatch && deMatch[1].trim() && enMatch && enMatch[1].trim());
+  if (hasBoth && !looksEnglishOnly(deMatch[1])) {
+    return result;
+  }
+  if (!groqKey) return result;
+  try {
+    const fixed = await callGroqChat({
+      mode: 'speaking',
+      history: [],
+      groqKey,
+      message: `Convert this coach reply into strict bilingual format where DE: is 100% simple German and EN: is its English translation. Reply ONLY with DE: and EN: lines.\n\nOriginal reply: ${raw}`
+    });
+    if (fixed && fixed.reply && /DE:/i.test(fixed.reply) && /EN:/i.test(fixed.reply)) {
+      return { ...result, reply: fixed.reply };
+    }
+  } catch (e) {}
+  return result;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -148,7 +182,8 @@ module.exports = async function handler(req, res) {
     const preferGroq = !imageBase64 && !!groqKey && (mode === 'speaking' || !geminiKey);
     if (preferGroq) {
       try {
-        const result = await callGroqChat({ mode, message, history, groqKey });
+        let result = await callGroqChat({ mode, message, history, groqKey });
+        if (mode === 'speaking') result = await ensureBilingualSpeaking(result, groqKey);
         return res.status(200).json({ ...result, mode });
       } catch (groqErr) {
         if (!geminiKey) throw groqErr;
@@ -157,14 +192,16 @@ module.exports = async function handler(req, res) {
 
     if (geminiKey) {
       try {
-        const result = await callGeminiChat({ mode, message, history, imageBase64, imageMime, geminiKey });
+        let result = await callGeminiChat({ mode, message, history, imageBase64, imageMime, geminiKey });
+        if (mode === 'speaking') result = await ensureBilingualSpeaking(result, groqKey);
         return res.status(200).json({ ...result, mode });
       } catch (gemErr) {
         if (imageBase64 || !groqKey) throw gemErr;
       }
     }
 
-    const fallback = await callGroqChat({ mode, message, history, groqKey });
+    let fallback = await callGroqChat({ mode, message, history, groqKey });
+    if (mode === 'speaking') fallback = await ensureBilingualSpeaking(fallback, groqKey);
     return res.status(200).json({ ...fallback, mode });
   } catch (err) {
     const status = err && err.status === 429 ? 429 : 500;

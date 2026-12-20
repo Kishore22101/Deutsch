@@ -53,8 +53,8 @@ module.exports = async function handler(req, res) {
     // Fixed, distinct voices: Kore (female - Anna) vs Fenrir (deep male - Lukas)
     const voiceName = gender === 'male' ? 'Fenrir' : 'Kore';
     const promptText = slow
-      ? `[slowly and clearly] ${text}`
-      : text;
+      ? `Read aloud slowly in German: ${text}`
+      : `Read aloud in German: ${text}`;
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
 
