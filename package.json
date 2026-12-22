@@ -2,6 +2,12 @@
   "name": "learningsportal-dmat",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "for f in server.js api/*.js; do node --check \"$f\" || exit 1; done",
+    "lint": "for f in server.js api/*.js; do node --check \"$f\" || exit 1; done"
+  },
   "dependencies": {
     "nodemailer": "^6.9.16"
   }

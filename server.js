@@ -2701,11 +2701,13 @@ let localSubmissionsMemory = [
   }
 ];
 
+let localDeletedIds = [];
+
 const server = http.createServer((req, res) => {
   // CORS and Cache Headers
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Cache-Control', 'no-cache');
 
   if (req.method === 'OPTIONS') {
@@ -2714,18 +2716,37 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let parsedUrl = new URL(req.url, `http://${req.headers.host}`);
+  let parsedUrl = new URL(req.url, `http://${req.headers.host || `localhost:${PORT}`}`);
   let pathname = decodeURIComponent(parsedUrl.pathname);
 
   // Handle /api/submissions
   if (pathname === '/api/submissions') {
+    if (req.method === 'DELETE') {
+      const delId = parsedUrl.searchParams.get('id');
+      if (delId) {
+        localSubmissionsMemory = localSubmissionsMemory.filter(s => s.id !== delId);
+        if (!localDeletedIds.includes(delId)) localDeletedIds.push(delId);
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, deletedIds: localDeletedIds }));
+      return;
+    }
+
     if (req.method === 'POST') {
       let body = '';
       req.on('data', chunk => { body += chunk; });
       req.on('end', () => {
         try {
           const item = JSON.parse(body);
+          if (item && item.__delete__ && item.id) {
+            localSubmissionsMemory = localSubmissionsMemory.filter(s => s.id !== item.id);
+            if (!localDeletedIds.includes(item.id)) localDeletedIds.push(item.id);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: true, deleted: item.id }));
+            return;
+          }
           if (item && item.id) {
+            localDeletedIds = localDeletedIds.filter(id => id !== item.id);
             localSubmissionsMemory = localSubmissionsMemory.filter(s => s.id !== item.id);
             localSubmissionsMemory.unshift(item);
           }
@@ -2740,19 +2761,21 @@ const server = http.createServer((req, res) => {
     }
 
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ submissions: localSubmissionsMemory }));
+    res.end(JSON.stringify({ submissions: localSubmissionsMemory, deletedIds: localDeletedIds }));
     return;
   }
 
-  // Delegate Vercel serverless routes (/api/orders, /api/create-order, /api/verify-payment)
+  // Delegate Vercel serverless routes
   const apiRoutes = {
     '/api/orders': './api/orders.js',
     '/api/create-order': './api/create-order.js',
     '/api/verify-payment': './api/verify-payment.js',
+    '/api/razorpay-webhook': './api/razorpay-webhook.js',
     '/api/session': './api/session.js',
     '/api/email-auth': './api/email-auth.js',
     '/api/chat': './api/chat.js',
-    '/api/transcribe': './api/transcribe.js'
+    '/api/transcribe': './api/transcribe.js',
+    '/api/tts': './api/tts.js'
   };
   if (apiRoutes[pathname]) {
     let rawBody = '';
@@ -2771,6 +2794,10 @@ const server = http.createServer((req, res) => {
         json(obj) {
           res.writeHead(this._status, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify(obj));
+        },
+        send(data) {
+          res.writeHead(this._status);
+          res.end(data);
         },
         end(data) {
           res.writeHead(this._status);
@@ -2798,10 +2825,12 @@ const server = http.createServer((req, res) => {
     pathname = '/index.html';
   }
 
-  let filePath = path.normalize(path.join(BASE_DIR, pathname));
+  let filePath = path.resolve(BASE_DIR, '.' + pathname);
 
-  // Security check: ensure path stays inside BASE_DIR
-  if (!filePath.startsWith(BASE_DIR)) {
+  // Security check: ensure path stays inside BASE_DIR and block dotfiles
+  const isInsideBase = filePath === BASE_DIR || filePath.startsWith(BASE_DIR + path.sep);
+  const hasDotSegment = pathname.split('/').some(seg => seg.startsWith('.') && seg.length > 1);
+  if (!isInsideBase || hasDotSegment) {
     res.writeHead(403, { 'Content-Type': 'text/plain' });
     res.end('403 Forbidden');
     return;
