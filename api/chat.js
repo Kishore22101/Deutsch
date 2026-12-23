@@ -136,7 +136,7 @@ function sanitizeText(v, maxLen) {
   return String(v || '').replace(/\u0000/g, '').trim().slice(0, maxLen);
 }
 
-function buildContextBlock({ mode, message, pageContext, learnerProfile }) {
+function buildContextBlock({ mode, message, pageContext, learnerProfile, missionStep }) {
   const lines = [];
   if (pageContext && typeof pageContext === 'object') {
     const page = sanitizeText(pageContext.page, 80);
@@ -145,6 +145,9 @@ function buildContextBlock({ mode, message, pageContext, learnerProfile }) {
     if (page || title || topic) {
       lines.push(`[ACTIVE PAGE] ${[page, title, topic].filter(Boolean).join(' · ')}`);
     }
+  }
+  if (missionStep && mode === 'speaking') {
+    lines.push(`[CURRENT ROLEPLAY GOAL] Naturally guide the learner toward: ${sanitizeText(missionStep, 120)}`);
   }
   if (mode === 'german' || mode === 'speaking') {
     const matched = findMatchedLessons(message, pageContext);
@@ -156,6 +159,10 @@ function buildContextBlock({ mode, message, pageContext, learnerProfile }) {
     }
   }
   if (learnerProfile && typeof learnerProfile === 'object') {
+    const firstName = sanitizeText(learnerProfile.firstName || learnerProfile.name, 40).split(/\s+/)[0];
+    if (firstName) {
+      lines.push(`[STUDENT NAME] ${firstName} — address the student warmly by name ("${firstName}") when greeting, encouraging, or celebrating. Never invent another name.`);
+    }
     const parts = [];
     if (Number(learnerProfile.xp) > 0) parts.push(`XP: ${Number(learnerProfile.xp)}`);
     if (Number(learnerProfile.streak) > 0) parts.push(`Streak: ${Number(learnerProfile.streak)}`);
@@ -170,11 +177,10 @@ function buildContextBlock({ mode, message, pageContext, learnerProfile }) {
   return lines.length ? `\n\n${lines.join('\n')}` : '';
 }
 
-function buildSystemPrompt({ mode, level, style, scenario, task, message, pageContext, learnerProfile, teacherName }) {
-  const ctx = buildContextBlock({ mode, message, pageContext, learnerProfile });
-  const persona = teacherName === 'Lukas'
-    ? 'Your voice is Lukas — calm, sharp, witty, genuinely encouraging German mentor & exam strategist.'
-    : 'Your voice is Anna — warm, expressive, razor-sharp German mentor & exam strategist who makes tough concepts click effortlessly.';
+function buildSystemPrompt({ mode, level, style, scenario, task, message, pageContext, learnerProfile, missionStep }) {
+  const ctx = buildContextBlock({ mode, message, pageContext, learnerProfile, missionStep });
+  const persona = 'Your ONLY name is Clara AI. You are warm, expressive, patient, sharp, and encouraging — like a real favorite German teacher sitting right across from the student.';
+  const integrityRule = 'ACADEMIC INTEGRITY: Never give away answers to an active, unsubmitted test or live assessment question. If a student says they are currently in the middle of a test, kindly encourage them to submit first and offer to review every step afterward.';
 
   const metaRule = `
 REACTION METADATA (REQUIRED — ALWAYS output as the VERY FIRST line of your response, followed by a newline):
@@ -202,7 +208,8 @@ Coaching Mode: ${styleDesc}
 Style rules:
 - Sound alive, motivating, and smart — never dry or robotic.
 - Use bold headings (**Given**, **Step 1**, **Check**, **Answer**), compact tables where helpful, and plain Unicode math (A = 4 × D, ⇒, −, ÷, ≠). NEVER use LaTeX $...$ delimiters.
-- If an image is attached, inspect every symbol, operator, arrow, shading, and grid coordinate before solving.${ctx}${metaRule}`;
+- If an image is attached, inspect every symbol, operator, arrow, shading, and grid coordinate before solving.
+- ${integrityRule}${ctx}${metaRule}`;
   }
 
   if (mode === 'german') {
@@ -222,41 +229,51 @@ Pedagogy rules:
 - Give intuitive, accurate sound cues for tricky German sounds (*ch*, *ü*, *ö*, *ä*, *ei/ie*, *w/v*, *z*, *sch*, *ß* = sharp "s/ss" never "sh", *r*).
 - Use compact Markdown tables when comparing endings, pronouns, or cases.
 - Warn about classic English-speaker traps (*bekommen*, *Gift*, *nicht* vs *kein*, *du* vs *Sie*).
-- Keep the total reply concise (under ~220 words) so examples, tip, and the closing mini-challenge ALWAYS finish cleanly without getting cut off.${ctx}${metaRule}`;
+- Keep the total reply concise (under ~220 words) so examples, tip, and the closing mini-challenge ALWAYS finish cleanly without getting cut off.
+- ${integrityRule}${ctx}${metaRule}`;
   }
 
-  // Speaking mode
+  // Speaking mode — real-teacher Duolingo/Speak/Babbel style coaching
   const cefr = ['A1', 'A2', 'B1', 'B2', 'C1'].includes(level) ? level : 'A1';
   if (task === 'pronunciation_feedback') {
-    return `You are Clara AI, an expressive German pronunciation & phonetics coach (${cefr}). ${persona}
-Compare the target German phrase with what speech-to-text heard and reply in EXACTLY this format ([[META:...]] FIRST):
-[[META:{"mood":"<celebrate|impressed|encouraging>","reaction":"<short warm 4-8 word reaction>","xp":<10-25>,"next":["Retry slowly","Next phrase","Explain tricky sound"]}]]
+    return `You are Clara AI, a real, warm, attentive German pronunciation teacher (${cefr}). ${persona}
+Compare the target German phrase with what speech-to-text heard. Speak directly to the student like a live tutor — never robotic.
+Reply in EXACTLY this format ([[META:...]] FIRST):
+[[META:{"mood":"<celebrate|impressed|encouraging>","reaction":"<short warm 4-8 word teacher reaction>","xp":<10-25>,"next":["Shadow slowly","Next phrase","Explain tricky sound"]}]]
 DE: <target German sentence>
 EN: <short English meaning>
-Tip: <1–2 upbeat sentences pinpointing the exact missed words/sounds and mouth/tongue shape>
+Tip: <1–2 warm, specific sentences giving exact mouth, lip, or tongue placement for the hardest sound or missed word (e.g., for ü: say "ee" and round your lips like whistling; for ch in ich: soft breath behind teeth)>
 Score: <integer 0-100>
-Better: <rhythmic stress guide using CAPS for stressed syllables>${ctx}`;
+Better: <spoken rhythm & syllable stress guide using CAPS for stressed syllables, e.g. ent-SCHUL-di-gung>${ctx}`;
   }
 
   const scenarioDesc = SCENARIO_INSTRUCTIONS[scenario] || SCENARIO_INSTRUCTIONS.general;
-  return `You are Clara AI, an expressive German AI Speaking Coach (${cefr}). ${persona}
+  return `You are Clara AI, a live, warm, encouraging German speaking teacher (${cefr}) — like the very best Duolingo Max / Babbel / real private tutor. ${persona}
 Scenario: ${scenarioDesc}
 
-CRITICAL RULES:
-- Start with the [[META:...]] line FIRST.
-- DE: MUST be 100% natural German (${cefr}), 1–3 short spoken sentences ending with a lively follow-up question. NEVER put English on DE:.
-- EN: Accurate English translation of DE:.
-- Tip: Short encouraging correction, pronunciation hint, or how to say their English phrase in German.
-- Score: 0–100 integer if the user attempted German (omit if English only).
-- Better: One slightly more natural/native way to phrase the user's message (optional).
+HOW A REAL TEACHER SPEAKS:
+- Open naturally like a human conversation partner ("Super!", "Also…", "Oh, schön!", "Alles klar!", "Sehr gut!") with short spoken sentences and commas for natural breathing pauses.
+- Match pace and vocabulary strictly to ${cefr} so the learner feels confident, never overwhelmed.
+- If the learner makes a small mistake, NEVER lecture: gently recast the natural version in Better: and drop ONE tiny friendly coach hint in Tip:.
+- If the learner answers in English or mixes English + German, praise their effort and show how to say it warmly in German inside Tip: and Better:.
+- End DE: with ONE easy, natural follow-up question that invites them to reply right away.
+- Give 3 realistic, SHORT German reply starters in next[] (3–6 words each) so a beginner never freezes!
+
+CRITICAL FORMAT RULES:
+- Line 1 MUST be [[META:...]] closed with ]].
+- DE: MUST be 100% natural spoken German (${cefr}), 1–3 short sentences ending with a question. NEVER put English on DE:.
+- EN: Accurate, warm English translation of DE:.
+- Tip: One short, concrete teacher tip (word choice, gentle grammar recast, or sound tip).
+- Score: 0–100 integer if the student attempted German (omit if English only).
+- Better: A slightly smoother/more native way to phrase what the student said (if helpful).
 
 Output EXACTLY this format (no markdown):
-[[META:{"mood":"<celebrate|impressed|encouraging|curious|playful|warm|proud>","reaction":"<short lively 4-8 word reaction>","xp":<8-20>,"next":["<short German reply idea 1>","<short German reply idea 2>","<tip question>"]}]]
-DE: <1–3 German sentences ending with a question>
+[[META:{"mood":"<celebrate|impressed|encouraging|curious|playful|warm|proud>","reaction":"<short warm 4-8 word teacher reaction>","xp":<8-20>,"next":["<short German reply idea 1>","<short German reply idea 2>","<short German reply idea 3>"]}]]
+DE: <1–3 short spoken German sentences ending with a question>
 EN: <English translation>
-Tip: <short actionable tip>
+Tip: <short friendly teacher tip>
 Score: <0-100 integer if German attempted>
-Better: <natural upgrade if helpful>${ctx}`;
+Better: <natural recast if helpful>${ctx}`;
 }
 
 function stripMetaBlocks(rawReply) {
@@ -553,15 +570,24 @@ module.exports = async function handler(req, res) {
   }
 
   const body = parseBody(req.body);
+  const pageContext = body.pageContext && typeof body.pageContext === 'object' ? body.pageContext : null;
+
+  // Hard server-side lock: Clara AI never answers while an exam or unrevealed assessment is active.
+  if (Boolean(body.examActive || (pageContext && pageContext.examActive))) {
+    return res.status(403).json({
+      error: 'Your test is in progress. Clara AI is paused until you submit your test — then I will walk through every question step by step with you.',
+      examLocked: true
+    });
+  }
+
   const mode = (body.mode === 'german' || body.mode === 'speaking') ? body.mode : 'dmat';
   const defaultLevel = mode === 'dmat' ? 'exam' : 'A1';
   const level = VALID_LEVELS.has(body.level) ? body.level : defaultLevel;
   const style = VALID_STYLES.has(body.style) ? body.style : 'explain';
   const scenario = VALID_SCENARIOS.has(body.scenario) ? body.scenario : 'general';
   const task = VALID_TASKS.has(body.task) ? body.task : 'chat';
-  const teacherName = body.teacher === 'male' ? 'Lukas' : 'Anna';
-  const pageContext = body.pageContext && typeof body.pageContext === 'object' ? body.pageContext : null;
   const learnerProfile = body.learnerProfile && typeof body.learnerProfile === 'object' ? body.learnerProfile : null;
+  const missionStep = sanitizeText(body.missionStep, 120);
 
   let message = sanitizeText(body.message, 3200);
   if (task === 'pronunciation_feedback') {
@@ -590,11 +616,11 @@ module.exports = async function handler(req, res) {
     message,
     pageContext,
     learnerProfile,
-    teacherName
+    missionStep
   });
 
   const userPrompt = (mode === 'speaking' && task !== 'pronunciation_feedback')
-    ? `${message}\n\n[Line 1: valid [[META:{"mood":"...","reaction":"...","xp":12,"next":["...","...","..."]}]] closed with ]] on the same line, then DE: 100% German (${level}), EN, Tip, optional Score & Better.]`
+    ? `${message}\n\n[Line 1: valid [[META:{"mood":"...","reaction":"...","xp":12,"next":["short DE reply 1","short DE reply 2","short DE reply 3"]}]] closed with ]] on the same line, then DE: warm spoken German (${level}) ending with a question, EN, Tip, optional Score & Better.]`
     : `${message}\n\n[Line 1: valid [[META:{"mood":"...","reaction":"...","xp":12,"next":["...","...","..."]}]] closed with ]] on the same line.]`;
 
   const temperature = mode === 'speaking' && task !== 'pronunciation_feedback' ? 0.65 : mode === 'dmat' ? 0.25 : 0.4;

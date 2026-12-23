@@ -3234,7 +3234,7 @@
       const merged = mergeSubmissions(local, realRemote);
       saveLocalList(merged);
       _lastFetchAt = Date.now();
-      notifyStatus('connected', `Live Synced (${merged.length} candidate records)`);
+      notifyStatus('connected', 'Live Synced');
       return merged;
     } catch (err) {
       console.warn('Failed to poll cloud submissions:', err);

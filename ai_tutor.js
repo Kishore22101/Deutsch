@@ -4,9 +4,109 @@
 (function () {
   'use strict';
 
-  const CLARA_LOGO_SRC = '/public/assets/aistudio/clara-aperture-horizontal-1024px_0f41e641.png';
+  const CLARA_LOGO_HORIZ = '/assets/clara_horiz.png';
+  const CLARA_LOGO_WORDMARK = '/assets/clara_wordmark.png';
+  const CLARA_LOGO_MARK = '/assets/clara_mark.png';
+  const CLARA_LOGO_STACKED = '/assets/clara_stacked.png';
   const STORAGE_HIST_KEY = 'lp_muse_histories_v1';
   const STORAGE_PROF_KEY = 'lp_muse_profile_v1';
+
+  const Logic = window.ClaraLogic || null;
+
+  function isElementActuallyVisible(el) {
+    if (!el || el.classList.contains('hidden')) return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  }
+
+  function getExamLockState() {
+    const viewExam = document.getElementById('view-exam');
+    const viewTransition = document.getElementById('view-transition');
+    const assessView = document.getElementById('assessView');
+    const snapshot = {
+      pathname: window.location.pathname || '',
+      viewExamVisible: isElementActuallyVisible(viewExam),
+      viewTransitionVisible: isElementActuallyVisible(viewTransition),
+      assessViewVisible: isElementActuallyVisible(assessView),
+      assessAnswersRevealed: Boolean(assessView && assessView.querySelector('.ans-panel.open'))
+    };
+    if (Logic && typeof Logic.isExamStateActive === 'function') {
+      return Logic.isExamStateActive(snapshot);
+    }
+    if (snapshot.viewExamVisible) {
+      return {
+        locked: true,
+        reason: 'exam',
+        title: 'Exam in Progress',
+        subtitle: 'Clara AI is paused while you take your test. Submit your test to unlock full step-by-step review.'
+      };
+    }
+    if (snapshot.viewTransitionVisible) {
+      return {
+        locked: true,
+        reason: 'transition',
+        title: 'Exam Break in Progress',
+        subtitle: 'Your Official Exam is still active between sections. Clara AI unlocks after you submit the final module.'
+      };
+    }
+    if (snapshot.assessViewVisible && !snapshot.assessAnswersRevealed) {
+      return {
+        locked: true,
+        reason: 'assessment',
+        title: 'Assessment in Progress',
+        subtitle: 'Write your own answers first. Tap "Show All Answers" when finished to unlock Clara AI.'
+      };
+    }
+    return { locked: false, reason: '', title: '', subtitle: '' };
+  }
+
+  function getTodayIso() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function getLoggedInUser() {
+    try {
+      if (window.AuthManager && typeof window.AuthManager.getUser === 'function') {
+        return window.AuthManager.getUser() || null;
+      }
+      const raw = localStorage.getItem('learning_portal_user');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getUserDisplayName(u) {
+    const user = u === undefined ? getLoggedInUser() : u;
+    if (!user) return '';
+    const full = String(user.name || '').trim();
+    if (full) return full;
+    const email = String(user.email || '').trim();
+    if (email && email.includes('@')) {
+      const local = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
+      return local ? local.replace(/\b\w/g, c => c.toUpperCase()) : '';
+    }
+    return '';
+  }
+
+  function getUserFirstName(u) {
+    const full = getUserDisplayName(u);
+    return full ? full.split(/\s+/)[0] : '';
+  }
+
+  function openPortalLoginModal() {
+    if (window.AuthManager && typeof window.AuthManager.openModal === 'function') {
+      window.AuthManager.openModal({
+        message: 'Sign in to chat with Clara AI for dMAT, German A1–C2, and AI Speaking practice.',
+        onLoginSuccess: () => {
+          syncAuthUI();
+          renderAll();
+        }
+      });
+    } else {
+      showInlineNotice('Please sign in from the top header to use Clara AI.');
+    }
+  }
 
   const DRILL_PHRASES = [
     { cat: 'A1 Basics', de: 'Guten Morgen, wie geht es Ihnen?', en: 'Good morning, how are you?' },
@@ -168,7 +268,8 @@
       drillsCompleted: Number(savedProf.drillsCompleted) || 0,
       pronScores: Array.isArray(savedProf.pronScores) ? savedProf.pronScores.slice(-10) : [],
       weakWords: Array.isArray(savedProf.weakWords) ? savedProf.weakWords.slice(-10) : [],
-      masteredDrills: Array.isArray(savedProf.masteredDrills) ? savedProf.masteredDrills : []
+      masteredDrills: Array.isArray(savedProf.masteredDrills) ? savedProf.masteredDrills : [],
+      dailySpeaking: savedProf.dailySpeaking || null
     },
     mood: 'warm',
     lastReaction: '',
@@ -176,6 +277,18 @@
     lastXpGain: 0,
     sending: false,
     slowSpeech: false,
+    autoListen: (function () {
+      try { return localStorage.getItem('lp_ai_auto_listen') === '1'; } catch (e) { return false; }
+    })(),
+    showEnglish: (function () {
+      try { return localStorage.getItem('lp_ai_show_en') !== '0'; } catch (e) { return true; }
+    })(),
+    missionTurns: 0,
+    missionRewarded: false,
+    examLocked: false,
+    karaokeTimers: [],
+    autoListenTimer: null,
+    activeWordContainerId: '',
     drillMode: false,
     drillIndex: 0,
     teacher: (function () {
@@ -186,8 +299,8 @@
     speakingNow: false,
     voiceStatus: 'idle',
     lastYou: '',
-    lastDe: 'Hallo! Ich bin Anna, deine Clara AI für Deutsch. Tippe auf das Mikrofon!',
-    lastEn: 'Hey! I am Anna, your Clara AI German coach. Tap the mic to start talking!',
+    lastDe: 'Hallo! Ich bin Clara AI. Tippe auf das Mikrofon!',
+    lastEn: 'Hey! I am Clara AI. Tap the mic to start talking!',
     lastTip: '',
     lastScore: null,
     lastBetter: '',
@@ -207,9 +320,22 @@
     imageName: ''
   };
 
-  if (state.teacher === 'male') {
-    state.lastDe = 'Hallo! Ich bin Lukas, deine Clara AI für Deutsch. Tippe auf das Mikrofon!';
-    state.lastEn = 'Hey! I am Lukas, your Clara AI German coach. Tap the mic to start talking!';
+  function getDefaultGreeting() {
+    const first = getUserFirstName();
+    return first
+      ? {
+          de: `Hallo ${first}! Ich bin Clara AI. Tippe auf das Mikrofon!`,
+          en: `Hey ${first}! I am Clara AI. Tap the mic to start talking!`
+        }
+      : {
+          de: 'Hallo! Ich bin Clara AI. Tippe auf das Mikrofon!',
+          en: 'Hey! I am Clara AI. Tap the mic to start talking!'
+        };
+  }
+  {
+    const g = getDefaultGreeting();
+    state.lastDe = g.de;
+    state.lastEn = g.en;
   }
 
   function getMuseLevel() {
@@ -244,9 +370,9 @@
 
   function getTeacherMeta() {
     if (state.teacher === 'male') {
-      return { name: 'Lukas', idle: '/assets/lukas_idle.png', speak: '/assets/lukas_speak.png', think: '/assets/lukas_think.png' };
+      return { name: 'Clara AI', idle: '/assets/lukas_idle.png', speak: '/assets/lukas_speak.png', think: '/assets/lukas_think.png' };
     }
-    return { name: 'Anna', idle: '/assets/anna_idle.png', speak: '/assets/anna_speak.png', think: '/assets/anna_think.png' };
+    return { name: 'Clara AI', idle: '/assets/anna_idle.png', speak: '/assets/anna_speak.png', think: '/assets/anna_think.png' };
   }
 
   function getPageContext() {
@@ -392,25 +518,93 @@
     [
       { id: 'lp-ai-teacher-img', src: meta.idle },
       { id: 'lp-ai-teacher-img-speak', src: meta.speak },
-      { id: 'lp-ai-teacher-img-think', src: meta.think },
-      { id: 'lp-muse-head-img', src: meta.idle },
-      { id: 'lp-muse-empty-img', src: meta.idle }
+      { id: 'lp-ai-teacher-img-think', src: meta.think }
     ].forEach(({ id, src }) => {
       const el = document.getElementById(id);
       if (el && el.getAttribute('src') !== src) {
         el.setAttribute('src', src);
-        el.setAttribute('alt', meta.name);
+        el.setAttribute('alt', 'Clara AI');
       }
     });
-    const titleEl = document.getElementById('lp-ai-title');
-    if (titleEl) titleEl.innerHTML = `<img class="lp-clara-head-logo" src="${CLARA_LOGO_SRC}" alt="Clara AI" /><span class="lp-clara-head-coach">· ${escapeHtml(meta.name)}</span>`;
+    const headImg = document.getElementById('lp-muse-head-img');
+    if (headImg && headImg.getAttribute('src') !== CLARA_LOGO_MARK) {
+      headImg.setAttribute('src', CLARA_LOGO_MARK);
+      headImg.setAttribute('alt', 'Clara AI');
+    }
     document.querySelectorAll('.lp-ai-teacher-opt').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-teacher') === state.teacher);
     });
   }
 
+  function getDailyGoal() {
+    if (Logic && typeof Logic.getDailySpeakingState === 'function') {
+      return Logic.getDailySpeakingState(state.profile.dailySpeaking, getTodayIso(), 5);
+    }
+    const today = getTodayIso();
+    const s = state.profile.dailySpeaking;
+    const turns = (s && s.date === today) ? Math.max(0, Number(s.turns) || 0) : 0;
+    return { date: today, turns, goal: 5, completed: turns >= 5, pct: Math.min(100, Math.round((turns / 5) * 100)) };
+  }
+
+  function incrementDailySpeakingTurn() {
+    const cur = getDailyGoal();
+    const nextTurns = cur.turns + 1;
+    state.profile.dailySpeaking = { date: cur.date, turns: nextTurns };
+    persistProfile();
+    if (nextTurns === cur.goal) {
+      showInlineNotice(`Daily speaking goal hit! ${cur.goal}/${cur.goal} turns complete.`);
+      triggerMoodReaction('celebrate', `Daily goal complete — ${cur.goal} turns!`, 15);
+      awardXpFloat(15);
+    }
+    renderMissionAndGoal();
+  }
+
+  function getMissionState() {
+    if (Logic && typeof Logic.computeMissionProgress === 'function') {
+      return Logic.computeMissionProgress(state.profile.scenario, state.missionTurns);
+    }
+    return {
+      title: 'Conversation',
+      steps: ['Say hello', 'Reply in German', 'Keep chatting', 'Wrap up'],
+      starters: ['Hallo! Mir geht es gut.', 'Wie geht es dir?'],
+      completedSteps: Math.min(4, state.missionTurns),
+      totalSteps: 4,
+      activeIndex: Math.min(3, state.missionTurns),
+      activeLabel: state.missionTurns >= 4 ? 'Mission complete!' : 'Keep speaking in German',
+      pct: Math.min(100, Math.round((Math.min(4, state.missionTurns) / 4) * 100)),
+      done: state.missionTurns >= 4
+    };
+  }
+
+  function renderMissionAndGoal() {
+    const titleEl = document.getElementById('lp-spk-mission-title');
+    const stepCountEl = document.getElementById('lp-spk-mission-count');
+    const stepLblEl = document.getElementById('lp-spk-mission-step');
+    const barsEl = document.getElementById('lp-spk-mission-bars');
+    const goalLbl = document.getElementById('lp-spk-goal-lbl');
+    const goalFill = document.getElementById('lp-spk-goal-fill');
+
+    const mission = getMissionState();
+    const goal = getDailyGoal();
+
+    if (titleEl) titleEl.textContent = mission.title;
+    if (stepCountEl) stepCountEl.textContent = `${mission.completedSteps}/${mission.totalSteps}`;
+    if (stepLblEl) stepLblEl.textContent = mission.activeLabel;
+    if (barsEl) {
+      barsEl.innerHTML = mission.steps.map((_, idx) => {
+        const cls = idx < mission.completedSteps ? 'done' : (idx === mission.activeIndex && !mission.done ? 'active' : '');
+        return `<span class="${cls}"></span>`;
+      }).join('');
+    }
+    if (goalLbl) goalLbl.textContent = goal.completed ? `Goal ${goal.turns}/${goal.goal} ✓` : `Today ${goal.turns}/${goal.goal}`;
+    if (goalFill) goalFill.style.width = `${goal.pct}%`;
+  }
+
   function pickGermanVoice() {
-    const voices = window.speechSynthesis.getVoices() || [];
+    const voices = ('speechSynthesis' in window && window.speechSynthesis.getVoices()) || [];
+    if (Logic && typeof Logic.pickBestGermanVoice === 'function') {
+      return Logic.pickBestGermanVoice(voices, state.teacher);
+    }
     const deVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('de'));
     if (!deVoices.length) return null;
     const femaleHints = /anna|hedda|katja|amala|amelie|helena|marlene|vicki|petra|female|frau|claudia|julia|sarah|eva/i;
@@ -427,11 +621,8 @@
     const lbl = document.getElementById('lp-ai-voice-status');
     const icon = document.getElementById('lp-ai-orb-icon');
     const headImg = document.getElementById('lp-muse-head-img');
-    const meta = getTeacherMeta();
-
-    if (headImg) {
-      const want = status === 'thinking' ? meta.think : status === 'speaking' ? meta.speak : meta.idle;
-      if (headImg.getAttribute('src') !== want) headImg.setAttribute('src', want);
+    if (headImg && headImg.getAttribute('src') !== CLARA_LOGO_MARK) {
+      headImg.setAttribute('src', CLARA_LOGO_MARK);
     }
     if (frame) {
       frame.classList.remove('listening', 'thinking', 'speaking');
@@ -445,10 +636,10 @@
       lbl.textContent = status === 'listening'
         ? 'Listening… tap to finish'
         : status === 'thinking'
-          ? `${meta.name} is thinking…`
+          ? 'Clara AI is thinking…'
           : status === 'speaking'
-            ? `${meta.name} is speaking… tap to interrupt`
-            : `Tap to speak with ${meta.name}`;
+            ? 'Clara AI is speaking… tap to interrupt'
+            : 'Tap mic to speak · tap any word to hear it';
     }
     if (icon) {
       if (status === 'listening') {
@@ -461,6 +652,62 @@
     }
   }
 
+  function clearKaraokeTimers() {
+    if (Array.isArray(state.karaokeTimers)) {
+      state.karaokeTimers.forEach(id => clearTimeout(id));
+    }
+    state.karaokeTimers = [];
+    if (state.autoListenTimer) {
+      clearTimeout(state.autoListenTimer);
+      state.autoListenTimer = null;
+    }
+    document.querySelectorAll('.lp-spk-word.active').forEach(el => el.classList.remove('active'));
+  }
+
+  function highlightCaptionWord(containerId, wordIndex) {
+    if (!containerId) return;
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.querySelectorAll('.lp-spk-word').forEach(el => {
+      el.classList.toggle('active', Number(el.getAttribute('data-widx')) === wordIndex);
+    });
+  }
+
+  function buildClickableGermanWords(container, text, containerId) {
+    if (!container) return;
+    container.innerHTML = '';
+    const tokens = (Logic && typeof Logic.tokenizeCaptionWords === 'function')
+      ? Logic.tokenizeCaptionWords(text)
+      : String(text || '').split(/\s+/).filter(Boolean).map((raw, index) => ({ index, raw, clean: raw.replace(/[.,!?;:"„“‚‘'()[\]{}]+/g, '') || raw }));
+
+    tokens.forEach((tok) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lp-spk-word';
+      btn.setAttribute('data-widx', String(tok.index));
+      btn.setAttribute('data-word', tok.clean);
+      btn.setAttribute('title', `Tap to hear "${tok.clean}" (tap again for slow 0.75x)`);
+      btn.textContent = tok.raw;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (getExamLockState().locked) { syncExamLockUI(); return; }
+        unlockAudioPlayback();
+        const step = btn.getAttribute('data-wstep') === '1' ? 1 : 0;
+        const playSlow = step === 1;
+        btn.setAttribute('data-wstep', playSlow ? '0' : '1');
+        container.querySelectorAll('.lp-spk-word.active').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        speakGerman(tok.clean, false, {
+          slow: playSlow,
+          skipAutoListen: true,
+          onEnd: () => { btn.classList.remove('active'); }
+        });
+      });
+      container.appendChild(btn);
+    });
+    container.setAttribute('data-word-host', containerId);
+  }
+
   function renderVoiceCaptions() {
     const reactEl = document.getElementById('lp-ai-cap-react');
     const deEl = document.getElementById('lp-ai-cap-de');
@@ -470,6 +717,7 @@
     const scoreEl = document.getElementById('lp-ai-cap-score');
     const youEl = document.getElementById('lp-ai-cap-you');
     const nextEl = document.getElementById('lp-ai-cap-next');
+    const enBtn = document.getElementById('lp-spk-en-btn');
 
     if (reactEl) {
       if (state.lastReaction) {
@@ -480,10 +728,18 @@
         reactEl.style.display = 'none';
       }
     }
-    if (deEl) deEl.textContent = state.lastDe || '';
+    if (deEl) {
+      buildClickableGermanWords(deEl, state.lastDe || '', 'lp-ai-cap-de');
+    }
     if (enEl) {
       enEl.textContent = state.lastEn || '';
       enEl.style.display = state.lastEn ? 'block' : 'none';
+      enEl.classList.toggle('masked', !state.showEnglish);
+      enEl.title = state.showEnglish ? 'English translation' : 'Tap to peek English translation';
+    }
+    if (enBtn) {
+      enBtn.classList.toggle('active', state.showEnglish);
+      enBtn.textContent = state.showEnglish ? 'EN On' : 'EN Off';
     }
     if (scoreEl) {
       if (state.lastScore !== null) {
@@ -494,7 +750,7 @@
       }
     }
     if (tipEl) {
-      tipEl.textContent = state.lastTip ? `Tip: ${state.lastTip}` : '';
+      tipEl.textContent = state.lastTip ? `Teacher tip: ${state.lastTip}` : '';
       tipEl.style.display = state.lastTip ? 'block' : 'none';
     }
     if (betterEl) {
@@ -507,13 +763,17 @@
     }
     if (nextEl) {
       nextEl.innerHTML = '';
-      if (state.lastNext && state.lastNext.length && !state.drillMode) {
-        state.lastNext.slice(0, 3).forEach(label => {
+      const starters = (state.lastNext && state.lastNext.length)
+        ? state.lastNext.slice(0, 3)
+        : (getMissionState().starters || []).slice(0, 3);
+      if (starters.length && !state.drillMode) {
+        starters.forEach(label => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'lp-muse-next-chip';
           b.textContent = label;
           b.addEventListener('click', () => {
+            if (getExamLockState().locked) { syncExamLockUI(); return; }
             unlockAudioPlayback();
             state.lastYou = label;
             renderVoiceCaptions();
@@ -538,6 +798,7 @@
   function stopSpeaking() {
     state.ttsReqId++;
     state.speakingNow = false;
+    clearKaraokeTimers();
     if (state.lipSyncRaf) {
       cancelAnimationFrame(state.lipSyncRaf);
       state.lipSyncRaf = null;
@@ -581,53 +842,145 @@
 
   const ttsCache = new Map();
 
+  function scheduleEstimatedKaraoke(containerId, sentenceText, wordOffset, rate, reqId) {
+    if (!containerId || !sentenceText) return;
+    const tokens = (Logic && typeof Logic.tokenizeCaptionWords === 'function')
+      ? Logic.tokenizeCaptionWords(sentenceText)
+      : String(sentenceText).split(/\s+/).filter(Boolean).map((raw, index) => ({ index, raw }));
+    const timings = (Logic && typeof Logic.estimateWordTimings === 'function')
+      ? Logic.estimateWordTimings(tokens, rate)
+      : tokens.map((t, i) => ({ index: i, startMs: i * 310 }));
+    timings.forEach((tm) => {
+      const id = setTimeout(() => {
+        if (reqId !== state.ttsReqId || !state.speakingNow) return;
+        highlightCaptionWord(containerId, wordOffset + tm.index);
+      }, tm.startMs);
+      state.karaokeTimers.push(id);
+    });
+  }
+
   function speakWithBrowserTTS(spoken, onVoiceState, reqId, opts) {
     const onEnd = opts && typeof opts.onEnd === 'function' ? opts.onEnd : null;
+    const karaokeId = opts && opts.karaokeId ? opts.karaokeId : '';
     if (reqId !== state.ttsReqId) { if (onEnd) onEnd(); return; }
     if (!('speechSynthesis' in window) || !spoken) {
       if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
       if (onEnd) onEnd();
       return;
     }
+
     const isSlow = (opts && typeof opts.slow === 'boolean') ? opts.slow : state.slowSpeech;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(spoken);
-    utter.lang = 'de-DE';
-    utter.rate = isSlow ? 0.75 : 1.0;
+    // Slightly gentler teacher cadence so every German syllable lands clearly
+    const rate = isSlow ? 0.72 : 0.94;
+    const sentences = (Logic && typeof Logic.splitTeacherSentences === 'function')
+      ? Logic.splitTeacherSentences(spoken)
+      : [spoken];
     const deVoice = pickGermanVoice();
-    if (deVoice) utter.voice = deVoice;
     const hasMale = Boolean(deVoice && /stefan|markus|martin|conrad|killian|daniel|hans|yannick|male|herr|klaus|jonas|lukas|florian/i.test(deVoice.name));
-    utter.pitch = state.teacher === 'male' ? (hasMale ? 0.90 : 0.55) : 1.08;
-    utter.onstart = () => {
+
+    window.speechSynthesis.cancel();
+    let idx = 0;
+    let wordOffset = 0;
+
+    const speakNext = () => {
       if (reqId !== state.ttsReqId) return;
-      state.speakingNow = true;
-      if (onVoiceState) setVoiceStatus('speaking');
-      startFallbackLipSync();
+      if (idx >= sentences.length) {
+        state.speakingNow = false;
+        clearKaraokeTimers();
+        if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
+        if (onEnd) onEnd();
+        return;
+      }
+      const chunk = sentences[idx];
+      const chunkTokens = (Logic && typeof Logic.tokenizeCaptionWords === 'function')
+        ? Logic.tokenizeCaptionWords(chunk)
+        : chunk.split(/\s+/).filter(Boolean).map((raw, i) => ({ index: i, raw, start: 0 }));
+      const chunkWordOffset = wordOffset;
+      wordOffset += chunkTokens.length;
+
+      const utter = new SpeechSynthesisUtterance(chunk);
+      utter.lang = 'de-DE';
+      utter.rate = rate;
+      if (deVoice) utter.voice = deVoice;
+      utter.pitch = state.teacher === 'male' ? (hasMale ? 0.90 : 0.58) : 1.04;
+
+      let sawBoundary = false;
+      utter.onstart = () => {
+        if (reqId !== state.ttsReqId) return;
+        state.speakingNow = true;
+        if (onVoiceState) setVoiceStatus('speaking');
+        startFallbackLipSync();
+        if (karaokeId) {
+          highlightCaptionWord(karaokeId, chunkWordOffset);
+          scheduleEstimatedKaraoke(karaokeId, chunk, chunkWordOffset, rate, reqId);
+        }
+      };
+      utter.onboundary = (ev) => {
+        if (reqId !== state.ttsReqId || !karaokeId || ev.name !== 'word') return;
+        if (!sawBoundary) {
+          sawBoundary = true;
+          state.karaokeTimers.forEach(id => clearTimeout(id));
+          state.karaokeTimers = [];
+        }
+        const ci = typeof ev.charIndex === 'number' ? ev.charIndex : 0;
+        let matchIdx = 0;
+        for (let t = 0; t < chunkTokens.length; t++) {
+          if (chunkTokens[t].start <= ci + 1) matchIdx = t;
+          else break;
+        }
+        highlightCaptionWord(karaokeId, chunkWordOffset + matchIdx);
+      };
+      const finishChunk = () => {
+        if (reqId !== state.ttsReqId) return;
+        idx++;
+        if (idx < sentences.length) {
+          // Natural teacher breathing pause between sentences
+          const pauseMs = isSlow ? 320 : 210;
+          const tid = setTimeout(speakNext, pauseMs);
+          state.karaokeTimers.push(tid);
+        } else {
+          state.speakingNow = false;
+          clearKaraokeTimers();
+          if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
+          if (onEnd) onEnd();
+        }
+      };
+      utter.onend = finishChunk;
+      utter.onerror = finishChunk;
+      window.speechSynthesis.speak(utter);
     };
-    utter.onend = () => {
-      if (reqId !== state.ttsReqId) return;
-      state.speakingNow = false;
-      if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
-      if (onEnd) onEnd();
-    };
-    utter.onerror = () => {
-      if (reqId !== state.ttsReqId) return;
-      state.speakingNow = false;
-      if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
-      if (onEnd) onEnd();
-    };
-    window.speechSynthesis.speak(utter);
+
+    speakNext();
   }
 
   async function speakGerman(text, onVoiceState, opts) {
     const onEnd = opts && typeof opts.onEnd === 'function' ? opts.onEnd : null;
+    if (getExamLockState().locked) {
+      syncExamLockUI();
+      if (onEnd) onEnd();
+      return;
+    }
     if (!text) { if (onEnd) onEnd(); return; }
     stopSpeaking();
     const reqId = state.ttsReqId;
     const isSlow = (opts && typeof opts.slow === 'boolean') ? opts.slow : state.slowSpeech;
+    const karaokeId = (opts && opts.karaokeId) ? opts.karaokeId : (onVoiceState && !state.drillMode ? 'lp-ai-cap-de' : '');
     const spoken = stripLeakedMeta(text).replace(/\[Tip:[\s\S]*?\]/gi, '').replace(/[#*_`>~|]+/g, ' ').trim().slice(0, 560);
     if (!spoken) { if (onEnd) onEnd(); return; }
     if (onVoiceState) setVoiceStatus('speaking');
+
+    const maybeAutoListen = () => {
+      if (opts && opts.skipAutoListen) return;
+      if (onVoiceState && state.autoListen && !state.drillMode && state.mode === 'speaking' && !state.recording && !state.sending && state.open && !getExamLockState().locked) {
+        if (state.autoListenTimer) clearTimeout(state.autoListenTimer);
+        state.autoListenTimer = setTimeout(() => {
+          if (!state.speakingNow && !state.recording && !state.sending && state.autoListen && state.mode === 'speaking' && state.open && !getExamLockState().locked) {
+            toggleMic();
+          }
+        }, 620);
+      }
+    };
+
     try {
       const cacheKey = `${state.teacher}:${isSlow ? '1' : '0'}:${spoken}`;
       let blob = ttsCache.get(cacheKey);
@@ -655,25 +1008,47 @@
       const cleanup = (notify) => {
         if (reqId !== state.ttsReqId) return;
         state.speakingNow = false;
+        clearKaraokeTimers();
         if (state.lipSyncRaf) { cancelAnimationFrame(state.lipSyncRaf); state.lipSyncRaf = null; }
         try { URL.revokeObjectURL(blobUrl); } catch (e) {}
         audio._blobUrl = '';
         if (state.activeAudio === audio) state.activeAudio = null;
         if (onVoiceState && !state.recording && !state.sending) setVoiceStatus('idle');
-        if (notify && onEnd) onEnd();
+        if (notify) {
+          if (onEnd) onEnd();
+          else maybeAutoListen();
+        }
       };
       audio.onplay = () => {
         if (reqId !== state.ttsReqId) return;
         state.speakingNow = true;
         if (onVoiceState) setVoiceStatus('speaking');
         startFallbackLipSync();
+        if (karaokeId) scheduleEstimatedKaraoke(karaokeId, spoken, 0, isSlow ? 0.72 : 0.94, reqId);
       };
       audio.onended = () => cleanup(true);
-      audio.onerror = () => { cleanup(false); speakWithBrowserTTS(spoken, onVoiceState, reqId, opts); };
+      audio.onerror = () => {
+        cleanup(false);
+        speakWithBrowserTTS(spoken, onVoiceState, reqId, {
+          ...opts,
+          karaokeId,
+          onEnd: () => {
+            if (onEnd) onEnd();
+            else maybeAutoListen();
+          }
+        });
+      };
       await audio.play();
     } catch (err) {
       if (reqId !== state.ttsReqId) { if (onEnd) onEnd(); return; }
-      speakWithBrowserTTS(spoken, onVoiceState, reqId, opts);
+      speakWithBrowserTTS(spoken, onVoiceState, reqId, {
+        ...opts,
+        karaokeId,
+        onEnd: () => {
+          if (onEnd) onEnd();
+          else maybeAutoListen();
+        }
+      });
     }
   }
 
@@ -685,9 +1060,7 @@
     fab.type = 'button';
     fab.className = 'lp-ai-fab';
     fab.setAttribute('aria-label', 'Open Clara AI');
-    fab.innerHTML = `
-      <img class="lp-clara-fab-logo" src="${CLARA_LOGO_SRC}" alt="Clara AI" />
-    `;
+    fab.innerHTML = `<img class="lp-clara-fab-logo" src="${CLARA_LOGO_HORIZ}" alt="Clara AI" />`;
 
     const panel = document.createElement('div');
     panel.id = 'lp-ai-panel';
@@ -696,12 +1069,14 @@
     panel.innerHTML = `
       <div class="lp-ai-header">
         <div class="lp-ai-brand">
-          <div class="lp-muse-head-avatar" id="lp-muse-head-avatar">
-            <img id="lp-muse-head-img" src="/assets/anna_idle.png" alt="Anna" />
+          <div class="lp-muse-head-avatar lp-clara-mark-orb" id="lp-muse-head-avatar">
+            <img id="lp-muse-head-img" src="${CLARA_LOGO_MARK}" alt="Clara AI" />
             <span class="lp-muse-mood-dot" id="lp-muse-mood-dot"></span>
           </div>
           <div class="lp-muse-head-copy">
-            <div class="lp-ai-title" id="lp-ai-title"><img class="lp-clara-head-logo" src="${CLARA_LOGO_SRC}" alt="Clara AI" /><span class="lp-clara-head-coach">· Anna</span></div>
+            <div class="lp-ai-title" id="lp-ai-title">
+              <img class="lp-clara-head-logo" src="${CLARA_LOGO_WORDMARK}" alt="Clara AI" />
+            </div>
             <div class="lp-muse-meta-row">
               <span class="lp-ai-sub" id="lp-ai-sub">Lv 1 · 0 XP</span>
               <span class="lp-muse-xp-float" id="lp-muse-xp-float"></span>
@@ -710,7 +1085,7 @@
           </div>
         </div>
         <div class="lp-ai-header-actions">
-          <button type="button" class="lp-muse-lvl-btn" id="lp-muse-settings-btn" title="Level, Mode &amp; Coach Settings" aria-label="Coach Settings">
+          <button type="button" class="lp-muse-lvl-btn" id="lp-muse-settings-btn" title="Level, Mode &amp; Voice Settings" aria-label="Clara AI Settings">
             <span id="lp-muse-lvl-lbl">Exam</span>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
@@ -723,12 +1098,28 @@
         </div>
       </div>
 
+      <div class="lp-clara-auth-gate" id="lp-clara-auth-gate">
+        <img class="lp-clara-gate-logo" src="${CLARA_LOGO_STACKED}" alt="Clara AI" />
+        <div class="lp-clara-gate-title">Sign in to use Clara AI</div>
+        <div class="lp-clara-gate-sub">Log in with your portal account to chat with Clara AI, practice German A1–C2, and train for dMAT.</div>
+        <button type="button" class="lp-clara-gate-btn" id="lp-clara-gate-signin">Sign In to Continue</button>
+      </div>
+
+      <div class="lp-clara-exam-gate" id="lp-clara-exam-gate" role="status" aria-live="polite">
+        <div class="lp-clara-lock-orb" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="lp-clara-gate-title" id="lp-clara-exam-gate-title">Exam in Progress</div>
+        <div class="lp-clara-gate-sub" id="lp-clara-exam-gate-sub">Clara AI is paused while you take your test so your practice stays honest. Submit your test to unlock full step-by-step review.</div>
+        <div class="lp-clara-exam-pill">Focus Mode Active</div>
+      </div>
+
       <div class="lp-muse-popover" id="lp-muse-popover">
         <div class="lp-muse-pop-group">
-          <span class="lp-muse-pop-label">Coach</span>
+          <span class="lp-muse-pop-label">Voice</span>
           <div class="lp-muse-pop-row">
-            <button type="button" class="lp-ai-teacher-opt" data-teacher="female">Anna</button>
-            <button type="button" class="lp-ai-teacher-opt" data-teacher="male">Lukas</button>
+            <button type="button" class="lp-ai-teacher-opt" data-teacher="female">Female</button>
+            <button type="button" class="lp-ai-teacher-opt" data-teacher="male">Male</button>
           </div>
         </div>
         <div class="lp-muse-pop-group" id="lp-muse-pop-level-group">
@@ -759,7 +1150,22 @@
           </div>
           <div class="lp-muse-seg-right">
             <button type="button" class="lp-ai-pill-btn" id="lp-muse-scenario-pill">Free Chat</button>
-            <button type="button" class="lp-ai-pill-btn" id="lp-ai-speed-btn">1.0x</button>
+            <button type="button" class="lp-ai-pill-btn" id="lp-ai-speed-btn" title="Default playback speed">1.0x</button>
+          </div>
+        </div>
+
+        <div class="lp-spk-strip" id="lp-spk-strip">
+          <div class="lp-spk-mission-copy">
+            <div class="lp-spk-mission-top">
+              <span id="lp-spk-mission-title">Daily Conversation</span>
+              <span id="lp-spk-mission-count">0/4</span>
+            </div>
+            <div class="lp-spk-mission-step" id="lp-spk-mission-step">Say hello &amp; mood</div>
+            <div class="lp-spk-mission-bars" id="lp-spk-mission-bars"><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="lp-spk-goal">
+            <span class="lp-spk-goal-lbl" id="lp-spk-goal-lbl">Today 0/5</span>
+            <div class="lp-spk-goal-track"><div class="lp-spk-goal-fill" id="lp-spk-goal-fill"></div></div>
           </div>
         </div>
 
@@ -772,26 +1178,28 @@
           <div class="lp-ai-drill-en" id="lp-ai-drill-en"></div>
           <div class="lp-ai-drill-btns">
             <button type="button" class="lp-ai-pill-btn" id="lp-ai-drill-listen">Listen</button>
-            <button type="button" class="lp-ai-pill-btn" id="lp-ai-drill-prev">← Prev</button>
-            <button type="button" class="lp-ai-pill-btn" id="lp-ai-drill-next">Next →</button>
+            <button type="button" class="lp-ai-pill-btn" id="lp-ai-drill-slow">0.75x</button>
+            <button type="button" class="lp-ai-pill-btn" id="lp-ai-drill-shadow" title="Slow, then normal, then automatically record your voice">Shadow</button>
+            <button type="button" class="lp-ai-pill-btn" id="lp-ai-drill-prev">←</button>
+            <button type="button" class="lp-ai-pill-btn" id="lp-ai-drill-next">→</button>
           </div>
-          <div class="lp-ai-drill-result" id="lp-ai-drill-result">Tap the mic and read aloud.</div>
+          <div class="lp-ai-drill-result" id="lp-ai-drill-result">Tap any word to hear it, or hit Shadow to repeat after Clara AI.</div>
         </div>
 
         <div class="lp-ai-teacher-stage" id="lp-ai-teacher-stage">
           <div class="lp-ai-teacher-aura" id="lp-ai-teacher-aura">
             <div class="lp-ai-teacher-frame" id="lp-ai-teacher-frame">
               <div class="lp-ai-teacher-canvas-wrap" id="lp-ai-teacher-canvas-wrap">
-                <img class="lp-ai-teacher-img pose-idle" id="lp-ai-teacher-img" src="/assets/anna_idle.png" alt="Anna" />
-                <img class="lp-ai-teacher-img pose-speak" id="lp-ai-teacher-img-speak" src="/assets/anna_speak.png" alt="Anna speaking" />
-                <img class="lp-ai-teacher-img pose-think" id="lp-ai-teacher-img-think" src="/assets/anna_think.png" alt="Anna thinking" />
+                <img class="lp-ai-teacher-img pose-idle" id="lp-ai-teacher-img" src="/assets/anna_idle.png" alt="Clara AI" />
+                <img class="lp-ai-teacher-img pose-speak" id="lp-ai-teacher-img-speak" src="/assets/anna_speak.png" alt="Clara AI speaking" />
+                <img class="lp-ai-teacher-img pose-think" id="lp-ai-teacher-img-think" src="/assets/anna_think.png" alt="Clara AI thinking" />
               </div>
               <div class="lp-ai-voice-bars" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span>
               </div>
             </div>
           </div>
-          <div class="lp-ai-voice-status" id="lp-ai-voice-status">Tap to speak with Anna</div>
+          <div class="lp-ai-voice-status" id="lp-ai-voice-status">Tap to speak with Clara AI</div>
         </div>
 
         <div class="lp-ai-voice-captions" id="lp-ai-voice-captions">
@@ -800,6 +1208,7 @@
             <div class="lp-ai-cap-score" id="lp-ai-cap-score" style="display:none;"></div>
           </div>
           <div class="lp-ai-cap-de" id="lp-ai-cap-de"></div>
+          <div class="lp-ai-cap-hint-line">Tap any German word to hear it · tap twice for slow</div>
           <div class="lp-ai-cap-en" id="lp-ai-cap-en"></div>
           <div class="lp-ai-cap-tip" id="lp-ai-cap-tip" style="display:none;"></div>
           <div class="lp-ai-cap-better" id="lp-ai-cap-better" style="display:none;"></div>
@@ -807,12 +1216,18 @@
           <div class="lp-muse-next-row" id="lp-ai-cap-next" style="display:none;"></div>
         </div>
 
+        <div class="lp-spk-tools-row" id="lp-spk-tools-row">
+          <button type="button" class="lp-ai-pill-btn" id="lp-spk-en-btn" title="Show or hide English translation">EN On</button>
+          <button type="button" class="lp-ai-pill-btn" id="lp-spk-auto-btn" title="Hands-free: auto-listen after Clara AI finishes speaking">Auto Off</button>
+        </div>
+
         <div class="lp-ai-voice-controls">
-          <button type="button" class="lp-ai-pill-btn" id="lp-ai-voice-replay">Replay</button>
+          <button type="button" class="lp-ai-pill-btn lp-spk-ctrl-btn" id="lp-ai-voice-replay">Replay</button>
+          <button type="button" class="lp-ai-pill-btn lp-spk-ctrl-btn" id="lp-ai-voice-slow" title="Play slowly at 0.75x">Slow</button>
           <button type="button" class="lp-ai-orb-btn" id="lp-ai-orb-btn" aria-label="Tap to speak in German">
-            <svg id="lp-ai-orb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <svg id="lp-ai-orb-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
           </button>
-          <button type="button" class="lp-ai-pill-btn" id="lp-ai-voice-stop">Stop</button>
+          <button type="button" class="lp-ai-pill-btn lp-spk-ctrl-btn" id="lp-ai-voice-stop">Stop</button>
         </div>
       </div>
 
@@ -910,6 +1325,19 @@
       });
     });
 
+    const gateBtn = document.getElementById('lp-clara-gate-signin');
+    if (gateBtn) gateBtn.addEventListener('click', () => openPortalLoginModal());
+
+    document.addEventListener('portal:auth-change', () => {
+      const g = getDefaultGreeting();
+      if (!state.histories.speaking.length) {
+        state.lastDe = g.de;
+        state.lastEn = g.en;
+      }
+      syncAuthUI();
+      renderAll();
+    });
+
     panel.querySelectorAll('.lp-ai-teacher-opt').forEach(btn => {
       btn.addEventListener('click', () => {
         unlockAudioPlayback();
@@ -917,12 +1345,12 @@
         state.teacher = btn.getAttribute('data-teacher') === 'male' ? 'male' : 'female';
         try { localStorage.setItem('lp_ai_teacher', state.teacher); } catch (e) {}
         updateTeacherUI();
-        triggerMoodReaction('warm', `Hi! ${getTeacherMeta().name} is ready.`, 0);
+        const voiceLabel = state.teacher === 'male' ? 'Male' : 'Female';
+        triggerMoodReaction('warm', `Clara AI switched to ${voiceLabel} voice.`, 0);
         if (state.mode === 'speaking') {
-          state.lastDe = state.teacher === 'male'
-            ? 'Hallo! Ich bin Lukas, dein Deutsch-Coach. Wie geht es dir?'
-            : 'Hallo! Ich bin Anna, deine Deutsch-Coach. Wie geht es dir?';
-          state.lastEn = `Hello! I am ${getTeacherMeta().name}, your German coach. How are you?`;
+          const g = getDefaultGreeting();
+          state.lastDe = g.de;
+          state.lastEn = g.en;
           state.lastTip = '';
           state.lastScore = null;
           state.lastBetter = '';
@@ -938,21 +1366,73 @@
     document.getElementById('lp-ai-speed-btn').addEventListener('click', (e) => {
       state.slowSpeech = !state.slowSpeech;
       e.currentTarget.textContent = state.slowSpeech ? '0.75x' : '1.0x';
+      e.currentTarget.classList.toggle('active', state.slowSpeech);
+    });
+    document.getElementById('lp-spk-en-btn').addEventListener('click', () => {
+      state.showEnglish = !state.showEnglish;
+      try { localStorage.setItem('lp_ai_show_en', state.showEnglish ? '1' : '0'); } catch (e) {}
+      renderVoiceCaptions();
+    });
+    document.getElementById('lp-ai-cap-en').addEventListener('click', () => {
+      if (!state.showEnglish) {
+        state.showEnglish = true;
+        try { localStorage.setItem('lp_ai_show_en', '1'); } catch (e) {}
+        renderVoiceCaptions();
+      }
+    });
+    document.getElementById('lp-spk-auto-btn').addEventListener('click', (e) => {
+      state.autoListen = !state.autoListen;
+      try { localStorage.setItem('lp_ai_auto_listen', state.autoListen ? '1' : '0'); } catch (err) {}
+      e.currentTarget.textContent = state.autoListen ? 'Auto On' : 'Auto Off';
+      e.currentTarget.classList.toggle('active', state.autoListen);
+      showInlineNotice(state.autoListen ? 'Hands-free on: Clara AI will listen after she finishes.' : 'Hands-free paused.');
     });
     document.getElementById('lp-ai-drill-listen').addEventListener('click', () => {
       unlockAudioPlayback();
-      speakGerman(DRILL_PHRASES[state.drillIndex].de);
+      speakGerman(DRILL_PHRASES[state.drillIndex].de, false, { slow: false, karaokeId: 'lp-ai-drill-target', skipAutoListen: true });
+    });
+    document.getElementById('lp-ai-drill-slow').addEventListener('click', () => {
+      unlockAudioPlayback();
+      speakGerman(DRILL_PHRASES[state.drillIndex].de, false, { slow: true, karaokeId: 'lp-ai-drill-target', skipAutoListen: true });
+    });
+    document.getElementById('lp-ai-drill-shadow').addEventListener('click', () => {
+      if (getExamLockState().locked) { syncExamLockUI(); return; }
+      unlockAudioPlayback();
+      const phrase = DRILL_PHRASES[state.drillIndex].de;
+      const lbl = document.getElementById('lp-ai-voice-status');
+      if (lbl) lbl.textContent = 'Step 1/3: Listen slowly…';
+      speakGerman(phrase, true, {
+        slow: true,
+        karaokeId: 'lp-ai-drill-target',
+        skipAutoListen: true,
+        onEnd: () => {
+          if (state.mode !== 'speaking' || !state.drillMode || getExamLockState().locked) return;
+          if (lbl) lbl.textContent = 'Step 2/3: Listen naturally…';
+          setTimeout(() => {
+            speakGerman(phrase, true, {
+              slow: false,
+              karaokeId: 'lp-ai-drill-target',
+              skipAutoListen: true,
+              onEnd: () => {
+                if (state.mode !== 'speaking' || !state.drillMode || getExamLockState().locked) return;
+                if (lbl) lbl.textContent = 'Step 3/3: Your turn — repeat aloud!';
+                toggleMic();
+              }
+            });
+          }, 260);
+        }
+      });
     });
     document.getElementById('lp-ai-drill-prev').addEventListener('click', () => {
       state.drillIndex = (state.drillIndex - 1 + DRILL_PHRASES.length) % DRILL_PHRASES.length;
       const r = document.getElementById('lp-ai-drill-result');
-      if (r) r.textContent = 'Tap the mic and read aloud.';
+      if (r) r.textContent = 'Tap any word to hear it, or hit Shadow to repeat after Clara AI.';
       renderSpeakingStage();
     });
     document.getElementById('lp-ai-drill-next').addEventListener('click', () => {
       state.drillIndex = (state.drillIndex + 1) % DRILL_PHRASES.length;
       const r = document.getElementById('lp-ai-drill-result');
-      if (r) r.textContent = 'Tap the mic and read aloud.';
+      if (r) r.textContent = 'Tap any word to hear it, or hit Shadow to repeat after Clara AI.';
       renderSpeakingStage();
     });
 
@@ -985,7 +1465,14 @@
     document.getElementById('lp-ai-send').addEventListener('click', () => sendMessage());
     document.getElementById('lp-ai-mic').addEventListener('click', () => { unlockAudioPlayback(); toggleMic(); });
     document.getElementById('lp-ai-orb-btn').addEventListener('click', () => { unlockAudioPlayback(); stopSpeaking(); toggleMic(); });
-    document.getElementById('lp-ai-voice-replay').addEventListener('click', () => { unlockAudioPlayback(); if (state.lastDe) speakGerman(state.lastDe, true); });
+    document.getElementById('lp-ai-voice-replay').addEventListener('click', () => {
+      unlockAudioPlayback();
+      if (state.lastDe) speakGerman(state.lastDe, true, { slow: false, karaokeId: 'lp-ai-cap-de', skipAutoListen: true });
+    });
+    document.getElementById('lp-ai-voice-slow').addEventListener('click', () => {
+      unlockAudioPlayback();
+      if (state.lastDe) speakGerman(state.lastDe, true, { slow: true, karaokeId: 'lp-ai-cap-de', skipAutoListen: true });
+    });
     document.getElementById('lp-ai-voice-stop').addEventListener('click', () => {
       stopSpeaking();
       state.cancelRecording = true;
@@ -994,11 +1481,19 @@
       setVoiceStatus('idle');
     });
 
+    const autoBtnInit = document.getElementById('lp-spk-auto-btn');
+    if (autoBtnInit) {
+      autoBtnInit.textContent = state.autoListen ? 'Auto On' : 'Auto Off';
+      autoBtnInit.classList.toggle('active', state.autoListen);
+    }
+
     updateTeacherUI();
     setVoiceStatus('idle');
     if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
       window.speechSynthesis.onvoiceschanged = () => pickGermanVoice();
     }
+    observeExamTransitions();
+    syncExamLockUI();
     renderAll();
   }
 
@@ -1092,6 +1587,8 @@
           persistProfile();
           state.settingsOpen = false;
           state.histories.speaking = [];
+          state.missionTurns = 0;
+          state.missionRewarded = false;
           persistHistories();
           state.lastDe = sc.greetDe;
           state.lastEn = sc.greetEn;
@@ -1104,7 +1601,7 @@
           renderPopover();
           renderSpeakingStage();
           unlockAudioPlayback();
-          speakGerman(sc.greetDe, true);
+          speakGerman(sc.greetDe, true, { karaokeId: 'lp-ai-cap-de' });
         });
         scenWrap.appendChild(b);
       });
@@ -1121,6 +1618,9 @@
     const btnDrill = document.getElementById('lp-ai-mode-drill');
     const scenPill = document.getElementById('lp-muse-scenario-pill');
     const replayBtn = document.getElementById('lp-ai-voice-replay');
+    const slowBtn = document.getElementById('lp-ai-voice-slow');
+    const stripEl = document.getElementById('lp-spk-strip');
+    const toolsRow = document.getElementById('lp-spk-tools-row');
 
     const isSpeaking = state.mode === 'speaking';
     if (panel) panel.classList.toggle('speaking-mode', isSpeaking);
@@ -1135,50 +1635,75 @@
     if (captions) captions.style.display = state.drillMode ? 'none' : 'flex';
     if (teacherStage) teacherStage.classList.toggle('compact', state.drillMode);
     if (replayBtn) replayBtn.style.display = state.drillMode ? 'none' : 'inline-flex';
+    if (slowBtn) slowBtn.style.display = state.drillMode ? 'none' : 'inline-flex';
+    if (stripEl) stripEl.style.display = state.drillMode ? 'none' : 'flex';
+    if (toolsRow) toolsRow.style.display = state.drillMode ? 'none' : 'flex';
 
     const cur = DRILL_PHRASES[state.drillIndex];
     const tEl = document.getElementById('lp-ai-drill-target');
     const eEl = document.getElementById('lp-ai-drill-en');
     const cEl = document.getElementById('lp-ai-drill-cat');
     const pEl = document.getElementById('lp-ai-drill-progress');
-    if (tEl) tEl.textContent = cur.de;
+    if (tEl) buildClickableGermanWords(tEl, cur.de, 'lp-ai-drill-target');
     if (eEl) eEl.textContent = cur.en;
     if (cEl) cEl.textContent = cur.cat;
     if (pEl) pEl.textContent = `${state.drillIndex + 1} / ${DRILL_PHRASES.length} · ${state.profile.masteredDrills.length} mastered`;
 
+    renderMissionAndGoal();
     if (!state.drillMode) renderVoiceCaptions();
     setVoiceStatus(state.voiceStatus);
   }
 
   async function evaluatePronunciation(spoken) {
+    if (getExamLockState().locked) { syncExamLockUI(); return; }
     const drill = DRILL_PHRASES[state.drillIndex];
     const target = drill.de;
-    const clean = (s) => s.toLowerCase().replace(/[.,!?¿¡"'„“‚’]/g, '').trim().split(/\s+/).filter(Boolean);
-    const targetWords = target.split(/\s+/);
-    const spokenSet = new Set(clean(spoken));
-    let matched = 0;
-    const missed = [];
-    const htmlWords = targetWords.map(w => {
-      const norm = w.toLowerCase().replace(/[.,!?„“‚’]/g, '');
-      if (spokenSet.has(norm)) { matched++; return `<span class="lp-ai-word-ok">${escapeHtml(w)}</span>`; }
-      missed.push(norm);
-      return `<span class="lp-ai-word-miss">${escapeHtml(w)}</span>`;
-    });
-    const pct = Math.round((matched / Math.max(1, targetWords.length)) * 100);
+    const scored = (Logic && typeof Logic.scorePronunciation === 'function')
+      ? Logic.scorePronunciation(target, spoken)
+      : (() => {
+          const clean = (s) => s.toLowerCase().replace(/[.,!?¿¡"'„“‚’]/g, '').trim().split(/\s+/).filter(Boolean);
+          const targetWords = target.split(/\s+/);
+          const spokenSet = new Set(clean(spoken));
+          let matched = 0;
+          const missed = [];
+          const words = targetWords.map(w => {
+            const norm = w.toLowerCase().replace(/[.,!?„“‚’]/g, '');
+            if (spokenSet.has(norm)) { matched++; return { raw: w, norm, status: 'ok' }; }
+            missed.push(norm);
+            return { raw: w, norm, status: 'miss' };
+          });
+          return { pct: Math.round((matched / Math.max(1, targetWords.length)) * 100), words, missed };
+        })();
 
+    const pct = scored.pct;
     state.profile.drillsCompleted += 1;
     state.profile.pronScores.push(pct);
     if (state.profile.pronScores.length > 10) state.profile.pronScores = state.profile.pronScores.slice(-10);
     if (pct >= 90 && !state.profile.masteredDrills.includes(state.drillIndex)) state.profile.masteredDrills.push(state.drillIndex);
-    missed.forEach(w => { if (w.length > 2 && !state.profile.weakWords.includes(w)) state.profile.weakWords.push(w); });
+    (scored.missed || []).forEach(w => {
+      const nw = String(w || '').toLowerCase();
+      if (nw.length > 2 && !state.profile.weakWords.includes(nw)) state.profile.weakWords.push(nw);
+    });
     if (state.profile.weakWords.length > 10) state.profile.weakWords = state.profile.weakWords.slice(-10);
     persistProfile();
+    incrementDailySpeakingTurn();
 
     const pEl = document.getElementById('lp-ai-drill-progress');
     if (pEl) pEl.textContent = `${state.drillIndex + 1} / ${DRILL_PHRASES.length} · ${state.profile.masteredDrills.length} mastered`;
     const resEl = document.getElementById('lp-ai-drill-result');
     if (resEl) {
-      resEl.innerHTML = `<div>Heard: "${escapeHtml(spoken)}" (<strong>${pct}%</strong>)</div><div style="margin-top:4px;">${htmlWords.join(' ')}</div><div class="lp-ai-drill-coach" id="lp-ai-drill-coach">Listening closely…</div>`;
+      const chipsHtml = (scored.words || []).map(w => {
+        const cls = w.status === 'ok' ? 'lp-ai-word-ok' : w.status === 'close' ? 'lp-ai-word-close' : 'lp-ai-word-miss';
+        const safeWord = escapeHtml(w.raw.replace(/[.,!?]+$/g, ''));
+        return `<button type="button" class="${cls}" data-drill-word="${safeWord}" title="Tap to hear slowly">${escapeHtml(w.raw)}${w.status === 'ok' ? ' ✓' : ''}</button>`;
+      }).join('');
+      resEl.innerHTML = `<div>Heard: "${escapeHtml(spoken)}" · <strong>${pct}%</strong></div><div class="lp-ai-word-chips">${chipsHtml}</div><div class="lp-ai-drill-coach" id="lp-ai-drill-coach">Clara AI is listening closely…</div>`;
+      resEl.querySelectorAll('[data-drill-word]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          unlockAudioPlayback();
+          speakGerman(btn.getAttribute('data-drill-word') || '', false, { slow: true, skipAutoListen: true });
+        });
+      });
     }
 
     setVoiceStatus('thinking');
@@ -1191,6 +1716,7 @@
           task: 'pronunciation_feedback',
           level: state.profile.germanLevel,
           teacher: state.teacher,
+          examActive: getExamLockState().locked,
           targetPhrase: target,
           spokenText: spoken
         })
@@ -1207,11 +1733,11 @@
         if (parsed.better) parts.push(`<div style="opacity:.85;margin-top:2px;"><strong>Stress:</strong> ${escapeHtml(parsed.better)}</div>`);
         coachEl.innerHTML = parts.join('');
       } else if (coachEl) {
-        coachEl.textContent = pct >= 90 ? 'Crisp! Try the next phrase.' : 'Tap Listen and focus on the underlined words.';
+        coachEl.textContent = pct >= 90 ? 'Crisp! Try the next phrase.' : 'Tap any dashed word to hear it slowly, then hit Shadow.';
       }
     } catch (e) {
       const coachEl = document.getElementById('lp-ai-drill-coach');
-      if (coachEl) coachEl.textContent = 'Tap Listen and try repeating slowly.';
+      if (coachEl) coachEl.textContent = 'Tap any word to hear it slowly and try again.';
     } finally {
       setVoiceStatus('idle');
     }
@@ -1246,6 +1772,8 @@
   }
 
   async function toggleMic() {
+    if (getExamLockState().locked) { syncExamLockUI(); return; }
+    if (!getLoggedInUser()) { openPortalLoginModal(); return; }
     const micBtn = document.getElementById('lp-ai-mic');
     if (state.recording) {
       if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') { state.mediaRecorder.stop(); return; }
@@ -1486,17 +2014,15 @@
   }
 
   function renderEmptyWelcome(box) {
-    const meta = getTeacherMeta();
+    const first = getUserFirstName();
     const wrap = document.createElement('div');
     wrap.className = 'lp-muse-welcome';
     const tagline = state.mode === 'dmat'
       ? 'Ready to crush Equations, Latin Squares & Figures?'
       : `Let’s make German ${state.profile.germanLevel} actually click.`;
     wrap.innerHTML = `
-      <div class="lp-muse-welcome-orb">
-        <img id="lp-muse-empty-img" src="${meta.idle}" alt="${meta.name}" />
-      </div>
-      <div class="lp-muse-welcome-title">Hey, I’m ${meta.name}.</div>
+      <img class="lp-clara-welcome-logo" src="${CLARA_LOGO_STACKED}" alt="Clara AI" />
+      <div class="lp-muse-welcome-title">${first ? `Hey ${escapeHtml(first)}, I’m Clara AI.` : 'Hey, I’m Clara AI.'}</div>
       <div class="lp-muse-welcome-sub">${escapeHtml(tagline)}</div>
     `;
     const cards = document.createElement('div');
@@ -1622,25 +2148,89 @@
     box.scrollTop = box.scrollHeight;
   }
 
+  function syncExamLockUI() {
+    const panel = document.getElementById('lp-ai-panel');
+    const fab = document.getElementById('lp-ai-fab');
+    const titleEl = document.getElementById('lp-clara-exam-gate-title');
+    const subEl = document.getElementById('lp-clara-exam-gate-sub');
+    const lock = getExamLockState();
+    const wasLocked = state.examLocked;
+    state.examLocked = lock.locked;
+
+    if (panel) panel.classList.toggle('exam-locked', lock.locked);
+    if (fab) {
+      fab.classList.toggle('exam-locked', lock.locked);
+      fab.setAttribute('aria-label', lock.locked ? 'Clara AI paused during exam' : 'Open Clara AI');
+      fab.setAttribute('title', lock.locked ? 'Clara AI is paused until you submit your test' : 'Clara AI');
+    }
+    if (lock.locked) {
+      if (titleEl && lock.title) titleEl.textContent = lock.title;
+      if (subEl && lock.subtitle) subEl.textContent = lock.subtitle;
+      if (!wasLocked) {
+        state.settingsOpen = false;
+        stopSpeaking();
+        state.cancelRecording = true;
+        if (state.recording && state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          try { state.mediaRecorder.stop(); } catch (e) {}
+        } else if (state.recording && state.recognition) {
+          try { state.recognition.stop(); } catch (e) {}
+        }
+        setVoiceStatus('idle');
+      }
+    }
+  }
+
+  let _examObserver = null;
+  function observeExamTransitions() {
+    if (_examObserver || typeof MutationObserver === 'undefined') return;
+    const targets = ['view-exam', 'view-transition', 'assessView']
+      .map(id => document.getElementById(id))
+      .filter(Boolean);
+    if (!targets.length) return;
+    _examObserver = new MutationObserver(() => {
+      syncExamLockUI();
+    });
+    targets.forEach(el => {
+      _examObserver.observe(el, { attributes: true, attributeFilter: ['class', 'style'], subtree: true });
+    });
+  }
+
+  function syncAuthUI() {
+    const panel = document.getElementById('lp-ai-panel');
+    if (!panel) return;
+    const authed = !!getLoggedInUser();
+    panel.classList.toggle('logged-out', !authed);
+    if (!authed) {
+      state.settingsOpen = false;
+      stopSpeaking();
+    }
+  }
+
   function renderAll() {
     const panel = document.getElementById('lp-ai-panel');
     if (!panel) return;
+    syncExamLockUI();
+    syncAuthUI();
     panel.querySelectorAll('.lp-ai-tab').forEach(t => {
       t.classList.toggle('active', t.getAttribute('data-mode') === state.mode);
     });
     const inp = document.getElementById('lp-ai-input');
     if (inp) {
       inp.placeholder = state.mode === 'dmat'
-        ? 'Ask a dMAT doubt or paste an image…'
-        : `Ask ${getTeacherMeta().name} in German (${state.profile.germanLevel})…`;
+        ? 'Ask Clara AI a dMAT doubt or paste an image…'
+        : `Ask Clara AI in German (${state.profile.germanLevel})…`;
     }
     renderHeaderMeta();
+    if (!getLoggedInUser() || state.examLocked) return;
     renderPopover();
     renderSpeakingStage();
     renderMessages();
   }
 
   async function sendMessage(overrideText, opts) {
+    const lock = getExamLockState();
+    if (lock.locked) { syncExamLockUI(); return; }
+    if (!getLoggedInUser()) { openPortalLoginModal(); return; }
     if (state.sending) return;
     const inp = document.getElementById('lp-ai-input');
     const sendBtn = document.getElementById('lp-ai-send');
@@ -1657,13 +2247,12 @@
     const imgMime = activeMode === 'speaking' ? '' : state.imageMime;
     if (activeMode !== 'speaking') { state.imageBase64 = ''; state.imageMime = ''; state.imageName = ''; renderImagePreview(); }
 
+    const missionBefore = getMissionState();
     state.sending = true;
     if (sendBtn) sendBtn.disabled = true;
     if (activeMode === 'speaking') {
       setVoiceStatus('thinking');
     } else {
-      const headImg = document.getElementById('lp-muse-head-img');
-      if (headImg) headImg.setAttribute('src', getTeacherMeta().think);
       state.histories[activeMode].push({ role: 'model', text: '', isThinking: true });
       renderMessages();
     }
@@ -1678,8 +2267,12 @@
           style: (opts && opts.styleOverride) ? opts.styleOverride : state.profile.style,
           scenario: state.profile.scenario,
           teacher: state.teacher,
-          pageContext: getPageContext(),
+          examActive: getExamLockState().locked,
+          missionStep: activeMode === 'speaking' ? missionBefore.activeLabel : '',
+          pageContext: { ...getPageContext(), examActive: getExamLockState().locked },
           learnerProfile: {
+            name: getUserDisplayName(),
+            firstName: getUserFirstName(),
             xp: state.profile.xp,
             streak: state.profile.streak,
             avgPronScore: getAvgPronScore(),
@@ -1693,6 +2286,11 @@
       });
       const data = await res.json().catch(() => ({}));
       if (activeMode !== 'speaking') state.histories[activeMode].pop();
+
+      if (res.status === 403 && data.examLocked) {
+        syncExamLockUI();
+        return;
+      }
 
       if (!res.ok || !data.reply) {
         const errMsg = data.error || 'Could not reach Clara AI right now. Please try again.';
@@ -1720,14 +2318,23 @@
         });
 
         if (activeMode === 'speaking') {
+          state.missionTurns += 1;
+          incrementDailySpeakingTurn();
+          const mAfter = getMissionState();
+          if (mAfter.done && !state.missionRewarded) {
+            state.missionRewarded = true;
+            triggerMoodReaction('celebrate', `${mAfter.title} complete!`, 15);
+            awardXpFloat(15);
+          }
           const parsed = parseSpeakingReply(data.reply);
           state.lastDe = parsed.de;
           state.lastEn = parsed.en;
           state.lastTip = parsed.tip;
           state.lastScore = parsed.score;
           state.lastBetter = parsed.better;
+          renderMissionAndGoal();
           renderVoiceCaptions();
-          speakGerman(parsed.de, true);
+          speakGerman(parsed.de, true, { karaokeId: 'lp-ai-cap-de' });
         }
       }
       persistHistories();
@@ -1743,8 +2350,6 @@
       state.sending = false;
       if (sendBtn) sendBtn.disabled = false;
       if (activeMode !== 'speaking') {
-        const headImg = document.getElementById('lp-muse-head-img');
-        if (headImg) headImg.setAttribute('src', getTeacherMeta().idle);
         renderMessages();
       }
     }

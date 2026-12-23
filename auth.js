@@ -1462,6 +1462,46 @@
         ? `<img src="${escapeHtml(user.picture)}" alt="${escapeHtml(user.name)}" class="user-pill-avatar" style="object-fit:cover;"/>`
         : `<div class="user-pill-avatar ${user.provider === 'google' ? 'google-avatar' : ''}">${initial}</div>`;
 
+      const getOwnSubCount = (activeUser) => {
+        try {
+          if (!activeUser) return 0;
+          const deleted = JSON.parse(localStorage.getItem('dmat_deleted_ids') || '[]');
+          const raw = localStorage.getItem('dmat_submissions') || localStorage.getItem('dmat_submissions_v1');
+          let list = [];
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) list = arr;
+          }
+          if (list.length === 0 && typeof window.CloudSync !== 'undefined' && typeof window.CloudSync.getLocalList === 'function') {
+            list = window.CloudSync.getLocalList() || [];
+          }
+          if (typeof window.PortalSubmissionScope !== 'undefined' && typeof window.PortalSubmissionScope.countUserSubmissions === 'function') {
+            return window.PortalSubmissionScope.countUserSubmissions(list, activeUser, { deletedIds: deleted, excludeSamples: true });
+          }
+          const normText = v => String(v || '').trim().replace(/\s+/g, ' ').toLowerCase();
+          const normEmail = v => String(v || '').trim().toLowerCase();
+          const userEmail = normEmail(activeUser.email);
+          const userName = normText(activeUser.name);
+          const userId = String(activeUser.id || '').trim();
+          return list.filter(s => {
+            if (!s || !s.id || String(s.id).startsWith('sub-live-') || deleted.includes(s.id)) return false;
+            const dk = String(s.difficultyKey || '').toLowerCase();
+            const df = String(s.difficulty || '').toLowerCase();
+            if (dk.startsWith('sample') || df.includes('free sample')) return false;
+            const subOwnerId = String(s.ownerId || s.userId || '').trim();
+            if (subOwnerId && userId) return subOwnerId === userId;
+            const subEmail = normEmail(s.candidateEmail || s.userEmail || s.email || '');
+            if (subEmail) return !!userEmail && subEmail === userEmail;
+            const subName = normText(s.candidateName);
+            return !!subName && !!userName && subName === userName;
+          }).length;
+        } catch (e) {
+          return 0;
+        }
+      };
+
+      const subCount = getOwnSubCount(user);
+
       container.innerHTML = `
         <div class="user-profile-pill" id="user-profile-trigger">
           ${avatarHtml}
@@ -1477,6 +1517,12 @@
             <button type="button" class="user-dropdown-item" id="btn-header-edit-name">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
               <span>Edit Name</span>
+            </button>
+            <!-- My Submissions -->
+            <button type="button" class="user-dropdown-item" id="btn-header-submissions">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>My Submissions</span>
+              <span class="user-dropdown-badge sub-count-display">${subCount}</span>
             </button>
             <!-- Order History -->
             <button type="button" class="user-dropdown-item" id="btn-header-orders">
@@ -1494,12 +1540,19 @@
       const trigger = document.getElementById('user-profile-trigger');
       const menu = document.getElementById('user-dropdown-menu');
       const editNameBtn = document.getElementById('btn-header-edit-name');
+      const submissionsBtn = document.getElementById('btn-header-submissions');
       const ordersBtn = document.getElementById('btn-header-orders');
       const logoutBtn = document.getElementById('btn-header-logout');
 
       if (trigger && menu) {
         trigger.addEventListener('click', (e) => {
           e.stopPropagation();
+          try {
+            const count = getOwnSubCount(getUser());
+            document.querySelectorAll('.sub-count-display').forEach(b => {
+              b.textContent = count;
+            });
+          } catch (err) { }
           menu.classList.toggle('show');
         });
 
@@ -1513,6 +1566,18 @@
           e.stopPropagation();
           menu.classList.remove('show');
           openEditNameModal();
+        });
+      }
+
+      if (submissionsBtn) {
+        submissionsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          menu.classList.remove('show');
+          if (typeof window.openPortalSubmissions === 'function') {
+            window.openPortalSubmissions();
+          } else {
+            window.location.href = '/dmat#submissions';
+          }
         });
       }
 
@@ -2210,10 +2275,28 @@
       link.href = 'ai_tutor.css';
       document.head.appendChild(link);
     }
+    if (!document.querySelector('script[src="submission_scope.js"]')) {
+      const scopeScript = document.createElement('script');
+      scopeScript.src = 'submission_scope.js';
+      scopeScript.async = false;
+      document.body.appendChild(scopeScript);
+    }
+    if (!document.querySelector('script[src="submission_review.js"]')) {
+      const reviewScript = document.createElement('script');
+      reviewScript.src = 'submission_review.js';
+      reviewScript.async = false;
+      document.body.appendChild(reviewScript);
+    }
+    if (!document.querySelector('script[src="clara_logic.js"]')) {
+      const logicScript = document.createElement('script');
+      logicScript.src = 'clara_logic.js';
+      logicScript.async = false;
+      document.body.appendChild(logicScript);
+    }
     if (!document.querySelector('script[src="ai_tutor.js"]')) {
       const script = document.createElement('script');
       script.src = 'ai_tutor.js';
-      script.defer = true;
+      script.async = false;
       document.body.appendChild(script);
     }
   }

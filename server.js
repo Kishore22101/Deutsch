@@ -2745,10 +2745,15 @@ const server = http.createServer((req, res) => {
             res.end(JSON.stringify({ success: true, deleted: item.id }));
             return;
           }
-          if (item && item.id) {
-            localDeletedIds = localDeletedIds.filter(id => id !== item.id);
-            localSubmissionsMemory = localSubmissionsMemory.filter(s => s.id !== item.id);
-            localSubmissionsMemory.unshift(item);
+          if (item && typeof item === 'object' && !Array.isArray(item) && typeof item.id === 'string' && item.id.trim()) {
+            const cleanId = item.id.trim();
+            const normalized = Object.assign({}, item, { id: cleanId });
+            if (typeof normalized.candidateEmail === 'string') {
+              normalized.candidateEmail = normalized.candidateEmail.trim().toLowerCase();
+            }
+            localDeletedIds = localDeletedIds.filter(id => id !== cleanId);
+            localSubmissionsMemory = localSubmissionsMemory.filter(s => s.id !== cleanId);
+            localSubmissionsMemory.unshift(normalized);
           }
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ success: true, count: localSubmissionsMemory.length }));
@@ -2760,8 +2765,15 @@ const server = http.createServer((req, res) => {
       return;
     }
 
+    const emailFilter = String(parsedUrl.searchParams.get('email') || '').trim().toLowerCase();
+    const visible = emailFilter
+      ? localSubmissionsMemory.filter(s => {
+          const subEmail = String((s && (s.candidateEmail || s.userEmail || s.email)) || '').trim().toLowerCase();
+          return subEmail === emailFilter;
+        })
+      : localSubmissionsMemory;
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ submissions: localSubmissionsMemory, deletedIds: localDeletedIds }));
+    res.end(JSON.stringify({ submissions: visible, deletedIds: localDeletedIds }));
     return;
   }
 

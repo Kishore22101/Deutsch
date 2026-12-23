@@ -38,10 +38,15 @@ module.exports = async function handler(req, res) {
         if (!deletedIds.includes(body.id)) deletedIds.push(body.id);
         return res.status(200).json({ success: true, deleted: body.id });
       }
-      if (body && body.id) {
-        deletedIds = deletedIds.filter(id => id !== body.id);
-        cachedSubmissions = cachedSubmissions.filter(s => s.id !== body.id);
-        cachedSubmissions.unshift(body);
+      if (body && typeof body === 'object' && !Array.isArray(body) && typeof body.id === 'string' && body.id.trim()) {
+        const cleanId = body.id.trim();
+        const normalized = Object.assign({}, body, { id: cleanId });
+        if (typeof normalized.candidateEmail === 'string') {
+          normalized.candidateEmail = normalized.candidateEmail.trim().toLowerCase();
+        }
+        deletedIds = deletedIds.filter(id => id !== cleanId);
+        cachedSubmissions = cachedSubmissions.filter(s => s.id !== cleanId);
+        cachedSubmissions.unshift(normalized);
       }
       return res.status(200).json({ success: true, count: cachedSubmissions.length });
     } catch (e) {
@@ -49,6 +54,13 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  // GET
-  return res.status(200).json({ submissions: cachedSubmissions, deletedIds });
+  // GET — optionally scoped to a single user email when ?email= is supplied
+  const emailFilter = String((req.query && req.query.email) || '').trim().toLowerCase();
+  const visible = emailFilter
+    ? cachedSubmissions.filter(s => {
+        const subEmail = String((s && (s.candidateEmail || s.userEmail || s.email)) || '').trim().toLowerCase();
+        return subEmail === emailFilter;
+      })
+    : cachedSubmissions;
+  return res.status(200).json({ submissions: visible, deletedIds });
 };

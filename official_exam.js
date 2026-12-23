@@ -100,11 +100,27 @@
     window.addEventListener('resize', updateTopbarOffset);
     document.addEventListener('pointerdown', unlockTimerAudio, { once: true });
     renderSubmissionsCount();
+    document.addEventListener('portal:auth-change', () => {
+      renderSubmissionsCount();
+      if (dom.modalSubmissions && !dom.modalSubmissions.classList.contains('hidden')) {
+        renderSubmissionsTable();
+      }
+    });
     if (!checkPersistentSession()) showView('overview');
     if (typeof CloudSync !== 'undefined' && CloudSync.fetchRemoteSubmissions) {
-      CloudSync.fetchRemoteSubmissions().then(renderSubmissionsCount).catch(() => {});
+      CloudSync.fetchRemoteSubmissions().then(() => {
+        renderSubmissionsCount();
+        if (dom.modalSubmissions && !dom.modalSubmissions.classList.contains('hidden')) {
+          renderSubmissionsTable();
+        }
+      }).catch(() => {});
       if (CloudSync.subscribeRealTime) {
-        CloudSync.subscribeRealTime(() => renderSubmissionsCount());
+        CloudSync.subscribeRealTime(() => {
+          renderSubmissionsCount();
+          if (dom.modalSubmissions && !dom.modalSubmissions.classList.contains('hidden')) {
+            renderSubmissionsTable();
+          }
+        });
       }
     }
   }
@@ -161,6 +177,7 @@
     if (dom.btnSubmitSection) dom.btnSubmitSection.addEventListener('click', handleManualSectionSubmit);
     if (dom.btnStartNextModule) dom.btnStartNextModule.addEventListener('click', startNextModuleFromTransition);
     if (dom.btnRetakeOfficial) dom.btnRetakeOfficial.addEventListener('click', openStartModal);
+    window.openPortalSubmissions = openSubmissionsModal;
     if (dom.btnNavSubmissions) dom.btnNavSubmissions.addEventListener('click', openSubmissionsModal);
     if (dom.btnCloseSubmissions) dom.btnCloseSubmissions.addEventListener('click', closeSubmissionsModal);
     if (dom.subSearchInput) dom.subSearchInput.addEventListener('input', renderSubmissionsTable);
@@ -868,7 +885,7 @@
       ...(state.moduleResults[1] ? state.moduleResults[1].details : []).map((d, i) => ({ ...d, questionId: 20 + i + 1, moduleLabel: 'Module 2 · Math' })),
       ...(state.moduleResults[2] ? state.moduleResults[2].details : []).map((d, i) => ({ ...d, questionId: 40 + i + 1, moduleLabel: 'Module 3 · Latin' }))
     ];
-    const subObj = {
+    const rawSubObj = {
       id: `sub-official-${Date.now()}`,
       candidateName: state.candidateName,
       candidateEmail: (typeof AuthManager !== 'undefined' && AuthManager.getUser()) ? (AuthManager.getUser().email || '') : '',
@@ -892,6 +909,9 @@
       })),
       details: allDetails
     };
+    const subObj = (typeof PortalSubmissionScope !== 'undefined')
+      ? PortalSubmissionScope.stampSubmissionOwner(rawSubObj)
+      : rawSubObj;
     if (typeof CloudSync !== 'undefined' && CloudSync.broadcastSubmission) {
       CloudSync.broadcastSubmission(subObj).catch(() => {});
     }
@@ -1039,7 +1059,7 @@
     });
   }
 
-  function getSubmissions() {
+  function getAllSubmissions() {
     if (typeof CloudSync !== 'undefined' && CloudSync.getLocalList) {
       return CloudSync.getLocalList();
     }
@@ -1053,6 +1073,14 @@
     return [];
   }
 
+  function getSubmissions() {
+    const all = getAllSubmissions();
+    if (typeof PortalSubmissionScope !== 'undefined') {
+      return PortalSubmissionScope.filterUserSubmissions(all, PortalSubmissionScope.getCurrentUser(), { excludeSamples: true });
+    }
+    return [];
+  }
+
   function isSampleSubmission(s) {
     if (!s) return false;
     const dk = String(s.difficultyKey || '').toLowerCase();
@@ -1061,8 +1089,9 @@
   }
 
   function renderSubmissionsCount() {
-    if (!dom.subCountBadge) return;
-    dom.subCountBadge.textContent = getSubmissions().filter(s => !isSampleSubmission(s)).length;
+    const count = getSubmissions().length;
+    if (dom.subCountBadge) dom.subCountBadge.textContent = count;
+    document.querySelectorAll('.sub-count-display').forEach(b => { b.textContent = count; });
   }
 
   function openSubmissionsModal() {
@@ -1077,10 +1106,9 @@
   function renderSubmissionsTable() {
     if (!dom.submissionsTableBody) return;
     const filter = (dom.subSearchInput ? dom.subSearchInput.value : '').toLowerCase().trim();
-    let list = getSubmissions().filter(s => !isSampleSubmission(s));
+    let list = getSubmissions();
     if (filter) {
       list = list.filter(s =>
-        (s.candidateName || '').toLowerCase().includes(filter) ||
         (s.difficulty || '').toLowerCase().includes(filter) ||
         (s.submittedAt || '').toLowerCase().includes(filter)
       );
@@ -1091,16 +1119,30 @@
       return;
     }
     if (dom.submissionsEmptyState) dom.submissionsEmptyState.classList.add('hidden');
-    dom.submissionsTableBody.innerHTML = list.map((s, idx) => `
-      <tr>
+    dom.submissionsTableBody.innerHTML = '';
+    list.forEach((s, idx) => {
+      const tr = document.createElement('tr');
+      tr.className = 'sub-row-clickable';
+      const summaryHtml = (typeof PortalSubmissionReview !== 'undefined')
+        ? PortalSubmissionReview.renderSummaryCellHtml(s)
+        : '<span style="color:var(--t-45); font-size:11px;">—</span>';
+      tr.innerHTML = `
         <td style="color:var(--t-45);">${idx + 1}</td>
-        <td><strong>${escapeHtml(s.candidateName || '—')}</strong></td>
         <td><span class="sub-diff-pill">${escapeHtml(s.difficulty || '—')}</span></td>
         <td><strong style="color:${(s.percentage !== undefined ? s.percentage >= 75 : s.score >= 15) ? '#10b981' : '#f59e0b'};">${s.score} / ${s.total}</strong> <span style="font-size:11px;color:var(--t-45);">(${s.percentage}%)</span></td>
+        <td>${summaryHtml}</td>
         <td>${escapeHtml(s.timeTakenFormatted || '—')}</td>
         <td style="color:var(--t-70); font-size:12px;">${escapeHtml(s.submittedAt || '—')}</td>
-      </tr>
-    `).join('');
+        <td style="text-align:right;"><button type="button" class="sub-review-btn">Review</button></td>
+      `;
+      tr.addEventListener('click', (e) => {
+        const mistakePill = e.target && e.target.closest && e.target.closest('.is-mistake');
+        if (typeof PortalSubmissionReview !== 'undefined') {
+          PortalSubmissionReview.open(s, mistakePill ? 'mistakes' : 'all');
+        }
+      });
+      dom.submissionsTableBody.appendChild(tr);
+    });
   }
 
   function exportSubmissionsCsv() {
@@ -1109,10 +1151,9 @@
       alert('No submissions recorded to export.');
       return;
     }
-    const headers = ['#', 'Candidate Name', 'Test Set', 'Score', 'Total', 'Percentage', 'Time Taken', 'Date & Time'];
+    const headers = ['#', 'Test Set', 'Score', 'Total', 'Percentage', 'Time Taken', 'Date & Time'];
     const rows = list.map((s, idx) => [
       idx + 1,
-      `"${(s.candidateName || '').replace(/"/g, '""')}"`,
       `"${(s.difficulty || '').replace(/"/g, '""')}"`,
       s.score,
       s.total,
@@ -1125,7 +1166,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `dmat_submissions_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `my_dmat_submissions_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }

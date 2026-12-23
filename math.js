@@ -49,6 +49,12 @@
     window.addEventListener('resize', updateTopbarOffset);
     document.addEventListener('pointerdown', unlockTimerAudio, { once: true });
     renderSubmissionsCount();
+    document.addEventListener('portal:auth-change', () => {
+      renderSubmissionsCount();
+      if (dom.modalSubmissions && !dom.modalSubmissions.classList.contains('hidden')) {
+        renderSubmissionsTable();
+      }
+    });
     if (!checkAutoSubmitNotice() && !checkPersistentTimer()) showView('difficulties');
     initCloudSync();
   }
@@ -355,6 +361,7 @@
     }
 
     // Submissions nav buttons
+    window.openPortalSubmissions = openSubmissionsModal;
     if (dom.btnNavSubmissions) dom.btnNavSubmissions.addEventListener('click', openSubmissionsModal);
     if (dom.btnHeroSubmissions) dom.btnHeroSubmissions.addEventListener('click', openSubmissionsModal);
     if (dom.btnCloseSubmissions) dom.btnCloseSubmissions.addEventListener('click', closeSubmissionsModal);
@@ -1086,7 +1093,7 @@
 
     const setDisplayName = getSetDisplayName(state.selectedSet);
 
-    const submission = {
+    const rawSubmission = {
       id: 'sub-' + Date.now(),
       candidateName: state.candidateName,
       candidateEmail: (typeof AuthManager !== 'undefined' && AuthManager.getUser()) ? (AuthManager.getUser().email || '') : '',
@@ -1104,6 +1111,9 @@
       status: status,
       details: details
     };
+    const submission = (typeof PortalSubmissionScope !== 'undefined')
+      ? PortalSubmissionScope.stampSubmissionOwner(rawSubmission)
+      : rawSubmission;
 
     saveSubmission(submission);
 
@@ -1207,7 +1217,7 @@
     return false;
   }
 
-  function getSubmissions() {
+  function getAllSubmissions() {
     if (typeof CloudSync !== 'undefined' && CloudSync.getLocalList) {
       return CloudSync.getLocalList();
     }
@@ -1221,8 +1231,16 @@
     return [];
   }
 
+  function getSubmissions() {
+    const all = getAllSubmissions();
+    if (typeof PortalSubmissionScope !== 'undefined') {
+      return PortalSubmissionScope.filterUserSubmissions(all, PortalSubmissionScope.getCurrentUser(), { excludeSamples: true });
+    }
+    return [];
+  }
+
   function saveSubmission(sub) {
-    const list = getSubmissions();
+    const list = getAllSubmissions();
     list.unshift(sub);
     localStorage.setItem('dmat_submissions', JSON.stringify(list));
   }
@@ -1235,7 +1253,7 @@
   }
 
   function renderSubmissionsCount() {
-    const count = getSubmissions().filter(s => !isSampleSubmission(s)).length;
+    const count = getSubmissions().length;
     if (dom.subCountBadge) dom.subCountBadge.textContent = count;
     if (dom.heroSubCount) dom.heroSubCount.textContent = count;
   }
@@ -1250,12 +1268,11 @@
   }
 
   function renderSubmissionsTable() {
-    const subs = getSubmissions().filter(s => !isSampleSubmission(s));
+    const subs = getSubmissions();
     const query = (dom.subSearchInput ? dom.subSearchInput.value : '').toLowerCase().trim();
     const filtered = subs.filter(s => {
       if (!query) return true;
-      return (s.candidateName || '').toLowerCase().includes(query) ||
-        (s.difficulty || '').toLowerCase().includes(query) ||
+      return (s.difficulty || '').toLowerCase().includes(query) ||
         (s.submittedAt || '').toLowerCase().includes(query);
     });
 
@@ -1268,41 +1285,50 @@
 
     filtered.forEach((sub, idx) => {
       const tr = document.createElement('tr');
+      tr.className = 'sub-row-clickable';
+      const summaryHtml = (typeof PortalSubmissionReview !== 'undefined')
+        ? PortalSubmissionReview.renderSummaryCellHtml(sub)
+        : '<span style="color:var(--t-45); font-size:11px;">—</span>';
       tr.innerHTML = `
         <td style="color:var(--t-45);">${idx + 1}</td>
-        <td><strong>${escapeHtml(sub.candidateName)}</strong></td>
-        <td><span class="badge-tag-diff">${sub.difficulty}</span></td>
+        <td><span class="badge-tag-diff">${escapeHtml(sub.difficulty || '—')}</span></td>
         <td><strong style="color:${(sub.percentage !== undefined ? sub.percentage >= 75 : sub.score >= 15) ? '#10b981' : '#f59e0b'};">${sub.score} / ${sub.total}</strong> (${sub.percentage}%)</td>
-        <td>${sub.timeTakenFormatted}</td>
-        <td style="color:var(--t-60); font-size:12px;">${sub.submittedAt}</td>
+        <td>${summaryHtml}</td>
+        <td>${escapeHtml(sub.timeTakenFormatted || '—')}</td>
+        <td style="color:var(--t-60); font-size:12px;">${escapeHtml(sub.submittedAt || '—')}</td>
+        <td style="text-align:right;"><button type="button" class="sub-review-btn">Review</button></td>
       `;
+      tr.addEventListener('click', (e) => {
+        const mistakePill = e.target && e.target.closest && e.target.closest('.is-mistake');
+        if (typeof PortalSubmissionReview !== 'undefined') {
+          PortalSubmissionReview.open(sub, mistakePill ? 'mistakes' : 'all');
+        }
+      });
       dom.subTableBody.appendChild(tr);
     });
   }
 
   function exportSubmissionsCsv() {
-    const subs = getSubmissions().filter(s => !isSampleSubmission(s));
+    const subs = getSubmissions();
     if (!subs.length) {
       alert('No submissions available to export.');
       return;
     }
-    const headers = ['ID', 'Candidate Name', 'Difficulty', 'Score', 'Total', 'Percentage', 'Time Taken', 'Submitted At'];
+    const headers = ['Test Set', 'Score', 'Total', 'Percentage', 'Time Taken', 'Submitted At'];
     const rows = subs.map(s => [
-      s.id,
-      `"${(s.candidateName || '').replace(/"/g, '""')}"`,
-      s.difficulty,
+      `"${(s.difficulty || '').replace(/"/g, '""')}"`,
       s.score,
       s.total,
       `${s.percentage}%`,
-      s.timeTakenFormatted,
-      s.submittedAt
+      `"${s.timeTakenFormatted || ''}"`,
+      `"${s.submittedAt || ''}"`
     ]);
     const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `dmat_math_submissions_${Date.now()}.csv`;
+    a.download = `my_math_submissions_${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }

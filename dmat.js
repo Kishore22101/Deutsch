@@ -30,6 +30,14 @@
     bindEvents();
     initSubmissionsStorage();
     render();
+    if (window.location.hash === '#submissions') {
+      openSubmissionsModal();
+    }
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#submissions') {
+        openSubmissionsModal();
+      }
+    });
   }
 
   function cacheDom() {
@@ -165,6 +173,13 @@
 
     updateSubmissionsCount();
 
+    document.addEventListener('portal:auth-change', () => {
+      updateSubmissionsCount();
+      if (dom.subTableBody && dom.submissionsModal && !dom.submissionsModal.classList.contains('hidden')) {
+        renderSubmissionsTable();
+      }
+    });
+
     // Live cross-device synchronization
     if (typeof CloudSync !== 'undefined') {
       CloudSync.fetchRemoteSubmissions().then(() => {
@@ -183,7 +198,7 @@
     }
   }
 
-  function getSubmissions() {
+  function getAllSubmissions() {
     try {
       const stored = localStorage.getItem('dmat_submissions');
       if (stored) {
@@ -193,6 +208,14 @@
         }
       }
     } catch (e) { }
+    return [];
+  }
+
+  function getSubmissions() {
+    const all = getAllSubmissions();
+    if (typeof PortalSubmissionScope !== 'undefined') {
+      return PortalSubmissionScope.filterUserSubmissions(all, PortalSubmissionScope.getCurrentUser(), { excludeSamples: true });
+    }
     return [];
   }
 
@@ -209,7 +232,7 @@
   }
 
   function updateSubmissionsCount() {
-    const list = getSubmissions().filter(s => !isSampleSubmission(s));
+    const list = getSubmissions();
     const count = list.length;
     const badges = document.querySelectorAll('.sub-count-display');
     badges.forEach(b => {
@@ -219,6 +242,7 @@
 
   function bindEvents() {
     // Top nav & shortcuts
+    window.openPortalSubmissions = openSubmissionsModal;
     if (dom.btnNavSubmissions) {
       dom.btnNavSubmissions.addEventListener('click', () => openSubmissionsModal());
     }
@@ -1109,9 +1133,10 @@
       }
     }
 
-    const submission = {
+    const rawSubmission = {
       id: 'sub-' + Date.now(),
       candidateName: state.candidateName,
+      candidateEmail: (typeof AuthManager !== 'undefined' && AuthManager.getUser()) ? (AuthManager.getUser().email || '') : '',
       difficulty: diffDisplay,
       difficultyKey: state.selectedDifficulty,
       subtest: isFiguresExam ? 'figures' : 'math',
@@ -1126,9 +1151,12 @@
       status: status,
       details: details
     };
+    const submission = (typeof PortalSubmissionScope !== 'undefined')
+      ? PortalSubmissionScope.stampSubmissionOwner(rawSubmission)
+      : rawSubmission;
 
-    // Save locally
-    const list = getSubmissions();
+    // Save locally into the full backing list (without wiping other local records)
+    const list = getAllSubmissions();
     list.unshift(submission);
     saveSubmissions(list);
 
@@ -1258,14 +1286,13 @@
   }
 
   function renderSubmissionsTable() {
-    const list = getSubmissions().filter(s => !isSampleSubmission(s));
+    const list = getSubmissions();
     const query = (dom.subSearchInput ? dom.subSearchInput.value.trim().toLowerCase() : '');
 
     const filtered = list.filter(sub => {
       if (!query) return true;
-      return sub.candidateName.toLowerCase().includes(query) ||
-        (sub.difficulty || '').toLowerCase().includes(query) ||
-        (sub.submittedAt || '').includes(query);
+      return (sub.difficulty || '').toLowerCase().includes(query) ||
+        (sub.submittedAt || '').toLowerCase().includes(query);
     });
 
     if (filtered.length === 0) {
@@ -1279,14 +1306,28 @@
 
     filtered.forEach((sub, idx) => {
       const tr = document.createElement('tr');
+      tr.className = 'sub-row-clickable';
+      const summaryHtml = (typeof PortalSubmissionReview !== 'undefined')
+        ? PortalSubmissionReview.renderSummaryCellHtml(sub)
+        : '<span style="color:var(--t-45); font-size:11px;">—</span>';
       tr.innerHTML = `
         <td style="color:var(--t-45);">${idx + 1}</td>
-        <td><strong>${escapeHtml(sub.candidateName)}</strong></td>
         <td><span class="badge-tag-diff">${escapeHtml(sub.difficulty)}</span></td>
         <td><strong style="color:${(sub.percentage !== undefined ? sub.percentage >= 75 : sub.score >= 15) ? '#10b981' : '#f59e0b'};">${sub.score} / ${sub.total}</strong> (${sub.percentage}%)</td>
-        <td>${sub.timeTakenFormatted}</td>
-        <td style="color:var(--t-60); font-size:12px;">${sub.submittedAt}</td>
+        <td>${summaryHtml}</td>
+        <td>${escapeHtml(sub.timeTakenFormatted || '—')}</td>
+        <td style="color:var(--t-60); font-size:12px;">${escapeHtml(sub.submittedAt || '—')}</td>
+        <td style="text-align:right;"><button type="button" class="sub-review-btn">Review</button></td>
       `;
+      tr.addEventListener('click', (e) => {
+        const mistakePill = e.target && e.target.closest && e.target.closest('.is-mistake');
+        const initialFilter = mistakePill ? 'mistakes' : 'all';
+        if (typeof PortalSubmissionReview !== 'undefined') {
+          PortalSubmissionReview.open(sub, initialFilter);
+        } else {
+          viewSubmissionDetails(sub.id);
+        }
+      });
       dom.subTableBody.appendChild(tr);
     });
   }
@@ -1298,16 +1339,20 @@
       alert('Submission record not found.');
       return;
     }
+    if (typeof PortalSubmissionReview !== 'undefined') {
+      PortalSubmissionReview.open(item, 'all');
+      return;
+    }
 
     if (typeof CloudSync !== 'undefined' && CloudSync.enrichSubmissionDetails) {
       item = CloudSync.enrichSubmissionDetails(item);
     }
 
-    document.getElementById('sub-details-title').textContent = `${item.candidateName} – Answer Sheet (${item.difficulty})`;
+    document.getElementById('sub-details-title').textContent = `${item.difficulty} – Answer Sheet`;
     document.getElementById('sub-details-meta').innerHTML = `
       <span>Score: <strong>${item.score}/${item.total} (${item.percentage}%)</strong></span>
-      <span>• Time Taken: <strong>${item.timeTakenFormatted}</strong></span>
-      <span>• Date: <strong>${item.submittedAt}</strong></span>
+      <span>• Time Taken: <strong>${escapeHtml(item.timeTakenFormatted || '—')}</strong></span>
+      <span>• Date: <strong>${escapeHtml(item.submittedAt || '—')}</strong></span>
     `;
 
     dom.subDetailsBody.innerHTML = '';
@@ -1315,7 +1360,7 @@
     if (details.length === 0) {
       dom.subDetailsBody.innerHTML = `
         <div style="text-align: center; padding: 24px; color: var(--t-45);">
-          No question-by-question breakdown recorded for this candidate.
+          No question-by-question breakdown recorded for this attempt.
         </div>
       `;
     } else {
@@ -1374,10 +1419,9 @@
       return;
     }
 
-    const headers = ['Candidate Name', 'Difficulty', 'Questions', 'Score', 'Total', 'Percentage', 'Time Taken', 'Time Remaining', 'Date and Time', 'Status'];
+    const headers = ['Test Set', 'Questions', 'Score', 'Total', 'Percentage', 'Time Taken', 'Time Remaining', 'Date and Time', 'Status'];
     const rows = list.map(s => [
-      `"${s.candidateName.replace(/"/g, '""')}"`,
-      `"${s.difficulty}"`,
+      `"${String(s.difficulty || '').replace(/"/g, '""')}"`,
       s.questionCount,
       s.score,
       s.total,
@@ -1393,7 +1437,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `dmat_submissions_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `my_dmat_submissions_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

@@ -586,6 +586,22 @@
   color: #ef4444;
 }
 
+.user-dropdown-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 /* ─── Edit Name Modal ─── */
 .edit-name-backdrop {
   position: fixed;
