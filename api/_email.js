@@ -453,10 +453,210 @@ async function sendOtpEmail({ toEmail, fullName, otp }) {
   return { sent: true, messageId: info && info.messageId ? info.messageId : '' };
 }
 
+function buildSubscriptionConfirmHtml({ fullName, email }) {
+  const siteUrl = (process.env.SITE_URL || 'https://www.learningsportal.com').replace(/\/+$/, '');
+  const supportEmail = process.env.SUPPORT_EMAIL || process.env.SMTP_USER || 'learningsportal2@gmail.com';
+  const logoUrl = `${siteUrl}/logo.png`;
+  const safeName = escapeHtml(fullName || 'Learner');
+  const safeEmail = escapeHtml(email || '');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription Confirmed – Learning Portal</title>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700..900&display=swap');</style>
+</head>
+<body style="margin:0;padding:0;background-color:#0e0e0e;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0e0e0e;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#151515;border:1px solid #2b2b2b;border-top:4px solid #dc2b3a;border-radius:4px;overflow:hidden;">
+          <tr>
+            <td style="padding:22px 28px;background-color:#0e0e0e;border-bottom:2px solid #dc2b3a;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="vertical-align:middle;padding-right:12px;">
+                          <img src="${logoUrl}" alt="Learning Portal" width="32" height="32" style="display:block;border:0;background:transparent;" />
+                        </td>
+                        <td style="vertical-align:middle;">
+                          <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:16px;font-weight:900;color:#ffffff;letter-spacing:0.03em;text-transform:uppercase;">Learning Portal</div>
+                          <div style="font-size:10.5px;color:#a1a1aa;letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;">Weekly Study Updates</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="display:inline-block;padding:4px 10px;border-radius:2px;background-color:rgba(220,43,58,0.16);border:1px solid #dc2b3a;color:#ff6b78;font-size:10.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">Subscribed</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;">
+              <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;color:#ffffff;">Dear ${safeName},</p>
+              <p style="margin:0 0 16px 0;font-size:14px;line-height:1.65;color:#d4d4d8;">
+                You are now subscribed to <strong style="color:#ffffff;">Learning Portal Weekly Updates</strong> with <strong style="color:#ffffff;">${safeEmail}</strong>.
+              </p>
+              <div style="background-color:#0e0e0e;border:1px solid #2b2b2b;border-top:3px solid #dc2b3a;border-radius:4px;padding:18px 20px;margin-bottom:22px;">
+                <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">What You Will Receive (2–3× Weekly)</div>
+                <p style="margin:0 0 6px 0;font-size:13px;color:#d4d4d8;">• dMAT Figure Sequences, Equations &amp; Latin Square strategies</p>
+                <p style="margin:0 0 6px 0;font-size:13px;color:#d4d4d8;">• German A1 vocabulary, grammar tips &amp; pronunciation reminders</p>
+                <p style="margin:0;font-size:13px;color:#d4d4d8;">• New mock tests, features &amp; exam prep updates</p>
+              </div>
+              <div style="text-align:center;">
+                <a href="${siteUrl}/dmat" target="_blank" style="display:inline-block;padding:12px 24px;background-color:#dc2b3a;color:#ffffff;font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;text-decoration:none;border-radius:2px;letter-spacing:0.06em;text-transform:uppercase;">
+                  Start Practising &rarr;
+                </a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 28px;background-color:#0a0a0a;border-top:2px solid #dc2b3a;">
+              <p style="margin:0;font-size:12px;line-height:1.6;color:#a1a1aa;">
+                Need help? Contact <a href="mailto:${escapeHtml(supportEmail)}" style="color:#ffffff;text-decoration:underline;">${escapeHtml(supportEmail)}</a> ·
+                <strong style="color:#ffffff;">Learning Portal Team</strong>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+async function sendSubscriptionConfirmEmail({ toEmail, fullName }) {
+  const smtpUser = process.env.SMTP_USER || '';
+  const smtpPass = process.env.SMTP_PASS || '';
+  if (!smtpUser || !smtpPass) {
+    return { sent: false, error: 'SMTP credentials not configured' };
+  }
+  const fromName = process.env.SMTP_FROM_NAME || 'Learning Portal';
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: { user: smtpUser, pass: smtpPass }
+  });
+  const html = buildSubscriptionConfirmHtml({ fullName, email: toEmail });
+  const text = `Dear ${fullName || 'Learner'},\n\nYou are now subscribed to Learning Portal Weekly Updates (2-3 times per week) for ${toEmail}.\n\nLearning Portal Team\nhttps://www.learningsportal.com/`;
+  const info = await transporter.sendMail({
+    from: `"${fromName}" <${smtpUser}>`,
+    to: String(toEmail).trim().toLowerCase(),
+    subject: 'Subscribed to Weekly Study Updates | Learning Portal',
+    text,
+    html
+  });
+  return { sent: true, messageId: info && info.messageId ? info.messageId : '' };
+}
+
+function buildWeeklyDigestHtml({ fullName, headline, bodyHtml, ctaLabel, ctaUrl }) {
+  const siteUrl = (process.env.SITE_URL || 'https://www.learningsportal.com').replace(/\/+$/, '');
+  const supportEmail = process.env.SUPPORT_EMAIL || process.env.SMTP_USER || 'learningsportal2@gmail.com';
+  const logoUrl = `${siteUrl}/logo.png`;
+  const safeName = escapeHtml(fullName || 'Learner');
+  const safeHeadline = escapeHtml(headline || 'Your Weekly German & dMAT Briefing');
+  const safeCtaLabel = escapeHtml(ctaLabel || 'Open Learning Portal');
+  const safeCtaUrl = escapeHtml(ctaUrl || `${siteUrl}/dmat`);
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeHeadline} – Learning Portal</title>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700..900&display=swap');</style>
+</head>
+<body style="margin:0;padding:0;background-color:#0e0e0e;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0e0e0e;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#151515;border:1px solid #2b2b2b;border-top:4px solid #dc2b3a;border-radius:4px;overflow:hidden;">
+          <tr>
+            <td style="padding:22px 28px;background-color:#0e0e0e;border-bottom:2px solid #dc2b3a;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="vertical-align:middle;padding-right:12px;">
+                          <img src="${logoUrl}" alt="Learning Portal" width="32" height="32" style="display:block;border:0;background:transparent;" />
+                        </td>
+                        <td style="vertical-align:middle;">
+                          <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:16px;font-weight:900;color:#ffffff;letter-spacing:0.03em;text-transform:uppercase;">Learning Portal</div>
+                          <div style="font-size:10.5px;color:#a1a1aa;letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;">Weekly Study Briefing</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;">
+              <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;color:#ffffff;">Hi ${safeName},</p>
+              <h2 style="margin:0 0 14px 0;font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:17px;font-weight:900;color:#ffffff;letter-spacing:0.02em;text-transform:uppercase;">${safeHeadline}</h2>
+              <div style="background-color:#0e0e0e;border:1px solid #2b2b2b;border-top:3px solid #dc2b3a;border-radius:4px;padding:18px 20px;margin-bottom:22px;font-size:13.5px;line-height:1.65;color:#d4d4d8;">
+                ${bodyHtml}
+              </div>
+              <div style="text-align:center;">
+                <a href="${safeCtaUrl}" target="_blank" style="display:inline-block;padding:12px 24px;background-color:#dc2b3a;color:#ffffff;font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;text-decoration:none;border-radius:2px;letter-spacing:0.06em;text-transform:uppercase;">
+                  ${safeCtaLabel} &rarr;
+                </a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 28px;background-color:#0a0a0a;border-top:2px solid #dc2b3a;">
+              <p style="margin:0;font-size:12px;line-height:1.6;color:#a1a1aa;">
+                You are receiving this because you subscribed on <a href="${siteUrl}/" style="color:#ffffff;text-decoration:underline;">Learning Portal</a>.
+                Questions? <a href="mailto:${escapeHtml(supportEmail)}" style="color:#ffffff;text-decoration:underline;">${escapeHtml(supportEmail)}</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+async function sendWeeklyDigestEmail({ toEmail, fullName, subject, headline, bodyHtml, ctaLabel, ctaUrl }) {
+  const smtpUser = process.env.SMTP_USER || '';
+  const smtpPass = process.env.SMTP_PASS || '';
+  if (!smtpUser || !smtpPass) {
+    return { sent: false, error: 'SMTP credentials not configured' };
+  }
+  const fromName = process.env.SMTP_FROM_NAME || 'Learning Portal';
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: { user: smtpUser, pass: smtpPass }
+  });
+  const html = buildWeeklyDigestHtml({ fullName, headline, bodyHtml, ctaLabel, ctaUrl });
+  const info = await transporter.sendMail({
+    from: `"${fromName}" <${smtpUser}>`,
+    to: String(toEmail).trim().toLowerCase(),
+    subject: subject || `${headline} | Learning Portal`,
+    html
+  });
+  return { sent: true, messageId: info && info.messageId ? info.messageId : '' };
+}
+
 module.exports = {
   buildPurchaseEmailHtml,
   sendPurchaseConfirmationEmail,
   buildOtpEmailHtml,
   sendOtpEmail,
+  buildSubscriptionConfirmHtml,
+  sendSubscriptionConfirmEmail,
+  buildWeeklyDigestHtml,
+  sendWeeklyDigestEmail,
   getCourseUrl
 };

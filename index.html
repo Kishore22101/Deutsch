@@ -83,7 +83,27 @@
           <p>Write to <a href="mailto:learningsportal2@gmail.com">learningsportal2@gmail.com</a>. We usually reply within 2 working days.</p>
         </details>
       </div>
-    </section></section>
+    </section>
+
+    <!-- Weekly Email Subscription (Login Required) -->
+    <section class="lp-section" id="subscribe" style="margin-top: 28px;">
+      <div class="lp-progress-box" id="home-sub-card" style="border-top: 3px solid #dc2b3a; align-items: center; gap: 18px;">
+        <div class="lp-progress-info" style="flex: 1 1 280px;">
+          <div class="lp-clara-eyebrow" style="margin-bottom: 6px;">Weekly Study Briefing · 2–3×/Week</div>
+          <div class="lp-progress-title" style="font-size: 18px;">Subscribe for Weekly dMAT &amp; German Tips</div>
+          <div style="font-size: 13.5px; color: var(--text-2); margin-top: 6px; line-height: 1.55;">
+            Receive 2–3 curated emails per week with dMAT shortcuts, German A1 vocabulary, and new test updates.
+            <span id="home-sub-email-note" style="display:block; margin-top:6px; color:#ffffff; font-weight:600;"></span>
+          </div>
+          <div id="home-sub-feedback" style="font-size: 12.5px; margin-top: 8px; min-height: 18px; color: #34d399; font-weight: 700;"></div>
+        </div>
+        <div class="lp-progress-actions" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="lp-btn-primary" id="btn-home-subscribe">Sign In to Subscribe</button>
+          <button type="button" class="lp-btn-secondary hidden" id="btn-home-unsubscribe">Unsubscribe</button>
+        </div>
+      </div>
+    </section>
+  </section>
 
   <!-- ══════════════════════════════════════════
        GERMAN VIEW: #german
@@ -387,5 +407,133 @@
   })();
 </script>
 <script src="auth.js?v=20261224-p2"></script>
+<script>
+  (function () {
+    const btnSub = document.getElementById('btn-home-subscribe');
+    const btnUnsub = document.getElementById('btn-home-unsubscribe');
+    const emailNote = document.getElementById('home-sub-email-note');
+    const feedback = document.getElementById('home-sub-feedback');
+    if (!btnSub) return;
+
+    let currentEmail = '';
+    let isSubscribed = false;
+    let pendingSubscribeAfterLogin = false;
+
+    function getLoggedInUser() {
+      return (window.AuthManager && typeof window.AuthManager.getUser === 'function')
+        ? window.AuthManager.getUser()
+        : null;
+    }
+
+    function renderSubState() {
+      const user = getLoggedInUser();
+      if (!user || !user.email) {
+        currentEmail = '';
+        isSubscribed = false;
+        if (emailNote) emailNote.textContent = 'Sign in required to subscribe with your account email.';
+        btnSub.textContent = 'Sign In to Subscribe';
+        btnSub.disabled = false;
+        if (btnUnsub) btnUnsub.classList.add('hidden');
+        return;
+      }
+
+      if (emailNote) emailNote.textContent = `Account: ${user.email}`;
+      if (isSubscribed) {
+        btnSub.textContent = 'Subscribed (2–3×/Week) ✓';
+        btnSub.disabled = true;
+        if (btnUnsub) btnUnsub.classList.remove('hidden');
+      } else {
+        btnSub.textContent = 'Subscribe Free';
+        btnSub.disabled = false;
+        if (btnUnsub) btnUnsub.classList.add('hidden');
+      }
+
+      if (currentEmail !== user.email) {
+        currentEmail = user.email;
+        fetch(`/api/subscribe?email=${encodeURIComponent(user.email)}`)
+          .then(r => r.json())
+          .then(data => {
+            isSubscribed = Boolean(data && data.subscribed);
+            renderSubState();
+            if (pendingSubscribeAfterLogin && !isSubscribed) {
+              pendingSubscribeAfterLogin = false;
+              submitSubscription('subscribe');
+            } else {
+              pendingSubscribeAfterLogin = false;
+            }
+          })
+          .catch(() => {
+            pendingSubscribeAfterLogin = false;
+          });
+      }
+    }
+
+    async function submitSubscription(action) {
+      const user = getLoggedInUser();
+      if (!user || !user.email) {
+        pendingSubscribeAfterLogin = true;
+        if (feedback) {
+          feedback.style.color = '#fbbf24';
+          feedback.textContent = 'Please sign in first to activate your weekly subscription.';
+        }
+        if (window.AuthManager && typeof window.AuthManager.openModal === 'function') {
+          window.AuthManager.openModal();
+        }
+        return;
+      }
+
+      btnSub.disabled = true;
+      if (btnUnsub) btnUnsub.disabled = true;
+      if (feedback) {
+        feedback.style.color = '#a1a1aa';
+        feedback.textContent = action === 'unsubscribe' ? 'Updating preference...' : 'Subscribing...';
+      }
+
+      try {
+        const res = await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: user.email,
+            name: user.name || '',
+            action,
+            loggedIn: true
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (feedback) {
+            feedback.style.color = '#f87171';
+            feedback.textContent = data.error || 'Could not update subscription.';
+          }
+          renderSubState();
+          return;
+        }
+        isSubscribed = Boolean(data.subscribed);
+        if (feedback) {
+          feedback.style.color = isSubscribed ? '#34d399' : '#a1a1aa';
+          feedback.textContent = data.message || (isSubscribed ? 'Subscribed!' : 'Unsubscribed.');
+        }
+        renderSubState();
+      } catch (e) {
+        if (feedback) {
+          feedback.style.color = '#f87171';
+          feedback.textContent = 'Network error. Please try again.';
+        }
+        renderSubState();
+      } finally {
+        if (btnUnsub) btnUnsub.disabled = false;
+      }
+    }
+
+    btnSub.addEventListener('click', () => submitSubscription('subscribe'));
+    if (btnUnsub) btnUnsub.addEventListener('click', () => submitSubscription('unsubscribe'));
+
+    window.addEventListener('storage', renderSubState);
+    window.addEventListener('lp-progress-updated', renderSubState);
+    setInterval(renderSubState, 1200);
+    renderSubState();
+  })();
+</script>
 </body>
 </html>
