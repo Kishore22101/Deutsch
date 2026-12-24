@@ -30,9 +30,9 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   text-transform: uppercase;
   padding: 3px 10px;
   border-radius: 50px;
-  background: rgba(168, 85, 247, 0.15);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: rgba(230, 102, 115, 0.15);
+  color: #ea7b86;
+  border: 1px solid rgba(230, 102, 115, 0.35);
 }
 
 /* Live Status Indicator */
@@ -138,10 +138,10 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   flex-shrink: 0;
 }
 .icon-emerald { background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
-.icon-blue { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-.icon-amber { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-.icon-purple { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
-.icon-gold { background: rgba(234, 179, 8, 0.15); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.4); }
+.icon-blue { background: rgba(226, 79, 93, 0.12); color: #e8727e; border: 1px solid rgba(226, 79, 93, 0.3); }
+.icon-amber { background: rgba(219, 37, 55, 0.12); color: #e03f4f; border: 1px solid rgba(219, 37, 55, 0.3); }
+.icon-purple { background: rgba(230, 102, 115, 0.12); color: #ea7b86; border: 1px solid rgba(230, 102, 115, 0.3); }
+.icon-gold { background: rgba(208, 34, 51, 0.15); color: #de3143; border: 1px solid rgba(208, 34, 51, 0.4); }
 
 .kpi-badge-top {
   font-size: 15px;
@@ -386,8 +386,8 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   display: inline-block;
 }
 .diff-tag.hard { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); }
-.diff-tag.medium { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-.diff-tag.easy { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+.diff-tag.medium { background: rgba(219, 37, 55, 0.15); color: #e03f4f; border: 1px solid rgba(219, 37, 55, 0.35); }
+.diff-tag.easy { background: rgba(226, 79, 93, 0.15); color: #e8727e; border: 1px solid rgba(226, 79, 93, 0.35); }
 
 .score-badge {
   font-weight: 800;
@@ -397,8 +397,8 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   display: inline-block;
 }
 .pill-green { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); }
-.pill-yellow { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
-.pill-red { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); }
+.pill-yellow { background: rgba(219, 37, 55, 0.2); color: #e03f4f; border: 1px solid rgba(219, 37, 55, 0.4); }
+.pill-red { background: rgba(227, 80, 95, 0.2); color: #e3505f; border: 1px solid rgba(227, 80, 95, 0.4); }
 
 .time-cell {
   display: flex;
@@ -466,9 +466,9 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   transition: var(--ease);
 }
 .btn-del:hover {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #ef4444;
+  background: rgba(227, 80, 95, 0.15);
+  border-color: rgba(227, 80, 95, 0.4);
+  color: #e3505f;
 }
 
 /* Empty State */
@@ -517,7 +517,7 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
 .login-card {
   width: 100%;
   max-width: 400px;
-  background: #0a0a0c;
+  background: #0a0a0a;
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 20px;
   padding: 36px 32px 32px;
@@ -538,7 +538,7 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: #141416;
+  background: #141414;
   border: 1px solid rgba(255,255,255,0.16);
   display: flex;
   align-items: center;
@@ -566,7 +566,7 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   padding: 3px 10px;
   border-radius: 50px;
   background: rgba(255,255,255,0.08);
-  color: #e4e4e7;
+  color: #e4e4e4;
   border: 1px solid rgba(255,255,255,0.18);
 }
 .login-title {
@@ -598,13 +598,13 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
 .login-field label {
   font-size: 12px;
   font-weight: 700;
-  color: #a1a1aa;
+  color: #a2a2a2;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
 .login-input {
   width: 100%;
-  background: #141416;
+  background: #141414;
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 10px;
   padding: 12px 14px;
@@ -634,7 +634,7 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: #a1a1aa;
+  color: #a2a2a2;
   font-size: 16px;
   cursor: pointer;
   opacity: 0.7;
@@ -647,9 +647,9 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
 .login-error {
   font-size: 13px;
   font-weight: 600;
-  color: #ef4444;
-  background: rgba(239,68,68,0.1);
-  border: 1px solid rgba(239,68,68,0.3);
+  color: #e3505f;
+  background: rgba(227, 80, 95,0.1);
+  border: 1px solid rgba(227, 80, 95,0.3);
   border-radius: 8px;
   padding: 10px 14px;
   text-align: center;
@@ -665,7 +665,7 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   width: 100%;
   padding: 14px 20px;
   background: #ffffff;
-  color: #09090b;
+  color: #090909;
   border: none;
   border-radius: 12px;
   font-family: var(--font);
@@ -676,7 +676,7 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   margin-top: 4px;
 }
 .login-submit-btn:hover {
-  background: #e4e4e7;
+  background: #e4e4e4;
   transform: translateY(-1px);
   box-shadow: 0 8px 24px rgba(255,255,255,0.16);
 }
@@ -704,9 +704,9 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   gap: 6px;
   padding: 6px 12px;
   border-radius: var(--r-md);
-  background: rgba(239,68,68,0.1);
-  border: 1px solid rgba(239,68,68,0.3);
-  color: #ef4444;
+  background: rgba(227, 80, 95,0.1);
+  border: 1px solid rgba(227, 80, 95,0.3);
+  color: #e3505f;
   font-family: var(--font);
   font-size: 12px;
   font-weight: 700;
@@ -714,8 +714,8 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   transition: var(--ease);
 }
 .admin-logout-btn:hover {
-  background: rgba(239,68,68,0.2);
-  border-color: rgba(239,68,68,0.5);
+  background: rgba(227, 80, 95,0.2);
+  border-color: rgba(227, 80, 95,0.5);
 }
 .admin-logout-btn.hidden { display: none; }
 
@@ -923,7 +923,7 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   bottom: 24px;
   right: 24px;
   z-index: 9999;
-  background: #0f172a;
+  background: #171717;
   border: 1px solid #10b981;
   border-radius: 12px;
   padding: 14px 18px;
@@ -1005,7 +1005,7 @@ html, body, .admin-body, .admin-main, .admin-layout, .container, #admin-dashboar
   background: none;
   border: none;
   cursor: pointer;
-  color: #94a3b8;
+  color: #a1a1a1;
   display: flex;
   align-items: center;
   justify-content: center;

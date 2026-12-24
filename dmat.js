@@ -1313,7 +1313,7 @@
       tr.innerHTML = `
         <td style="color:var(--t-45);">${idx + 1}</td>
         <td><span class="badge-tag-diff">${escapeHtml(sub.difficulty)}</span></td>
-        <td><strong style="color:${(sub.percentage !== undefined ? sub.percentage >= 75 : sub.score >= 15) ? '#10b981' : '#f59e0b'};">${sub.score} / ${sub.total}</strong> (${sub.percentage}%)</td>
+        <td><strong style="color:${(sub.percentage !== undefined ? sub.percentage >= 75 : sub.score >= 15) ? '#10b981' : '#db2537'};">${sub.score} / ${sub.total}</strong> (${sub.percentage}%)</td>
         <td>${summaryHtml}</td>
         <td>${escapeHtml(sub.timeTakenFormatted || '—')}</td>
         <td style="color:var(--t-60); font-size:12px;">${escapeHtml(sub.submittedAt || '—')}</td>

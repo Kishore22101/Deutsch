@@ -927,7 +927,7 @@
         <div class="official-mod-card">
           <span class="official-mod-num">Module ${i + 1}</span>
           <span class="official-mod-title">${escapeHtml(mr.moduleTitle)}</span>
-          <span class="official-mod-spec" style="color:${mr.percentage >= 75 ? '#10b981' : '#f59e0b'};">${mr.score} / ${mr.total} (${mr.percentage}%)</span>
+          <span class="official-mod-spec" style="color:${mr.percentage >= 75 ? '#10b981' : '#db2537'};">${mr.score} / ${mr.total} (${mr.percentage}%)</span>
           <span class="official-mod-sub">Time: ${escapeHtml(mr.timeTakenFormatted)}</span>
         </div>
       `).join('');
@@ -1129,7 +1129,7 @@
       tr.innerHTML = `
         <td style="color:var(--t-45);">${idx + 1}</td>
         <td><span class="sub-diff-pill">${escapeHtml(s.difficulty || '—')}</span></td>
-        <td><strong style="color:${(s.percentage !== undefined ? s.percentage >= 75 : s.score >= 15) ? '#10b981' : '#f59e0b'};">${s.score} / ${s.total}</strong> <span style="font-size:11px;color:var(--t-45);">(${s.percentage}%)</span></td>
+        <td><strong style="color:${(s.percentage !== undefined ? s.percentage >= 75 : s.score >= 15) ? '#10b981' : '#db2537'};">${s.score} / ${s.total}</strong> <span style="font-size:11px;color:var(--t-45);">(${s.percentage}%)</span></td>
         <td>${summaryHtml}</td>
         <td>${escapeHtml(s.timeTakenFormatted || '—')}</td>
         <td style="color:var(--t-70); font-size:12px;">${escapeHtml(s.submittedAt || '—')}</td>

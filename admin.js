@@ -143,10 +143,10 @@
           dot.style.background  = '#10b981';
           dot.style.boxShadow   = '0 0 8px #10b981';
         } else if (status === 'syncing') {
-          dot.style.background  = '#fbbf24';
-          dot.style.boxShadow   = '0 0 8px #fbbf24';
+          dot.style.background  = '#e03f4f';
+          dot.style.boxShadow   = '0 0 8px #e03f4f';
         } else {
-          dot.style.background  = '#6b7280';
+          dot.style.background  = '#727272';
           dot.style.boxShadow   = 'none';
         }
       }
@@ -303,31 +303,31 @@
     const top3Official = pickTopPerformers(all.filter(s => getModuleKey(s) === 'official'), 3);
     const officialCardsHtml = [0, 1, 2].map(rank => {
       const rec = top3Official[rank];
-      const rankColors = ['#fbbf24', '#d4d4d8', '#cd7f32'];
+      const rankColors = ['#e03f4f', '#d4d4d4', '#db2436'];
       if (!rec) {
         return `
           <div style="background:#111; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px;">
-            <div style="font-size:11px; font-weight:800; color:#71717a;">#${rank + 1}</div>
-            <div style="font-size:15px; font-weight:800; color:#52525b; margin-top:6px;">—</div>
-            <div style="font-size:11px; color:#52525b; margin-top:2px;">No submissions</div>
+            <div style="font-size:11px; font-weight:800; color:#727272;">#${rank + 1}</div>
+            <div style="font-size:15px; font-weight:800; color:#535353; margin-top:6px;">—</div>
+            <div style="font-size:11px; color:#535353; margin-top:2px;">No submissions</div>
           </div>`;
       }
       const timeStr = rec.timeTakenFormatted || formatDuration(rec.timeTakenSeconds || 0);
       return `
-        <div style="background:#141416; border:1px solid rgba(255,255,255,${rank === 0 ? '0.24' : '0.12'}); border-radius:10px; padding:12px;">
+        <div style="background:#141414; border:1px solid rgba(255,255,255,${rank === 0 ? '0.24' : '0.12'}); border-radius:10px; padding:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:11px; font-weight:700; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.05em;">Official Rank</span>
+            <span style="font-size:11px; font-weight:700; color:#a2a2a2; text-transform:uppercase; letter-spacing:0.05em;">Official Rank</span>
             <span style="font-size:11px; font-weight:900; color:${rankColors[rank]};">#${rank + 1}</span>
           </div>
           <div style="font-size:15px; font-weight:800; color:#ffffff; margin-top:6px;">${escapeHtml(rec.candidateName || '—')}</div>
-          <div style="font-size:12px; color:#10b981; font-weight:700; margin-top:3px;">${rec.score}/${rec.total} (${rec.percentage}%) · <span style="color:#d4d4d8;">${escapeHtml(timeStr)}</span></div>
+          <div style="font-size:12px; color:#10b981; font-weight:700; margin-top:3px;">${rec.score}/${rec.total} (${rec.percentage}%) · <span style="color:#d4d4d4;">${escapeHtml(timeStr)}</span></div>
         </div>`;
     }).join('');
 
     const officialHtml = `
       <div style="margin-bottom:20px;">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-          <span style="font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px; background:#ffffff; color:#09090b;">OFFICIAL</span>
+          <span style="font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px; background:#ffffff; color:#090909;">OFFICIAL</span>
           <h4 style="margin:0; font-size:15px; font-weight:800; color:#fff;">Official dMAT Exam (Modules 1–3 · 200 Marks · Top 3)</h4>
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;">
@@ -342,20 +342,20 @@
         if (!top) {
           return `
             <div style="background:#111; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px;">
-              <div style="font-size:11px; font-weight:700; color:#71717a; text-transform:uppercase; letter-spacing:0.05em;">${lvl.label}</div>
-              <div style="font-size:15px; font-weight:800; color:#52525b; margin-top:6px;">—</div>
-              <div style="font-size:11px; color:#52525b; margin-top:2px;">No submissions</div>
+              <div style="font-size:11px; font-weight:700; color:#727272; text-transform:uppercase; letter-spacing:0.05em;">${lvl.label}</div>
+              <div style="font-size:15px; font-weight:800; color:#535353; margin-top:6px;">—</div>
+              <div style="font-size:11px; color:#535353; margin-top:2px;">No submissions</div>
             </div>`;
         }
         const timeStr = top.timeTakenFormatted || formatDuration(top.timeTakenSeconds || 0);
         return `
-          <div style="background:#141416; border:1px solid rgba(255,255,255,0.14); border-radius:10px; padding:12px;">
+          <div style="background:#141414; border:1px solid rgba(255,255,255,0.14); border-radius:10px; padding:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:11px; font-weight:700; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.05em;">${lvl.label}</span>
-              <span style="font-size:10px; font-weight:800; color:#fbbf24;">#1</span>
+              <span style="font-size:11px; font-weight:700; color:#a2a2a2; text-transform:uppercase; letter-spacing:0.05em;">${lvl.label}</span>
+              <span style="font-size:10px; font-weight:800; color:#e03f4f;">#1</span>
             </div>
             <div style="font-size:15px; font-weight:800; color:#ffffff; margin-top:6px;">${escapeHtml(top.candidateName || '—')}</div>
-            <div style="font-size:12px; color:#10b981; font-weight:700; margin-top:3px;">${top.score}/${top.total} (${top.percentage}%) · <span style="color:#d4d4d8;">${escapeHtml(timeStr)}</span></div>
+            <div style="font-size:12px; color:#10b981; font-weight:700; margin-top:3px;">${top.score}/${top.total} (${top.percentage}%) · <span style="color:#d4d4d4;">${escapeHtml(timeStr)}</span></div>
           </div>`;
       }).join('');
 
@@ -410,10 +410,10 @@
     ctx.scale(scale, scale);
 
     // Background
-    ctx.fillStyle = '#09090b';
+    ctx.fillStyle = '#090909';
     ctx.fillRect(0, 0, W, H);
     roundRectPath(ctx, 16, 16, W - 32, H - 32, 18);
-    ctx.fillStyle = '#0f0f12';
+    ctx.fillStyle = '#0f0f0f';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.12)';
     ctx.lineWidth = 1.5;
@@ -423,7 +423,7 @@
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 22px Outfit, Inter, system-ui, sans-serif';
     ctx.fillText('Top Performers by Module & Level', 42, 62);
-    ctx.fillStyle = '#a1a1aa';
+    ctx.fillStyle = '#a2a2a2';
     ctx.font = '500 13px Outfit, Inter, system-ui, sans-serif';
     ctx.fillText('Learning Portal · Ranked by highest score, then fastest completion time', 42, 86);
 
@@ -433,7 +433,7 @@
     roundRectPath(ctx, 42, y, 68, 22, 6);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
-    ctx.fillStyle = '#09090b';
+    ctx.fillStyle = '#090909';
     ctx.font = '800 11px Outfit, Inter, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('OFFICIAL', 76, y + 15);
@@ -445,18 +445,18 @@
 
     const offCardY = y + 32;
     const offCardW = 309, offCardH = 104, offGap = 14;
-    const rankColors = ['#fbbf24', '#d4d4d8', '#cd7f32'];
+    const rankColors = ['#e03f4f', '#d4d4d4', '#db2436'];
     [0, 1, 2].forEach(rank => {
       const cardX = 42 + rank * (offCardW + offGap);
       const rec = top3Official[rank];
       roundRectPath(ctx, cardX, offCardY, offCardW, offCardH, 10);
-      ctx.fillStyle = rec ? '#141418' : '#101013';
+      ctx.fillStyle = rec ? '#141414' : '#101010';
       ctx.fill();
       ctx.strokeStyle = rec ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.07)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      ctx.fillStyle = '#a1a1aa';
+      ctx.fillStyle = '#a2a2a2';
       ctx.font = '700 11px Outfit, Inter, system-ui, sans-serif';
       ctx.fillText(`RANK #${rank + 1}`, cardX + 14, offCardY + 24);
 
@@ -477,10 +477,10 @@
         ctx.font = '700 12px Outfit, Inter, system-ui, sans-serif';
         ctx.fillText(offScore, cardX + 14, offCardY + 80);
         const sw = ctx.measureText(offScore).width;
-        ctx.fillStyle = '#d4d4d8';
+        ctx.fillStyle = '#d4d4d4';
         ctx.fillText(` · ${offTime}`, cardX + 14 + sw, offCardY + 80);
       } else {
-        ctx.fillStyle = '#52525b';
+        ctx.fillStyle = '#535353';
         ctx.font = '800 16px Outfit, Inter, system-ui, sans-serif';
         ctx.fillText('—', cardX + 14, offCardY + 56);
         ctx.font = '500 11px Outfit, Inter, system-ui, sans-serif';
@@ -513,18 +513,18 @@
         const top = pickTopPerformer(modSubs.filter(s => getLevelKey(s) === lvl.key));
 
         roundRectPath(ctx, cardX, cardY, cardW, cardH, 10);
-        ctx.fillStyle = top ? '#141418' : '#101013';
+        ctx.fillStyle = top ? '#141414' : '#101010';
         ctx.fill();
         ctx.strokeStyle = top ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.07)';
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        ctx.fillStyle = top ? '#a1a1aa' : '#71717a';
+        ctx.fillStyle = top ? '#a2a2a2' : '#727272';
         ctx.font = '700 11px Outfit, Inter, system-ui, sans-serif';
         ctx.fillText(lvl.label, cardX + 14, cardY + 24);
 
         if (top) {
-          ctx.fillStyle = '#fbbf24';
+          ctx.fillStyle = '#e03f4f';
           ctx.font = '800 11px Outfit, Inter, system-ui, sans-serif';
           ctx.textAlign = 'right';
           ctx.fillText('#1', cardX + cardW - 14, cardY + 24);
@@ -541,10 +541,10 @@
           ctx.font = '700 12px Outfit, Inter, system-ui, sans-serif';
           ctx.fillText(scorePart, cardX + 14, cardY + 80);
           const sw = ctx.measureText(scorePart).width;
-          ctx.fillStyle = '#d4d4d8';
+          ctx.fillStyle = '#d4d4d4';
           ctx.fillText(` · ${timeStr}`, cardX + 14 + sw, cardY + 80);
         } else {
-          ctx.fillStyle = '#52525b';
+          ctx.fillStyle = '#535353';
           ctx.font = '800 16px Outfit, Inter, system-ui, sans-serif';
           ctx.fillText('—', cardX + 14, cardY + 56);
           ctx.font = '500 11px Outfit, Inter, system-ui, sans-serif';
@@ -556,7 +556,7 @@
     });
 
     // Footer link inside photo
-    ctx.fillStyle = '#71717a';
+    ctx.fillStyle = '#727272';
     ctx.font = '600 12px Outfit, Inter, system-ui, sans-serif';
     ctx.fillText('Start your dMAT test: https://www.learningsportal.com/dmat', 42, H - 34);
 
@@ -701,11 +701,11 @@
           ${sub.candidateEmail ? `<div style="font-size:11px;color:var(--t-45);margin-top:2px;">${escapeHtml(sub.candidateEmail)}</div>` : ''}
         </td>
         <td><span class="badge-tag-diff">${escapeHtml(sub.difficulty)}</span></td>
-        <td><strong style="color:${(sub.percentage !== undefined ? sub.percentage >= 75 : sub.score >= 15) ? '#10b981' : '#f59e0b'};">${sub.score} / ${sub.total}</strong> (${sub.percentage}%)</td>
+        <td><strong style="color:${(sub.percentage !== undefined ? sub.percentage >= 75 : sub.score >= 15) ? '#10b981' : '#db2537'};">${sub.score} / ${sub.total}</strong> (${sub.percentage}%)</td>
         <td>${sub.timeTakenFormatted || formatDuration(sub.timeTakenSeconds || 0)}</td>
         <td style="color:var(--t-60); font-size:12px;">
           ${sub.submittedAt || 'Today'}
-          ${sub.status && sub.status !== 'Completed' ? `<div style="font-size:10px; color:#f87171; font-weight:700; margin-top:3px; display:inline-flex; align-items:center; gap:3px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#f87171;"></span>${escapeHtml(sub.status)}</div>` : ''}
+          ${sub.status && sub.status !== 'Completed' ? `<div style="font-size:10px; color:#ea7b86; font-weight:700; margin-top:3px; display:inline-flex; align-items:center; gap:3px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#ea7b86;"></span>${escapeHtml(sub.status)}</div>` : ''}
         </td>
         <td style="text-align:right;">
           <div class="admin-action-btns" style="display:inline-flex; align-items:center; gap:6px;">
@@ -740,7 +740,7 @@
       <span>Score: <strong>${item.score}/${item.total} (${item.percentage}%)</strong></span>
       <span>• Time Taken: <strong>${item.timeTakenFormatted}</strong></span>
       <span>• Submitted: <strong>${item.submittedAt}</strong></span>
-      <span>• Status: <strong style="${item.status && item.status !== 'Completed' ? 'color:#f87171;' : 'color:#10b981;' }">${escapeHtml(item.status || 'Completed')}</strong></span>
+      <span>• Status: <strong style="${item.status && item.status !== 'Completed' ? 'color:#ea7b86;' : 'color:#10b981;' }">${escapeHtml(item.status || 'Completed')}</strong></span>
       ${item.candidateEmail ? `<span>• Email: <strong style="color:var(--t-60);">${escapeHtml(item.candidateEmail)}</strong></span>` : ''}
     `;
 
@@ -752,7 +752,7 @@
       item.details.forEach((d, i) => {
         if (item.subtest === 'official' && (i === 0 || i === 20 || i === 40)) {
           const modHdr = document.createElement('div');
-          modHdr.style.cssText = 'font-size:13px;font-weight:800;color:#ffffff;background:#141416;border:1px solid rgba(255,255,255,0.12);padding:8px 14px;border-radius:8px;margin:12px 0 8px;';
+          modHdr.style.cssText = 'font-size:13px;font-weight:800;color:#ffffff;background:#141414;border:1px solid rgba(255,255,255,0.12);padding:8px 14px;border-radius:8px;margin:12px 0 8px;';
           modHdr.textContent = i === 0 ? 'Module 1 · Figure Sequences (Q1–Q20)' : (i === 20 ? 'Module 2 · Mathematic Equations (Q21–Q40)' : 'Module 3 · Latin Squares (Q41–Q60)');
           dom.detailsBody.appendChild(modHdr);
         }
@@ -825,17 +825,17 @@
           if (!userChoice) userChoice = '—';
           if (!solChoice) solChoice = '—';
 
-          let miniGrid = '<table class="latin-breakdown-grid" style="margin:8px 0; border-collapse:collapse; background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.1); border-radius:6px; overflow:hidden;"><thead><tr><th style="width:30px;height:30px;background:rgba(30,41,59,0.8);color:#c084fc;font-size:12px;border:1px solid rgba(255,255,255,0.08);"></th>' + colLabels.map(c => '<th style="width:30px;height:30px;background:rgba(30,41,59,0.8);color:#c084fc;font-size:12px;border:1px solid rgba(255,255,255,0.08);">' + c + '</th>').join('') + '</tr></thead><tbody>';
+          let miniGrid = '<table class="latin-breakdown-grid" style="margin:8px 0; border-collapse:collapse; background:rgba(23, 23, 23,0.6); border:1px solid rgba(255,255,255,0.1); border-radius:6px; overflow:hidden;"><thead><tr><th style="width:30px;height:30px;background:rgba(40, 40, 40,0.8);color:#ea7b86;font-size:12px;border:1px solid rgba(255,255,255,0.08);"></th>' + colLabels.map(c => '<th style="width:30px;height:30px;background:rgba(40, 40, 40,0.8);color:#ea7b86;font-size:12px;border:1px solid rgba(255,255,255,0.08);">' + c + '</th>').join('') + '</tr></thead><tbody>';
           if (Array.isArray(d.grid)) {
             for (let r = 0; r < 5; r++) {
-              miniGrid += '<tr><th style="width:30px;height:30px;background:rgba(30,41,59,0.8);color:#94a3b8;font-size:11px;border:1px solid rgba(255,255,255,0.08);">' + (r + 1) + '</th>';
+              miniGrid += '<tr><th style="width:30px;height:30px;background:rgba(40, 40, 40,0.8);color:#a1a1a1;font-size:11px;border:1px solid rgba(255,255,255,0.08);">' + (r + 1) + '</th>';
               for (let c = 0; c < 5; c++) {
                 const val = d.grid[r] ? d.grid[r][c] : '';
                 const isT = (d.target && d.target.row === r && d.target.col === c);
                 if (isT) {
-                  miniGrid += '<td class="cell-target" style="width:30px;height:30px;text-align:center;background:#fef08a;color:#0f172a;font-weight:900;font-size:14px;border:1px solid rgba(255,255,255,0.08);">' + (solChoice !== '—' ? solChoice : '?') + '</td>';
+                  miniGrid += '<td class="cell-target" style="width:30px;height:30px;text-align:center;background:#ea7b86;color:#171717;font-weight:900;font-size:14px;border:1px solid rgba(255,255,255,0.08);">' + (solChoice !== '—' ? solChoice : '?') + '</td>';
                 } else {
-                  miniGrid += '<td style="width:30px;height:30px;text-align:center;color:#f8fafc;font-weight:700;font-size:13px;border:1px solid rgba(255,255,255,0.08);">' + (val || '') + '</td>';
+                  miniGrid += '<td style="width:30px;height:30px;text-align:center;color:#fafafa;font-weight:700;font-size:13px;border:1px solid rgba(255,255,255,0.08);">' + (val || '') + '</td>';
                 }
               }
               miniGrid += '</tr>';
@@ -853,11 +853,11 @@
             <div style="display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; margin:10px 0;">
               <div>${miniGrid}</div>
               <div class="q-detail-ans" style="flex:1; min-width:200px;">
-                <div>Your Answers: <strong>? = ${userChoice}</strong> ${d.isCorrect ? '<span style="color:#10b981;font-weight:800;">✓ Correct</span>' : '<span style="color:#ef4444;font-weight:800;">✕ Incorrect</span>'}</div>
+                <div>Your Answers: <strong>? = ${userChoice}</strong> ${d.isCorrect ? '<span style="color:#10b981;font-weight:800;">✓ Correct</span>' : '<span style="color:#e3505f;font-weight:800;">✕ Incorrect</span>'}</div>
                 <div>Official Solution: <strong style="color:#10b981;">? = ${solChoice}</strong></div>
               </div>
             </div>
-            ${d.explanation ? `<div class="step-by-step" style="margin-top:8px;font-size:12px;color:var(--t-80);background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:6px;border-left:2px solid #a855f7;">• <strong>Logic Deduction:</strong> ${escapeHtml(d.explanation)}</div>` : ''}
+            ${d.explanation ? `<div class="step-by-step" style="margin-top:8px;font-size:12px;color:var(--t-80);background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:6px;border-left:2px solid #e66673;">• <strong>Logic Deduction:</strong> ${escapeHtml(d.explanation)}</div>` : ''}
           `;
         } else {
           const eqs = Array.isArray(d.equations) ? d.equations : [];

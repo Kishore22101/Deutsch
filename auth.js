@@ -60,7 +60,7 @@
         <p class="auth-modal-subtitle" style="margin-bottom:20px;">
           Your account was signed in on another device, so this device has been logged out.
         </p>
-        <button type="button" id="btn-forced-relogin" class="auth-btn-google" style="width:100%; justify-content:center; background:#ffffff; color:#09090b; font-weight:800;">
+        <button type="button" id="btn-forced-relogin" class="auth-btn-google" style="width:100%; justify-content:center; background:#ffffff; color:#090909; font-weight:800;">
           <span>Continue</span>
         </button>
       </div>
@@ -255,7 +255,7 @@
             </button>
           </div>
 
-          <div style="text-align:center; margin-top:16px; font-size:13.5px; color:#94a3b8;">
+          <div style="text-align:center; margin-top:16px; font-size:13.5px; color:#a1a1a1;">
             Already have an account? <button type="button" id="link-auth-login" style="background:none;border:none;color:#ffffff;font-size:13.5px;font-weight:700;cursor:pointer;padding:0 4px;text-decoration:underline;">Log in</button>
           </div>
         </div>
@@ -272,8 +272,8 @@
               </svg>
             </div>
             <h3 style="font-size:16px; font-weight:800; color:#ffffff; margin:0 0 6px;">Connect Google OAuth</h3>
-            <p style="font-size:12px; color:#94a3b8; line-height:1.5; margin:0 0 14px;">
-              Enter your Google Cloud Web Client ID to connect real Google accounts (from <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color:#60a5fa; font-weight:700;">Google Cloud Console</a>):
+            <p style="font-size:12px; color:#a1a1a1; line-height:1.5; margin:0 0 14px;">
+              Enter your Google Cloud Web Client ID to connect real Google accounts (from <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color:#e8727e; font-weight:700;">Google Cloud Console</a>):
             </p>
             <div class="auth-form-field">
               <input type="text" id="input-google-client-id" class="auth-input" placeholder="e.g. 123456789-xxx.apps.googleusercontent.com" style="font-size:12px;"/>
@@ -340,14 +340,14 @@
             </div>
 
             <div style="text-align:right; margin:-4px 0 8px;" id="field-forgot-row">
-              <button type="button" id="btn-open-forgot" style="background:none;border:none;color:#a1a1aa;font-size:12.5px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">Forgot password?</button>
+              <button type="button" id="btn-open-forgot" style="background:none;border:none;color:#a2a2a2;font-size:12.5px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">Forgot password?</button>
             </div>
 
             <button type="submit" class="auth-submit-btn" id="btn-auth-form-submit">Continue</button>
           </form>
 
-          <div style="text-align:center; margin-top:14px; font-size:13.5px; color:#94a3b8;">
-            <span id="auth-toggle-mode-text" style="font-size:13.5px; color:#94a3b8;">Don't have an account? </span>
+          <div style="text-align:center; margin-top:14px; font-size:13.5px; color:#a1a1a1;">
+            <span id="auth-toggle-mode-text" style="font-size:13.5px; color:#a1a1a1;">Don't have an account? </span>
             <button type="button" class="auth-link-login" id="link-toggle-signup-login" style="background:none;border:none;color:#ffffff;font-size:13.5px;font-weight:700;cursor:pointer;padding:0 4px;text-decoration:underline;">Sign up</button>
           </div>
 
@@ -359,7 +359,7 @@
         <!-- VIEW 4: 6-Digit Email OTP Verification (Signup only) -->
         <div class="auth-view" id="auth-view-otp" style="display:none;">
           <div class="auth-error-banner" id="auth-otp-error"></div>
-          <p style="font-size:13px; color:#d4d4d8; line-height:1.5; margin:0 0 14px; text-align:center;">
+          <p style="font-size:13px; color:#d4d4d4; line-height:1.5; margin:0 0 14px; text-align:center;">
             We sent a 6-digit verification code to <strong id="auth-otp-email-label" style="color:#ffffff;"></strong>.
           </p>
           <div class="auth-form-field">
@@ -388,7 +388,7 @@
           <div class="auth-error-banner" id="auth-forgot-error"></div>
 
           <div id="forgot-step-email">
-            <p style="font-size:13px; color:#d4d4d8; line-height:1.5; margin:0 0 14px;">
+            <p style="font-size:13px; color:#d4d4d4; line-height:1.5; margin:0 0 14px;">
               Enter your registered email address to receive a 6-digit verification code.
             </p>
             <div class="auth-form-field">
@@ -399,7 +399,7 @@
           </div>
 
           <div id="forgot-step-otp" style="display:none;">
-            <p style="font-size:13px; color:#d4d4d8; line-height:1.5; margin:0 0 14px; text-align:center;">
+            <p style="font-size:13px; color:#d4d4d4; line-height:1.5; margin:0 0 14px; text-align:center;">
               Enter the 6-digit code sent to <strong id="forgot-email-label" style="color:#ffffff;"></strong>.
             </p>
             <div class="auth-form-field">
@@ -423,7 +423,7 @@
           </div>
 
           <div id="forgot-step-reset" style="display:none;">
-            <p style="font-size:13px; color:#d4d4d8; line-height:1.5; margin:0 0 14px;">
+            <p style="font-size:13px; color:#d4d4d4; line-height:1.5; margin:0 0 14px;">
               Code verified! Create a new password for <strong id="forgot-verified-email-label" style="color:#ffffff;"></strong>.
             </p>
             <div class="auth-form-field">
@@ -490,12 +490,12 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
-          <div style="width:36px; height:36px; border-radius:50%; background:rgba(67,83,255,0.15); display:flex; align-items:center; justify-content:center; color:#818cf8;">
+          <div style="width:36px; height:36px; border-radius:50%; background:rgba(229, 93, 107,0.15); display:flex; align-items:center; justify-content:center; color:#ea7b86;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </div>
           <h3 style="margin:0; font-size:18px; font-weight:800; color:#fff;">Edit Display Name</h3>
         </div>
-        <p style="font-size:13px; color:#94a3b8; margin:0 0 16px; line-height:1.5;">
+        <p style="font-size:13px; color:#a1a1a1; margin:0 0 16px; line-height:1.5;">
           This name will appear on all your exam results, submissions log, and profile header.
         </p>
         <div class="auth-form-field">
@@ -686,10 +686,10 @@
         const s = String(rem % 60).padStart(2, '0');
         if (rem > 0) {
           otpTimerEl.textContent = `Expires in ${m}:${s}`;
-          otpTimerEl.style.color = rem <= 30 ? '#f87171' : '#ffffff';
+          otpTimerEl.style.color = rem <= 30 ? '#ea7b86' : '#ffffff';
         } else {
           otpTimerEl.textContent = 'Expired · Resend OTP';
-          otpTimerEl.style.color = '#f87171';
+          otpTimerEl.style.color = '#ea7b86';
         }
       };
       render();
@@ -852,10 +852,10 @@
         const s = String(rem % 60).padStart(2, '0');
         if (rem > 0) {
           forgotTimerEl.textContent = `Expires in ${m}:${s}`;
-          forgotTimerEl.style.color = rem <= 30 ? '#f87171' : '#ffffff';
+          forgotTimerEl.style.color = rem <= 30 ? '#ea7b86' : '#ffffff';
         } else {
           forgotTimerEl.textContent = 'Expired · Resend OTP';
-          forgotTimerEl.style.color = '#f87171';
+          forgotTimerEl.style.color = '#ea7b86';
         }
       };
       render();
@@ -1074,16 +1074,16 @@
         if (label) {
           if (!s.length) {
             label.textContent = 'Weak';
-            label.style.color = '#71717a';
+            label.style.color = '#727272';
           } else if (score <= 1) {
             label.textContent = 'Weak';
-            label.style.color = '#ef4444';
+            label.style.color = '#e3505f';
           } else if (score === 2) {
             label.textContent = 'Fair';
-            label.style.color = '#f59e0b';
+            label.style.color = '#db2537';
           } else if (score === 3) {
             label.textContent = 'Medium';
-            label.style.color = '#eab308';
+            label.style.color = '#d02233';
           } else {
             label.textContent = 'Strong';
             label.style.color = '#10b981';
@@ -1510,7 +1510,7 @@
 
           <!-- Dropdown -->
           <div class="user-dropdown-menu" id="user-dropdown-menu">
-            <div style="padding:6px 12px; font-size:11px; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:4px;">
+            <div style="padding:6px 12px; font-size:11px; color:#a1a1a1; border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:4px;">
               Signed in with ${user.provider === 'google' ? 'Google' : 'Email'}:<br/><strong style="color:#fff;">${escapeHtml(user.email || user.name)}</strong>
             </div>
             <!-- Dashboard -->
@@ -1570,11 +1570,7 @@
         submissionsBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           menu.classList.remove('show');
-          if (typeof window.openPortalSubmissions === 'function') {
-            window.openPortalSubmissions();
-          } else {
-            window.location.href = '/dmat#submissions';
-          }
+          window.location.href = '/submissions';
         });
       }
 
@@ -1623,19 +1619,19 @@
         <p class="auth-modal-subtitle" style="margin-bottom:18px;">Manage your Learning Portal profile and data.</p>
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div style="padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);text-align:left;">
-            <div style="font-size:11px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Signed-in email</div>
+            <div style="font-size:11px;font-weight:700;color:#727272;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Signed-in email</div>
             <div style="font-size:14px;font-weight:600;color:#fff;word-break:break-all;">${escapeHtml(user.email || '—')}</div>
           </div>
           <div style="padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <div style="text-align:left;min-width:0;">
-              <div style="font-size:11px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Display name</div>
+              <div style="font-size:11px;font-weight:700;color:#727272;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Display name</div>
               <div style="font-size:14px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(user.name || 'Student')}</div>
             </div>
-            <button type="button" id="btn-settings-edit-name" style="padding:7px 14px;border-radius:8px;background:#fff;color:#09090b;border:none;font-size:12.5px;font-weight:700;cursor:pointer;flex-shrink:0;">Edit</button>
+            <button type="button" id="btn-settings-edit-name" style="padding:7px 14px;border-radius:8px;background:#fff;color:#090909;border:none;font-size:12.5px;font-weight:700;cursor:pointer;flex-shrink:0;">Edit</button>
           </div>
           <div style="padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);text-align:left;">
-            <div style="font-size:11px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Data &amp; account deletion</div>
-            <div style="font-size:12.5px;color:#a1a1aa;line-height:1.5;">To delete your account or stored data, email <a href="mailto:learningsportal2@gmail.com?subject=Delete%20My%20Account" style="color:#fff;text-decoration:underline;">learningsportal2@gmail.com</a>. Read our <a href="/privacy" style="color:#fff;text-decoration:underline;">Privacy Policy</a>.</div>
+            <div style="font-size:11px;font-weight:700;color:#727272;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Data &amp; account deletion</div>
+            <div style="font-size:12.5px;color:#a2a2a2;line-height:1.5;">To delete your account or stored data, email <a href="mailto:learningsportal2@gmail.com?subject=Delete%20My%20Account" style="color:#fff;text-decoration:underline;">learningsportal2@gmail.com</a>. Read our <a href="/privacy" style="color:#fff;text-decoration:underline;">Privacy Policy</a>.</div>
           </div>
           <a href="/dashboard" style="display:flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;font-size:13px;font-weight:700;text-decoration:none;">Open Dashboard →</a>
         </div>
@@ -1844,7 +1840,7 @@
       backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('active'); });
     }
     const body = document.getElementById('orders-modal-body');
-    if (body) body.innerHTML = `<div style="text-align:center;color:#a1a1aa;padding:18px;font-size:13px;">Loading order history...</div>`;
+    if (body) body.innerHTML = `<div style="text-align:center;color:#a2a2a2;padding:18px;font-size:13px;">Loading order history...</div>`;
     backdrop.classList.add('active');
 
     const { orders } = await syncOrdersFromServer();
@@ -1852,15 +1848,15 @@
     const list = (orders || []).filter(o => !user.email || !o.email || o.email.toLowerCase() === user.email.toLowerCase());
     if (!body) return;
     if (!list.length) {
-      body.innerHTML = `<div style="text-align:center;color:#71717a;padding:22px;font-size:13px;">No orders found for ${escapeHtml(user.email || 'this account')}.</div>`;
+      body.innerHTML = `<div style="text-align:center;color:#727272;padding:22px;font-size:13px;">No orders found for ${escapeHtml(user.email || 'this account')}.</div>`;
       return;
     }
     body.innerHTML = list.map(o => `
-      <div style="background:#141416;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div style="background:#141414;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
           <div style="font-size:14px;font-weight:800;color:#fff;">${escapeHtml(o.title || 'dMAT Modules')}</div>
-          <div style="font-size:11px;color:#a1a1aa;margin-top:3px;">Ref: ${escapeHtml(o.paymentRef || '—')}</div>
-          <div style="font-size:11px;color:#71717a;margin-top:2px;">${o.createdAt ? new Date(o.createdAt).toLocaleString() : ''}</div>
+          <div style="font-size:11px;color:#a2a2a2;margin-top:3px;">Ref: ${escapeHtml(o.paymentRef || '—')}</div>
+          <div style="font-size:11px;color:#727272;margin-top:2px;">${o.createdAt ? new Date(o.createdAt).toLocaleString() : ''}</div>
         </div>
         <div style="text-align:right;shrink:0;">
           <div style="font-size:15px;font-weight:900;color:#fff;">₹${o.amount || (DMAT_PRODUCTS[o.itemKey] && DMAT_PRODUCTS[o.itemKey].amount) || 29}</div>
@@ -1966,16 +1962,16 @@
           Pay ₹${product.amount} once via Razorpay for <strong>lifetime access</strong> to <strong>${escapeHtml(product.title)}</strong>${user.email ? ` for <strong>${escapeHtml(user.email)}</strong>` : ''}.
         </p>
 
-        <div id="dmat-pay-error" style="display:none; align-items:center; gap:10px; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.28); border-radius:10px; padding:10px 14px; color:#fca5a5; font-size:12.5px; font-weight:600; text-align:left; margin-bottom:14px; line-height:1.4;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div id="dmat-pay-error" style="display:none; align-items:center; gap:10px; background:rgba(227, 80, 95,0.08); border:1px solid rgba(227, 80, 95,0.28); border-radius:10px; padding:10px 14px; color:#ea7b86; font-size:12.5px; font-weight:600; text-align:left; margin-bottom:14px; line-height:1.4;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ea7b86" stroke-width="2.2" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           <span id="dmat-pay-error-text"></span>
         </div>
 
-        <button type="button" id="btn-pay-razorpay-checkout" class="auth-btn-google" style="width:100%; justify-content:center; background:#ffffff; color:#09090b; font-weight:800;">
+        <button type="button" id="btn-pay-razorpay-checkout" class="auth-btn-google" style="width:100%; justify-content:center; background:#ffffff; color:#090909; font-weight:800;">
           <span>Pay ₹${product.amount} with Razorpay →</span>
         </button>
 
-        <p style="font-size:11px; color:#71717a; margin:14px 0 0;">
+        <p style="font-size:11px; color:#727272; margin:14px 0 0;">
           Synced to your account across all devices
         </p>
       </div>
@@ -2047,7 +2043,7 @@
               name: user.name || '',
               email: user.email || ''
             },
-            theme: { color: '#09090b' },
+            theme: { color: '#090909' },
             modal: {
               ondismiss: () => {
                 btnPay.disabled = false;
@@ -2257,11 +2253,11 @@
             <span>Continue with Email</span>
           </button>
         </div>
-        <div style="margin-top:14px; font-size:12px; color:#94a3b8;">
+        <div style="margin-top:14px; font-size:12px; color:#a1a1a1;">
           Already have an account? <button type="button" id="btn-gate-login" style="background:none;border:none;color:#ffffff;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">Log in</button>
         </div>
         <div style="margin-top:16px;">
-          <a href="${backHref}" style="color:#94a3b8; font-size:13px; text-decoration:none;">${backLabel}</a>
+          <a href="${backHref}" style="color:#a1a1a1; font-size:13px; text-decoration:none;">${backLabel}</a>
         </div>
       </div>
     `;
@@ -2420,7 +2416,7 @@
       return `
         <button type="button" class="sample-promo-level-btn" data-promo-key="${key}" ${unlocked ? 'disabled' : ''} style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:10px;background:${unlocked ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.06)'};border:1px solid ${unlocked ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.14)'};color:#fff;font-size:13.5px;font-weight:700;cursor:${unlocked ? 'default' : 'pointer'};">
           <span>${label} (20 Q · Lifetime)</span>
-          <span style="font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:${unlocked ? 'rgba(255,255,255,0.16)' : '#ffffff'};color:${unlocked ? '#e4e4e7' : '#09090b'};">
+          <span style="font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:${unlocked ? 'rgba(255,255,255,0.16)' : '#ffffff'};color:${unlocked ? '#e4e4e4' : '#090909'};">
             ${unlocked ? 'Unlocked' : `Unlock ₹${amt} →`}
           </span>
         </button>
@@ -2445,7 +2441,7 @@
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
           ${levelRows}
         </div>
-        <a href="/official_exam" style="display:inline-block;margin-top:4px;font-size:12.5px;color:#a1a1aa;text-decoration:underline;">Or try Full dMAT Exam (60 Q · ₹149 Lifetime) →</a>
+        <a href="/official_exam" style="display:inline-block;margin-top:4px;font-size:12.5px;color:#a2a2a2;text-decoration:underline;">Or try Full dMAT Exam (60 Q · ₹149 Lifetime) →</a>
       </div>
     `;
     document.body.appendChild(backdrop);

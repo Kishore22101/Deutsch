@@ -1041,7 +1041,7 @@
     if (!existing) {
       existing = document.createElement('div');
       existing.id = 'auto-submit-alert-banner';
-      existing.style.cssText = 'background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; padding:12px 18px; border-radius:10px; font-size:13px; font-weight:700; margin-bottom:18px; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;';
+      existing.style.cssText = 'background:rgba(227, 80, 95,0.15); border:1px solid rgba(227, 80, 95,0.4); color:#ea7b86; padding:12px 18px; border-radius:10px; font-size:13px; font-weight:700; margin-bottom:18px; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;';
       card.insertBefore(existing, card.firstChild);
     }
     existing.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span>${escapeHtml(msg)}</span>`;
@@ -1292,7 +1292,7 @@
       tr.innerHTML = `
         <td style="color:var(--t-45);">${idx + 1}</td>
         <td><span class="badge-tag-diff">${escapeHtml(sub.difficulty || '—')}</span></td>
-        <td><strong style="color:${(sub.percentage !== undefined ? sub.percentage >= 75 : sub.score >= 15) ? '#10b981' : '#f59e0b'};">${sub.score} / ${sub.total}</strong> (${sub.percentage}%)</td>
+        <td><strong style="color:${(sub.percentage !== undefined ? sub.percentage >= 75 : sub.score >= 15) ? '#10b981' : '#db2537'};">${sub.score} / ${sub.total}</strong> (${sub.percentage}%)</td>
         <td>${summaryHtml}</td>
         <td>${escapeHtml(sub.timeTakenFormatted || '—')}</td>
         <td style="color:var(--t-60); font-size:12px;">${escapeHtml(sub.submittedAt || '—')}</td>

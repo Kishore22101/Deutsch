@@ -312,13 +312,13 @@
         font-size: 11px;
         border: 1px solid rgba(255, 255, 255, 0.12);
         background: rgba(255, 255, 255, 0.05);
-        color: #e4e4e7;
+        color: #e4e4e4;
         white-space: nowrap;
       }
       .sub-mini-pill.is-mistake {
-        border-color: rgba(239, 68, 68, 0.35);
-        background: rgba(239, 68, 68, 0.12);
-        color: #fca5a5;
+        border-color: rgba(227, 80, 95, 0.35);
+        background: rgba(227, 80, 95, 0.12);
+        color: #ea7b86;
       }
       .sub-mini-pill.is-perfect {
         border-color: rgba(16, 185, 129, 0.35);
@@ -333,7 +333,7 @@
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.22);
         background: #ffffff;
-        color: #09090b;
+        color: #090909;
         font-size: 11px;
         font-weight: 800;
         cursor: pointer;
@@ -352,7 +352,7 @@
       #modal-sub-review .dmat-modal-card {
         max-width: 940px;
         width: 100%;
-        background: #09090b;
+        background: #090909;
         border: 1px solid rgba(255, 255, 255, 0.14);
       }
       .sr-summary-grid {
@@ -362,7 +362,7 @@
         margin-bottom: 14px;
       }
       .sr-stat {
-        background: #111114;
+        background: #111111;
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 12px;
         padding: 10px 12px;
@@ -375,15 +375,15 @@
         line-height: 1.2;
       }
       .sr-stat-val.is-green { color: #34d399; }
-      .sr-stat-val.is-red { color: #f87171; }
-      .sr-stat-val.is-muted { color: #a1a1aa; }
+      .sr-stat-val.is-red { color: #ea7b86; }
+      .sr-stat-val.is-muted { color: #a2a2a2; }
       .sr-stat-lbl {
         margin-top: 3px;
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: #a1a1aa;
+        color: #a2a2a2;
       }
       .sr-filter-bar {
         display: flex;
@@ -398,8 +398,8 @@
         padding: 7px 14px;
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.14);
-        background: #141418;
-        color: #d4d4d8;
+        background: #141414;
+        color: #d4d4d4;
         font-size: 12px;
         font-weight: 700;
         cursor: pointer;
@@ -412,11 +412,11 @@
       .sr-filter-tab.active {
         background: #ffffff;
         border-color: #ffffff;
-        color: #09090b;
+        color: #090909;
       }
       .sr-filter-tab.tab-mistakes.active {
-        background: #ef4444;
-        border-color: #ef4444;
+        background: #e3505f;
+        border-color: #e3505f;
         color: #ffffff;
       }
       .sr-list {
@@ -425,15 +425,15 @@
         gap: 12px;
       }
       .sr-card {
-        background: #111114;
+        background: #111111;
         border: 1px solid rgba(255, 255, 255, 0.1);
-        border-left: 3px solid #71717a;
+        border-left: 3px solid #727272;
         border-radius: 12px;
         padding: 14px 16px;
       }
       .sr-card.status-correct { border-left-color: #10b981; }
-      .sr-card.status-wrong { border-left-color: #ef4444; }
-      .sr-card.status-skipped { border-left-color: #71717a; }
+      .sr-card.status-wrong { border-left-color: #e3505f; }
+      .sr-card.status-skipped { border-left-color: #727272; }
       .sr-card-head {
         display: flex;
         align-items: center;
@@ -454,7 +454,7 @@
       .sr-mod-tag {
         font-size: 11px;
         font-weight: 600;
-        color: #a1a1aa;
+        color: #a2a2a2;
         background: rgba(255, 255, 255, 0.06);
         padding: 2px 8px;
         border-radius: 6px;
@@ -473,21 +473,21 @@
         border: 1px solid rgba(16, 185, 129, 0.35);
       }
       .sr-badge.badge-wrong {
-        background: rgba(239, 68, 68, 0.15);
-        color: #fca5a5;
-        border: 1px solid rgba(239, 68, 68, 0.35);
+        background: rgba(227, 80, 95, 0.15);
+        color: #ea7b86;
+        border: 1px solid rgba(227, 80, 95, 0.35);
       }
       .sr-badge.badge-skipped {
-        background: rgba(161, 161, 170, 0.14);
-        color: #d4d4d8;
-        border: 1px solid rgba(161, 161, 170, 0.3);
+        background: rgba(162, 162, 162, 0.14);
+        color: #d4d4d4;
+        border: 1px solid rgba(162, 162, 162, 0.3);
       }
       .sr-eqs {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 13px;
         line-height: 1.55;
-        color: #e4e4e7;
-        background: #09090b;
+        color: #e4e4e4;
+        background: #090909;
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 8px;
         padding: 10px 12px;
@@ -499,19 +499,19 @@
         gap: 10px;
       }
       .sr-ans-box {
-        background: #09090b;
+        background: #090909;
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 8px;
         padding: 9px 12px;
         font-size: 12.5px;
-        color: #e4e4e7;
+        color: #e4e4e4;
       }
       .sr-ans-box-lbl {
         font-size: 10px;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        color: #a1a1aa;
+        color: #a2a2a2;
         margin-bottom: 5px;
       }
       .sr-var-row {
@@ -527,19 +527,19 @@
         font-weight: 700;
         font-size: 12px;
         background: rgba(255, 255, 255, 0.06);
-        color: #f4f4f5;
+        color: #f4f4f4;
       }
       .sr-var-chip.ok {
         background: rgba(16, 185, 129, 0.14);
         color: #6ee7b7;
       }
       .sr-var-chip.bad {
-        background: rgba(239, 68, 68, 0.14);
-        color: #fca5a5;
+        background: rgba(227, 80, 95, 0.14);
+        color: #ea7b86;
       }
       .sr-var-chip.miss {
-        background: rgba(161, 161, 170, 0.12);
-        color: #a1a1aa;
+        background: rgba(162, 162, 162, 0.12);
+        color: #a2a2a2;
       }
       .sr-explanation {
         margin-top: 10px;
@@ -549,20 +549,20 @@
         border-left: 2px solid rgba(255, 255, 255, 0.35);
         font-size: 12px;
         line-height: 1.5;
-        color: #d4d4d8;
+        color: #d4d4d4;
       }
       .sr-steps summary {
         cursor: pointer;
         font-size: 12px;
         font-weight: 700;
-        color: #e4e4e7;
+        color: #e4e4e4;
         margin-top: 8px;
       }
       .sr-steps ol {
         margin: 8px 0 0;
         padding-left: 18px;
         font-size: 12px;
-        color: #d4d4d8;
+        color: #d4d4d4;
         line-height: 1.5;
       }
       .sr-latin-layout {
@@ -573,7 +573,7 @@
       }
       .sr-latin-grid {
         border-collapse: collapse;
-        background: #09090b;
+        background: #090909;
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 6px;
         overflow: hidden;
@@ -585,23 +585,23 @@
         text-align: center;
         font-size: 12px;
         border: 1px solid rgba(255, 255, 255, 0.08);
-        color: #f4f4f5;
+        color: #f4f4f4;
         font-weight: 700;
       }
       .sr-latin-grid th {
-        background: #18181b;
-        color: #a1a1aa;
+        background: #181818;
+        color: #a2a2a2;
         font-size: 11px;
       }
       .sr-latin-grid td.is-target {
         background: #ffffff;
-        color: #09090b;
+        color: #090909;
         font-weight: 900;
       }
       .sr-empty {
         text-align: center;
         padding: 36px 16px;
-        color: #a1a1aa;
+        color: #a2a2a2;
         font-size: 13px;
       }
       @media (max-width: 720px) {
@@ -748,7 +748,7 @@
 
     const seqArr = Array.isArray(d.matrices) && d.matrices.length ? d.matrices : (Array.isArray(d.sequence) ? d.sequence : []);
     const stripHtml = (typeof FiguresRender !== 'undefined' && typeof FiguresRender.renderFigureSequenceStrip === 'function' && seqArr.length > 0)
-      ? `<div class="figures-sequence-strip" style="padding:10px; margin:0 0 10px; overflow-x:auto; background:#09090b; border:1px solid rgba(255,255,255,0.08); border-radius:8px;">
+      ? `<div class="figures-sequence-strip" style="padding:10px; margin:0 0 10px; overflow-x:auto; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:8px;">
            ${FiguresRender.renderFigureSequenceStrip(d, ua, 56)}
          </div>`
       : '';
@@ -809,7 +809,7 @@
       <div class="sr-latin-layout">
         ${gridHtml ? `<div>${gridHtml}</div>` : ''}
         <div style="flex:1; min-width:220px;">
-          ${targetLabel ? `<div style="font-size:11px; color:#a1a1aa; margin-bottom:8px;">Target Cell: <strong style="color:#ffffff;">${escapeHtml(targetLabel)}</strong></div>` : ''}
+          ${targetLabel ? `<div style="font-size:11px; color:#a2a2a2; margin-bottom:8px;">Target Cell: <strong style="color:#ffffff;">${escapeHtml(targetLabel)}</strong></div>` : ''}
           <div class="sr-ans-grid">
             <div class="sr-ans-box">
               <div class="sr-ans-box-lbl">Your Answer</div>

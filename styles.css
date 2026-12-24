@@ -671,7 +671,7 @@ a{text-decoration:none;color:inherit;}
   transition: var(--ease);
 }
 .dmat-home-banner:hover .btn-dmat-launch {
-  background: #e4e4e7;
+  background: #e4e4e4;
 }
 .dmat-hint {
   font-size: 12px;
@@ -1177,7 +1177,7 @@ a{text-decoration:none;color:inherit;}
   transition: var(--ease);
 }
 .trust-email-cta:hover {
-  background: #d4d4d8;
+  background: #d4d4d4;
   color: #000 !important;
 }
 .trust-actions {
@@ -1218,7 +1218,7 @@ a{text-decoration:none;color:inherit;}
   transition: var(--ease);
 }
 .trust-btn-primary:hover {
-  background: #d4d4d8;
+  background: #d4d4d4;
 }
 
 @media (max-width: 768px) {
@@ -1594,12 +1594,12 @@ a{text-decoration:none;color:inherit;}
 }
 .lp-btn-primary {
   background: #ffffff;
-  color: #09090b;
+  color: #090909;
   border: 1px solid #ffffff;
 }
 .lp-btn-primary:hover {
-  background: #e4e4e7;
-  color: #09090b;
+  background: #e4e4e4;
+  color: #090909;
 }
 .lp-btn-secondary {
   background: var(--bg-02);
@@ -1778,11 +1778,11 @@ a{text-decoration:none;color:inherit;}
 }
 .dmat-mode-btn.primary {
   background: #ffffff;
-  color: #09090b;
+  color: #090909;
   border-color: #ffffff;
 }
 .dmat-mode-btn.primary:hover {
-  background: #e4e4e7;
+  background: #e4e4e4;
 }
 
 /* Unlock Table Box */
@@ -1922,7 +1922,7 @@ a{text-decoration:none;color:inherit;}
 }
 .lp-lesson-complete-btn.is-done {
   background: #ffffff;
-  color: #09090b;
+  color: #090909;
   border-color: #ffffff;
 }
 .lp-sidebar-progress {
@@ -1946,7 +1946,7 @@ a{text-decoration:none;color:inherit;}
   border-radius: 8px;
   border: 1px solid var(--border-md);
   background: #ffffff;
-  color: #09090b;
+  color: #090909;
   font-family: var(--font);
   font-size: 12px;
   font-weight: 700;
@@ -1954,7 +1954,7 @@ a{text-decoration:none;color:inherit;}
   transition: var(--ease);
 }
 .lp-sidebar-continue:hover {
-  background: #e4e4e7;
+  background: #e4e4e4;
 }
 
 @media (max-width: 1024px) {
@@ -2154,11 +2154,11 @@ a{text-decoration:none;color:inherit;}
 }
 .dmat-mode-btn.dmat-mode-btn-primary {
   background: #ffffff;
-  color: #09090b;
+  color: #090909;
   border-color: #ffffff;
 }
 .dmat-mode-btn.dmat-mode-btn-primary:hover {
-  background: #e4e4e7;
+  background: #e4e4e4;
 }
 .lp-unlock-box h3 {
   font-size: 19px;
@@ -2220,7 +2220,7 @@ a{text-decoration:none;color:inherit;}
 }
 .lp-lesson-complete-btn.completed {
   background: #ffffff;
-  color: #09090b;
+  color: #090909;
   border-color: #ffffff;
 }
 .lp-pattern-dot {
@@ -2245,7 +2245,7 @@ a{text-decoration:none;color:inherit;}
   top: 0;
   z-index: 200;
   padding: 12px 0;
-  background: rgba(9, 9, 11, 0.82);
+  background: rgba(9, 9, 9, 0.82);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -2359,7 +2359,7 @@ a{text-decoration:none;color:inherit;}
   background: rgba(255, 255, 255, 0.08);
 }
 .site-header .top-nav-link.active {
-  color: #09090b;
+  color: #090909;
   background: #ffffff;
   border-color: #ffffff;
   font-weight: 700;

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <title>My Submissions – Learning Portal</title>
+  <meta name="description" content="Review all your dMAT attempts, scores, mistakes, time taken, and step-by-step solutions."/>
+  <link rel="stylesheet" href="styles.css?v=20261224"/>
+  <link rel="stylesheet" href="dmat.css?v=20261224"/>
+  <link rel="stylesheet" href="auth.css?v=20261224"/>
+  <link rel="icon" type="image/png" href="logo.png?v=20261224"/>
+  <link rel="stylesheet" href="premium.css?v=3"/>
+  <link rel="stylesheet" href="akira.css?v=3"/>
+  <script src="premium.js?v=3" defer></script>
+  <style>
+    .sub-page-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    .sub-cat-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #a1a1aa;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .sub-cat-pill:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .sub-cat-pill.active {
+      background: #dc2b3a;
+      color: #ffffff;
+      border-color: #dc2b3a;
+    }
+    .sub-page-card {
+      background: #111114;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 3px solid #dc2b3a;
+      border-radius: 8px;
+      padding: 18px;
+    }
+    @media (max-width: 640px) {
+      .sub-page-card {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-world" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="ic-math" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="logo">
+      <div class="logo-icon"><img src="logo.png?v=20261224" alt="Learning Portal"/></div>
+      <span class="logo-text">Learning Portal</span>
+    </a>
+    <div class="header-actions">
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="/dmat" class="top-nav-link" title="dMAT Portal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-math"/></svg>
+          <span>dMAT</span>
+        </a>
+        <a href="/dashboard" class="top-nav-link" title="Dashboard">
+          <span>Dashboard</span>
+        </a>
+        <a href="/#german" class="top-nav-link" title="German Levels">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-world"/></svg>
+          <span>German</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="container" style="padding-bottom: 64px;">
+  <div class="page-hero" style="padding: 36px 0 20px;">
+    <h1>My Submissions</h1>
+    <p>Click any attempt to inspect attended questions, mistakes, and step-by-step solutions.</p>
+  </div>
+
+  <!-- Signed-out prompt -->
+  <section class="lp-progress-box hidden" id="sub-page-logged-out">
+    <div class="lp-progress-info">
+      <div class="lp-progress-title">Sign in to view your submissions</div>
+      <div style="font-size:14px;color:var(--text-2);margin-top:4px;">Your dMAT attempts, scores, and detailed answer sheets are linked to your account.</div>
+    </div>
+    <div class="lp-progress-actions">
+      <button type="button" class="lp-btn-primary" id="sub-page-signin">Sign In</button>
+      <a href="/dmat" class="lp-btn-secondary">Explore dMAT</a>
+    </div>
+  </section>
+
+  <!-- Signed-in Submissions -->
+  <div id="sub-page-content">
+    <section class="lp-dash-grid" aria-label="Submission summary" style="margin-bottom: 20px;">
+      <div class="lp-dash-kpi">
+        <div class="lp-dash-kpi-label">Total Attempts</div>
+        <div class="lp-dash-kpi-value" id="sub-kpi-total">0</div>
+        <div class="lp-dash-kpi-sub">Saved dMAT tests</div>
+      </div>
+      <div class="lp-dash-kpi">
+        <div class="lp-dash-kpi-label">Best Score</div>
+        <div class="lp-dash-kpi-value" id="sub-kpi-best">—</div>
+        <div class="lp-dash-kpi-sub">Highest accuracy</div>
+      </div>
+      <div class="lp-dash-kpi">
+        <div class="lp-dash-kpi-label">Average Score</div>
+        <div class="lp-dash-kpi-value" id="sub-kpi-avg">—</div>
+        <div class="lp-dash-kpi-sub">Across all attempts</div>
+      </div>
+      <div class="lp-dash-kpi">
+        <div class="lp-dash-kpi-label">Total Mistakes</div>
+        <div class="lp-dash-kpi-value" id="sub-kpi-mistakes">0</div>
+        <div class="lp-dash-kpi-sub">Click any row to review</div>
+      </div>
+    </section>
+
+    <section class="sub-page-card">
+      <div class="sub-controls-row">
+        <div class="search-wrap">
+          <input type="text" id="sub-search-input" placeholder="Search by test set or date..." />
+        </div>
+        <div class="sub-export-btns">
+          <button class="btn-sm" id="btn-export-csv" title="Download Excel/CSV sheet">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sub-page-filters" id="sub-cat-filters" role="group" aria-label="Filter by module">
+        <button type="button" class="sub-cat-pill active" data-cat="all">All</button>
+        <button type="button" class="sub-cat-pill" data-cat="official">Official Exam</button>
+        <button type="button" class="sub-cat-pill" data-cat="figure">Figure Sequences</button>
+        <button type="button" class="sub-cat-pill" data-cat="equation">Equations</button>
+        <button type="button" class="sub-cat-pill" data-cat="latin">Latin Squares</button>
+      </div>
+
+      <div class="sub-table-wrap">
+        <table class="sub-table">
+          <thead>
+            <tr>
+              <th style="width: 45px;">#</th>
+              <th>Test Set</th>
+              <th>Score</th>
+              <th>Attended / Mistakes</th>
+              <th>Time Taken</th>
+              <th>Date &amp; Time</th>
+              <th style="width: 88px; text-align:right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="submissions-table-body"></tbody>
+        </table>
+
+        <div class="sub-empty hidden" id="submissions-empty-state">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <p>No submissions recorded for your account yet. Take a dMAT test to see your results here!</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-grid-inner">
+    <div class="footer-top-row">
+      <div class="footer-brand">
+        <a href="/" class="logo" style="gap:9px;">
+          <div class="logo-icon" style="width:26px;height:26px;"><img src="logo.png?v=20261224" alt="Learning Portal" style="width:100%;height:100%;object-fit:contain;border-radius:0;display:block;"/></div>
+          <span class="logo-text" style="font-size:15px;">Learning Portal</span>
+        </a>
+        <p class="footer-tagline">dMAT practice and German learning for your Germany goal.</p>
+      </div>
+      <div class="footer-support">
+        <div>Support: <a href="mailto:learningsportal2@gmail.com">learningsportal2@gmail.com</a></div>
+        <div class="footer-reply">Replies usually within 2 working days</div>
+      </div>
+    </div>
+    <nav class="footer-links-row" aria-label="Footer navigation">
+      <a href="/dmat" class="footer-link">dMAT</a>
+      <a href="/dashboard" class="footer-link">Dashboard</a>
+      <a href="/#german" class="footer-link">German A1</a>
+      <a href="/about" class="footer-link">About</a>
+      <a href="/contact" class="footer-link">Contact</a>
+      <a href="/privacy" class="footer-link">Privacy Policy</a>
+      <a href="/terms" class="footer-link">Terms</a>
+    </nav>
+    <div class="footer-bottom-row">
+      <p class="footer-copy">© 2026 Learning Portal</p>
+      <p class="footer-disclaimer">Independent practice website. Not affiliated with the official dMAT exam body, TestAS, Goethe-Institut, or telc.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="cloud_sync.js"></script>
+<script src="submission_scope.js"></script>
+<script src="submission_review.js"></script>
+<script src="portal_progress.js?v=20261224"></script>
+<script src="auth.js?v=20261224-p2"></script>
+<script>
+  (function () {
+    let activeCat = 'all';
+    let lastFiltered = [];
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getUserSubmissions(user) {
+      if (!user) return [];
+      try {
+        const deleted = JSON.parse(localStorage.getItem('dmat_deleted_ids') || '[]');
+        let list = [];
+        const raw = localStorage.getItem('dmat_submissions') || localStorage.getItem('dmat_submissions_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) list = parsed;
+        }
+        if (list.length === 0 && window.CloudSync && typeof window.CloudSync.getLocalList === 'function') {
+          list = window.CloudSync.getLocalList() || [];
+        }
+        if (window.PortalSubmissionScope && typeof window.PortalSubmissionScope.filterUserSubmissions === 'function') {
+          return window.PortalSubmissionScope.filterUserSubmissions(list, user, { deletedIds: deleted, excludeSamples: true });
+        }
+        return list.filter(s => s && s.id && !String(s.id).startsWith('sub-live-') && !deleted.includes(s.id));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function matchesCat(sub, cat) {
+      if (cat === 'all') return true;
+      const text = `${sub.difficulty || ''} ${sub.difficultyKey || ''} ${sub.category || ''}`.toLowerCase();
+      if (cat === 'official') return text.includes('official');
+      if (cat === 'figure') return text.includes('figure');
+      if (cat === 'equation') return text.includes('equation') || text.includes('math');
+      if (cat === 'latin') return text.includes('latin');
+      return true;
+    }
+
+    function renderPage() {
+      const user = window.AuthManager && window.AuthManager.getUser ? window.AuthManager.getUser() : null;
+      const loggedOutEl = document.getElementById('sub-page-logged-out');
+      const contentEl = document.getElementById('sub-page-content');
+      const tbody = document.getElementById('submissions-table-body');
+      const emptyEl = document.getElementById('submissions-empty-state');
+
+      if (!user) {
+        if (loggedOutEl) loggedOutEl.classList.remove('hidden');
+        if (contentEl) contentEl.classList.add('hidden');
+        return;
+      }
+      if (loggedOutEl) loggedOutEl.classList.add('hidden');
+      if (contentEl) contentEl.classList.remove('hidden');
+
+      const allSubs = getUserSubmissions(user);
+
+      // Update KPIs from all user submissions
+      const totalEl = document.getElementById('sub-kpi-total');
+      const bestEl = document.getElementById('sub-kpi-best');
+      const avgEl = document.getElementById('sub-kpi-avg');
+      const misEl = document.getElementById('sub-kpi-mistakes');
+
+      if (totalEl) totalEl.textContent = String(allSubs.length);
+      if (allSubs.length > 0) {
+        const pcts = allSubs.map(s => Number(s.percentage ?? Math.round(((s.score || 0) / Math.max(1, s.total || 20)) * 100)));
+        const best = Math.max(...pcts);
+        const avg = Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length);
+        let totalMistakes = 0;
+        allSubs.forEach(s => {
+          if (window.PortalSubmissionReview) {
+            const sum = window.PortalSubmissionReview.computeAttemptSummary(s);
+            totalMistakes += sum.wrong || 0;
+          }
+        });
+        if (bestEl) bestEl.textContent = `${best}%`;
+        if (avgEl) avgEl.textContent = `${avg}%`;
+        if (misEl) misEl.textContent = String(totalMistakes);
+      } else {
+        if (bestEl) bestEl.textContent = '—';
+        if (avgEl) avgEl.textContent = '—';
+        if (misEl) misEl.textContent = '0';
+      }
+
+      const query = (document.getElementById('sub-search-input')?.value || '').trim().toLowerCase();
+      const filtered = allSubs.filter(s => {
+        if (!matchesCat(s, activeCat)) return false;
+        if (!query) return true;
+        const hay = `${s.difficulty || ''} ${s.submittedAt || ''} ${s.score || ''}/${s.total || ''}`.toLowerCase();
+        return hay.includes(query);
+      });
+      lastFiltered = filtered;
+
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (filtered.length === 0) {
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        return;
+      }
+      if (emptyEl) emptyEl.classList.add('hidden');
+
+      filtered.forEach((sub, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'sub-row-clickable';
+        const pct = Number(sub.percentage ?? Math.round(((sub.score || 0) / Math.max(1, sub.total || 20)) * 100));
+        const passColor = pct >= 75 ? '#10b981' : '#db2537';
+        const summaryHtml = window.PortalSubmissionReview
+          ? window.PortalSubmissionReview.renderSummaryCellHtml(sub)
+          : '<span style="color:var(--t-45);font-size:11px;">—</span>';
+
+        tr.innerHTML = `
+          <td style="color:var(--t-45);">${idx + 1}</td>
+          <td><span class="badge-tag-diff">${escapeHtml(sub.difficulty || 'dMAT Test')}</span></td>
+          <td><strong style="color:${passColor};">${sub.score ?? 0} / ${sub.total ?? 20}</strong> (${pct}%)</td>
+          <td>${summaryHtml}</td>
+          <td>${escapeHtml(sub.timeTakenFormatted || '—')}</td>
+          <td style="color:var(--t-60); font-size:12px;">${escapeHtml(sub.submittedAt || '—')}</td>
+          <td style="text-align:right;"><button type="button" class="sub-review-btn">Review</button></td>
+        `;
+        tr.addEventListener('click', (e) => {
+          const mistakePill = e.target && e.target.closest && e.target.closest('.is-mistake');
+          const initialFilter = mistakePill ? 'mistakes' : 'all';
+          if (window.PortalSubmissionReview) {
+            window.PortalSubmissionReview.open(sub, { initialFilter });
+          }
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('sub-page-signin')?.addEventListener('click', () => {
+      if (window.AuthManager && window.AuthManager.openModal) window.AuthManager.openModal();
+    });
+
+    document.getElementById('sub-search-input')?.addEventListener('input', renderPage);
+
+    document.querySelectorAll('#sub-cat-filters .sub-cat-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sub-cat-filters .sub-cat-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.getAttribute('data-cat') || 'all';
+        renderPage();
+      });
+    });
+
+    document.getElementById('btn-export-csv')?.addEventListener('click', () => {
+      if (!lastFiltered.length) return;
+      const rows = [['#', 'Test Set', 'Score', 'Total', 'Percentage', 'Time Taken', 'Date & Time']];
+      lastFiltered.forEach((s, i) => {
+        const pct = Number(s.percentage ?? Math.round(((s.score || 0) / Math.max(1, s.total || 20)) * 100));
+        rows.push([
+          i + 1,
+          `"${String(s.difficulty || '').replace(/"/g, '""')}"`,
+          s.score ?? 0,
+          s.total ?? 20,
+          `${pct}%`,
+          `"${String(s.timeTakenFormatted || '').replace(/"/g, '""')}"`,
+          `"${String(s.submittedAt || '').replace(/"/g, '""')}"`
+        ]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'learningsportal-submissions.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    window.addEventListener('lp-progress-updated', renderPage);
+    window.addEventListener('storage', renderPage);
+    window.addEventListener('load', () => {
+      if (window.CloudSync && typeof window.CloudSync.syncFromServer === 'function') {
+        window.CloudSync.syncFromServer().then(renderPage).catch(renderPage);
+      }
+      renderPage();
+    });
+    setTimeout(renderPage, 220);
+  })();
+</script>
+</body>
+</html>

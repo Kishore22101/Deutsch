@@ -297,7 +297,7 @@ html, body {
 .badge-hard,
 .badge-sim {
   background: rgba(255, 255, 255, 0.06);
-  color: #e4e4e7;
+  color: #e4e4e4;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
 .diff-card-easy,
@@ -324,7 +324,7 @@ html, body {
 .btn-sim-primary:hover {
   background: #ffffff;
   border-color: #ffffff;
-  color: #09090b;
+  color: #090909;
 }
 
 /* ── Sets Grid Layout (shared between figures and math) ── */
@@ -463,7 +463,7 @@ html, body {
 }
 .info-features-box li::before {
   content: '•';
-  color: #a1a1aa;
+  color: #a2a2a2;
   font-size: 20px;
   line-height: 1;
 }
@@ -546,7 +546,7 @@ html, body {
   transition: color .3s ease;
 }
 .timer-display.timer-warning {
-  color: #d4d4d8;
+  color: #d4d4d4;
 }
 .timer-display.timer-urgent {
   color: #ffffff;
@@ -566,11 +566,11 @@ html, body {
 }
 .timer-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #9ca3af, #ffffff);
+  background: linear-gradient(90deg, #a2a2a2, #ffffff);
   border-radius: 3px;
   transition: width 1s linear;
 }
-.timer-warning + .timer-progress-wrap .timer-progress-fill { background: #a1a1aa; }
+.timer-warning + .timer-progress-wrap .timer-progress-fill { background: #a2a2a2; }
 .timer-urgent + .timer-progress-wrap .timer-progress-fill { background: #ffffff; }
 
 .btn-submit-exam {
@@ -589,7 +589,7 @@ html, body {
   transition: var(--ease);
 }
 .btn-submit-exam:hover {
-  background: #e4e4e7;
+  background: #e4e4e4;
   color: #000000;
   box-shadow: 0 4px 18px rgba(255, 255, 255, 0.25);
 }
@@ -672,9 +672,9 @@ html, body {
   color: #ffffff;
 }
 .palette-btn.partial {
-  background: rgba(161, 161, 170, 0.15);
-  border-color: #a1a1aa;
-  color: #d4d4d8;
+  background: rgba(162, 162, 162, 0.15);
+  border-color: #a2a2a2;
+  color: #d4d4d4;
 }
 .palette-btn.flagged::after {
   content: '';
@@ -684,7 +684,7 @@ html, body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #d4d4d8;
+  background: #d4d4d4;
 }
 
 .palette-legend {
@@ -707,8 +707,8 @@ html, body {
   border-radius: 3px;
 }
 .leg-answered { background: #ffffff; }
-.leg-partial { background: #71717a; }
-.leg-flagged { background: #d4d4d8; }
+.leg-partial { background: #727272; }
+.leg-flagged { background: #d4d4d4; }
 .leg-current { border: 1px solid #fff; }
 
 /* ─── Main Question Stage ─── */
@@ -734,7 +734,7 @@ html, body {
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: #a1a1aa;
+  color: #a2a2a2;
 }
 .q-stage-title {
   font-size: 32px;
@@ -902,7 +902,7 @@ html, body {
 .btn-flag,
 .btn-flag-q,
 #btn-flag-q {
-  color: #d4d4d8;
+  color: #d4d4d4;
   border-color: rgba(255, 255, 255, 0.22);
 }
 .btn-flag.flagged-active,
@@ -1019,7 +1019,7 @@ html, body {
   border-left: 4px solid #ffffff;
 }
 .breakdown-card.wrong-card {
-  border-left: 4px solid #52525b;
+  border-left: 4px solid #535353;
 }
 .breakdown-header {
   display: flex;
@@ -1042,8 +1042,8 @@ html, body {
   text-transform: uppercase;
   letter-spacing: .06em;
 }
-.badge-correct { background: #ffffff; color: #09090b; border: 1px solid #ffffff; }
-.badge-wrong { background: #1c1c20; color: #a1a1aa; border: 1px solid rgba(255, 255, 255, 0.18); }
+.badge-correct { background: #ffffff; color: #090909; border: 1px solid #ffffff; }
+.badge-wrong { background: #1c1c1c; color: #a2a2a2; border: 1px solid rgba(255, 255, 255, 0.18); }
 
 .breakdown-body {
   display: flex;
@@ -1090,7 +1090,7 @@ html, body {
   font-weight: 800;
 }
 .var-correct { background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); }
-.var-wrong { background: #141416; color: #a1a1aa; border: 1px solid rgba(255, 255, 255, 0.12); }
+.var-wrong { background: #141414; color: #a2a2a2; border: 1px solid rgba(255, 255, 255, 0.12); }
 .var-sol { background: var(--bg-02); color: var(--t-100); border: 1px solid var(--border-md); }
 
 .breakdown-steps {
@@ -1132,7 +1132,7 @@ html, body {
   background: rgba(255,255,255,0.06);
 }
 .bd-compare-block.ans-fail {
-  border-color: rgba(161,161,170,0.28);
+  border-color: rgba(162, 162, 162,0.28);
   background: rgba(255,255,255,0.02);
 }
 .bd-compare-row {
@@ -1177,7 +1177,7 @@ html, body {
   margin-left: auto;
 }
 .verdict-pass { color: #ffffff; }
-.verdict-fail  { color: #a1a1aa; }
+.verdict-fail  { color: #a2a2a2; }
 .bd-no-fig {
   color: var(--t-30);
   font-size: 20px;
@@ -1330,7 +1330,7 @@ html, body {
   margin-top: 14px;
 }
 .error-msg {
-  color: #e4e4e7;
+  color: #e4e4e4;
   font-size: 12px;
   margin-top: 6px;
   font-weight: 600;
@@ -1431,7 +1431,7 @@ html, body {
   border-color: var(--border-hi);
 }
 .btn-danger {
-  color: #d4d4d8;
+  color: #d4d4d4;
   border-color: rgba(255, 255, 255, 0.25);
 }
 .btn-danger:hover {
@@ -1512,7 +1512,7 @@ html, body {
 .diff-tag.medium,
 .diff-tag.easy {
   background: rgba(255, 255, 255, 0.08);
-  color: #e4e4e7;
+  color: #e4e4e4;
 }
 
 .badge-tag-diff {
@@ -1538,19 +1538,19 @@ html, body {
   border: 1px solid rgba(255, 255, 255, 0.18);
   font-size: 11px;
   font-weight: 700;
-  color: #e4e4e7;
+  color: #e4e4e4;
 }
 
 .live-status-pill.syncing {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.25);
-  color: #d4d4d8;
+  color: #d4d4d4;
 }
 
 .live-status-pill.offline {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.14);
-  color: #a1a1aa;
+  color: #a2a2a2;
 }
 
 .live-dot {
@@ -1562,11 +1562,11 @@ html, body {
 }
 
 .live-dot.syncing {
-  background: #a1a1aa;
+  background: #a2a2a2;
 }
 
 .live-dot.offline {
-  background: #94a3b8;
+  background: #a1a1a1;
   box-shadow: none;
   animation: none;
 }
@@ -1582,9 +1582,9 @@ html, body {
   border-radius: 50px;
   font-size: 12px;
 }
-.pill-green { background: #ffffff; color: #09090b; border: 1px solid #ffffff; }
-.pill-yellow { background: rgba(255, 255, 255, 0.1); color: #e4e4e7; border: 1px solid rgba(255, 255, 255, 0.25); }
-.pill-red { background: #141416; color: #a1a1aa; border: 1px solid rgba(255, 255, 255, 0.14); }
+.pill-green { background: #ffffff; color: #090909; border: 1px solid #ffffff; }
+.pill-yellow { background: rgba(255, 255, 255, 0.1); color: #e4e4e4; border: 1px solid rgba(255, 255, 255, 0.25); }
+.pill-red { background: #141414; color: #a2a2a2; border: 1px solid rgba(255, 255, 255, 0.14); }
 
 .time-cell {
   display: flex;
@@ -1664,7 +1664,7 @@ html, body {
   margin-bottom: 12px;
 }
 .sub-q-detail.q-correct { border-left: 3px solid #ffffff; }
-.sub-q-detail.q-wrong { border-left: 3px solid #52525b; }
+.sub-q-detail.q-wrong { border-left: 3px solid #535353; }
 .q-detail-head {
   display: flex;
   justify-content: space-between;
@@ -2311,7 +2311,7 @@ body.exam-active .site-footer { display: none; }
 
 .latin-grid-table {
   border-collapse: collapse;
-  background: #09090b;
+  background: #090909;
   border: 2px solid rgba(255, 255, 255, 0.28);
   border-radius: 10px;
   overflow: hidden;
@@ -2327,32 +2327,32 @@ body.exam-active .site-footer { display: none; }
   border: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 1.25rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: #fafafa;
   box-sizing: border-box;
 }
 
 .latin-grid-table th {
-  background: #141416;
-  color: #e4e4e7;
+  background: #141414;
+  color: #e4e4e4;
   font-size: 1rem;
   font-weight: 800;
 }
 
 .latin-grid-table th.row-idx {
-  background: #141416;
-  color: #a1a1aa;
+  background: #141414;
+  color: #a2a2a2;
   font-size: 0.95rem;
   width: 38px;
 }
 
 .latin-grid-table td.cell-filled {
-  color: #f4f4f5;
+  color: #f4f4f4;
   font-size: 1.35rem;
   font-weight: 800;
 }
 
 .latin-grid-table td.cell-empty {
-  background: #0c0c0e;
+  background: #0c0c0c;
 }
 
 .latin-grid-table td.cell-target {
@@ -2366,7 +2366,7 @@ body.exam-active .site-footer { display: none; }
 
 @keyframes pulse-target {
   0%, 100% { background: #ffffff; }
-  50% { background: #e4e4e7; }
+  50% { background: #e4e4e4; }
 }
 
 /* Response Options Row (A - E) */
@@ -2382,9 +2382,9 @@ body.exam-active .site-footer { display: none; }
   width: 54px;
   height: 54px;
   border-radius: 12px;
-  background: #141416;
+  background: #141414;
   border: 1.5px solid rgba(255, 255, 255, 0.18);
-  color: #f4f4f5;
+  color: #f4f4f4;
   font-size: 1.3rem;
   font-weight: 800;
   cursor: pointer;
@@ -2414,7 +2414,7 @@ body.exam-active .site-footer { display: none; }
 .latin-breakdown-grid {
   border-collapse: collapse;
   margin: 8px 0;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(23, 23, 23, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 6px;
   overflow: hidden;
@@ -2432,14 +2432,14 @@ body.exam-active .site-footer { display: none; }
 }
 
 .latin-breakdown-grid th {
-  background: #141416;
-  color: #e4e4e7;
+  background: #141414;
+  color: #e4e4e4;
   font-size: 0.75rem;
 }
 
 .latin-breakdown-grid td.cell-target {
   background: #ffffff !important;
-  color: #09090b !important;
+  color: #090909 !important;
   font-weight: 900;
 }
 
@@ -2469,7 +2469,7 @@ body.exam-active .site-footer { display: none; }
   border-collapse: separate !important;
   border-spacing: 2px !important;
   margin: 6px 0 !important;
-  background: #0a0a0c !important;
+  background: #0a0a0a !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 8px !important;
   padding: 6px !important;
@@ -2490,16 +2490,16 @@ body.exam-active .site-footer { display: none; }
 }
 
 .latin-breakdown-grid th {
-  background: #141416 !important;
-  color: #a1a1aa !important;
+  background: #141414 !important;
+  color: #a2a2a2 !important;
   font-size: 12px !important;
   font-weight: 800 !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 .latin-breakdown-grid td {
-  background: #18181b !important;
-  color: #f4f4f5 !important;
+  background: #181818 !important;
+  color: #f4f4f4 !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
@@ -2507,7 +2507,7 @@ body.exam-active .site-footer { display: none; }
 
 .latin-breakdown-grid td.cell-target {
   background: #ffffff !important;
-  color: #09090b !important;
+  color: #090909 !important;
   font-weight: 900 !important;
   font-size: 16px !important;
   box-shadow: 0 0 12px rgba(255, 255, 255, 0.3) !important;
@@ -2547,7 +2547,7 @@ body.exam-active .site-footer { display: none; }
 }
 
 .breakdown-card .breakdown-steps {
-  background: #111114 !important;
+  background: #111111 !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-left: 3px solid #ffffff !important;
   border-radius: 8px !important;
@@ -2557,7 +2557,7 @@ body.exam-active .site-footer { display: none; }
 .breakdown-card .breakdown-steps summary {
   font-size: 12px !important;
   font-weight: 800 !important;
-  color: #e4e4e7 !important;
+  color: #e4e4e4 !important;
   cursor: pointer !important;
 }
 
@@ -2575,7 +2575,7 @@ body.exam-active .site-footer { display: none; }
 }
 .breakdown-item.incorrect {
   border-color: rgba(255, 255, 255, 0.08);
-  border-left: 4px solid #52525b !important;
+  border-left: 4px solid #535353 !important;
 }
 .breakdown-card-head {
   display: flex;
@@ -2601,12 +2601,12 @@ body.exam-active .site-footer { display: none; }
 }
 .bd-badge.bd-correct {
   background: #ffffff !important;
-  color: #09090b !important;
+  color: #090909 !important;
   border: 1px solid #ffffff !important;
 }
 .bd-badge.bd-incorrect {
-  background: #1c1c20 !important;
-  color: #a1a1aa !important;
+  background: #1c1c1c !important;
+  color: #a2a2a2 !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 .bd-seq-strip {
@@ -2626,7 +2626,7 @@ body.exam-active .site-footer { display: none; }
 .bd-matrix-lbl {
   font-size: 10px !important;
   font-weight: 700 !important;
-  color: #a1a1aa !important;
+  color: #a2a2a2 !important;
 }
 .bd-answers-grid {
   display: grid !important;
@@ -2635,7 +2635,7 @@ body.exam-active .site-footer { display: none; }
   margin: 12px 0 !important;
 }
 .bd-compare-block {
-  background: #0a0a0c !important;
+  background: #0a0a0a !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 10px !important;
   padding: 12px !important;
@@ -2656,7 +2656,7 @@ body.exam-active .site-footer { display: none; }
 .bd-compare-label {
   font-size: 11px !important;
   font-weight: 700 !important;
-  color: #a1a1aa !important;
+  color: #a2a2a2 !important;
   text-transform: uppercase !important;
 }
 .bd-compare-matrix {
@@ -2669,18 +2669,18 @@ body.exam-active .site-footer { display: none; }
   font-weight: 900 !important;
 }
 .bd-verdict.verdict-fail {
-  color: #71717a !important;
+  color: #727272 !important;
   font-weight: 900 !important;
 }
 .bd-explanation-box {
   margin-top: 12px !important;
   padding: 10px 14px !important;
   border-radius: 8px !important;
-  background: #141416 !important;
+  background: #141414 !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   font-size: 12px !important;
   line-height: 1.5 !important;
-  color: #d4d4d8 !important;
+  color: #d4d4d4 !important;
 }
 .bd-explanation-box strong {
   color: #ffffff !important;
@@ -2780,8 +2780,8 @@ body.exam-active .site-footer { display: none; }
   inset: 7px;
   border-radius: 50%;
   border: 2px solid transparent;
-  border-bottom-color: #9ca3af;
-  border-left-color: rgba(156, 163, 175, 0.4);
+  border-bottom-color: #a2a2a2;
+  border-left-color: rgba(162, 162, 162, 0.4);
   animation: genSpinReverse 1.3s linear infinite;
 }
 @keyframes genSpin {
@@ -2799,7 +2799,7 @@ body.exam-active .site-footer { display: none; }
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.015em;
-  background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #a2a2a2 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -2808,7 +2808,7 @@ body.exam-active .site-footer { display: none; }
   margin: 0;
   max-width: 310px;
   font-size: 13.5px;
-  color: #9ca3af;
+  color: #a2a2a2;
   line-height: 1.55;
 }
 .gen-progress-track {
@@ -2825,7 +2825,7 @@ body.exam-active .site-footer { display: none; }
   position: relative;
   width: 0%;
   height: 100%;
-  background: linear-gradient(90deg, #52525b 0%, #d4d4d8 60%, #ffffff 100%);
+  background: linear-gradient(90deg, #535353 0%, #d4d4d4 60%, #ffffff 100%);
   border-radius: 999px;
   box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
   transition: width 1s linear;
@@ -2854,6 +2854,6 @@ body.exam-active .site-footer { display: none; }
   font-size: 12.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #e5e7eb;
+  color: #e7e7e7;
   letter-spacing: 0.03em;
 }

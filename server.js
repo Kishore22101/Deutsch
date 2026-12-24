@@ -2787,7 +2787,8 @@ const server = http.createServer((req, res) => {
     '/api/email-auth': './api/email-auth.js',
     '/api/chat': './api/chat.js',
     '/api/transcribe': './api/transcribe.js',
-    '/api/tts': './api/tts.js'
+    '/api/tts': './api/tts.js',
+    '/api/clara': './api/clara.js'
   };
   if (apiRoutes[pathname]) {
     let rawBody = '';

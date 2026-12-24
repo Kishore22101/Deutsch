@@ -11,13 +11,13 @@
     /* ── Solid White Button ── */
     .btn-white-solid {
       background: #ffffff !important;
-      color: #0f172a !important;
+      color: #171717 !important;
       font-weight: 800 !important;
       border: none !important;
       box-shadow: 0 4px 14px rgba(255, 255, 255, 0.25);
     }
     .btn-white-solid:hover {
-      background: #f1f5f9 !important;
+      background: #f4f4f4 !important;
       transform: translateY(-2px);
     }
 
@@ -30,7 +30,7 @@
     }
 
     .exam-palette-sidebar {
-      background: #0a0a0c !important;
+      background: #0a0a0a !important;
       border: 1px solid rgba(255, 255, 255, 0.08) !important;
       border-radius: 12px !important;
       padding: 12px 14px !important;
@@ -53,12 +53,12 @@
       font-weight: 800 !important;
       letter-spacing: 0.05em !important;
       text-transform: uppercase !important;
-      color: #94a3b8 !important;
+      color: #a1a1a1 !important;
     }
 
     .palette-sub-text {
       font-size: 10px !important;
-      color: #64748b !important;
+      color: #727272 !important;
     }
 
     .palette-grid {
@@ -74,9 +74,9 @@
       min-width: 0 !important;
       aspect-ratio: auto !important;
       border-radius: 6px !important;
-      background: #161618 !important;
+      background: #161616 !important;
       border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      color: #94a3b8 !important;
+      color: #a1a1a1 !important;
       font-size: 12px !important;
       font-weight: 700 !important;
       display: flex !important;
@@ -89,14 +89,14 @@
     }
 
     .palette-btn:hover {
-      background: #222226 !important;
-      color: #f8fafc !important;
+      background: #222222 !important;
+      color: #fafafa !important;
       border-color: rgba(255, 255, 255, 0.25) !important;
     }
 
     .palette-btn.current {
       background: #ffffff !important;
-      color: #0f172a !important;
+      color: #171717 !important;
       font-weight: 900 !important;
       border-color: #ffffff !important;
       box-shadow: 0 0 10px rgba(255, 255, 255, 0.4) !important;
@@ -109,9 +109,9 @@
     }
 
     .palette-btn.partial {
-      background: rgba(161, 161, 170, 0.16) !important;
-      border-color: #71717a !important;
-      color: #d4d4d8 !important;
+      background: rgba(162, 162, 162, 0.16) !important;
+      border-color: #727272 !important;
+      color: #d4d4d4 !important;
     }
 
     .palette-btn.flagged::after {
@@ -122,7 +122,7 @@
       width: 5px !important;
       height: 5px !important;
       border-radius: 50% !important;
-      background: #d4d4d8 !important;
+      background: #d4d4d4 !important;
     }
 
     .palette-legend {
@@ -133,7 +133,7 @@
       padding-top: 6px !important;
       border-top: 1px solid rgba(255, 255, 255, 0.04) !important;
       font-size: 10px !important;
-      color: #64748b !important;
+      color: #727272 !important;
     }
 
     .palette-legend .legend-item {
@@ -369,6 +369,9 @@
   </style>
   <link rel="stylesheet" href="auth.css?v=20261224"/>
   <link rel="icon" type="image/png" href="logo.png?v=20261224"/>
+<link rel="stylesheet" href="premium.css?v=3">
+<link rel="stylesheet" href="akira.css?v=3">
+<script src="premium.js?v=3" defer></script>
 </head>
 <body>
 
@@ -427,10 +430,10 @@
         </div>
         <button type="button" class="h-stat-item" id="hero-btn-sample" style="cursor:pointer; border-color:rgba(255,255,255,0.28); text-align:left;">
           <span class="h-stat-num">Sample Test</span>
-          <span class="h-stat-lbl">6 Q · Free 1-Time →</span>
+          <span class="h-stat-lbl">6 Q · Free 1-Time</span>
         </button>
       </div>
-    </div>
+    <div class="ak-tips"><div><h3>Read the target</h3><p>Check its row and column first.</p></div><div><h3>Eliminate</h3><p>A letter appears once per row and column.</p></div><div><h3>Fill helpers</h3><p>Solve cells with only one choice left.</p></div></div></div>
 
     <div class="container">
       <div class="cards-grid cols-4">
@@ -500,7 +503,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#ic-back"/></svg>
         Back to Difficulty Level
       </button>
-      <div class="badge" style="background:rgba(255,255,255,0.08); color:#e4e4e7; border-color:rgba(255,255,255,0.18);">
+      <div class="badge" style="background:rgba(255,255,255,0.08); color:#e4e4e4; border-color:rgba(255,255,255,0.18);">
         Easy Level · 5 Practice Sets (100 Questions) · 25 Minutes Each
       </div>
       <h1>Choose Easy Practice Set</h1>
@@ -588,7 +591,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#ic-back"/></svg>
         Back to Difficulty Level
       </button>
-      <div class="badge" style="background:rgba(255,255,255,0.08); color:#e4e4e7; border-color:rgba(255,255,255,0.18);">
+      <div class="badge" style="background:rgba(255,255,255,0.08); color:#e4e4e4; border-color:rgba(255,255,255,0.18);">
         Hard Level · Exam-Style Timed Practice · 5 Practice Sets (100 Questions) · 25 Minutes Each
       </div>
       <h1>Choose Hard Practice Set</h1>
@@ -676,7 +679,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#ic-back"/></svg>
         Back to Difficulty Level
       </button>
-      <div class="badge" style="background:rgba(255,255,255,0.08); color:#e4e4e7; border-color:rgba(255,255,255,0.18);">
+      <div class="badge" style="background:rgba(255,255,255,0.08); color:#e4e4e4; border-color:rgba(255,255,255,0.18);">
         Medium Level · 5 Practice Sets (100 Questions) · 25 Minutes Each
       </div>
       <h1>Choose Medium Practice Set</h1>
@@ -764,7 +767,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#ic-back"/></svg>
         Back to Difficulty Level
       </button>
-      <div class="badge" style="background:rgba(168,85,247,0.15); color:#c084fc; border-color:rgba(168,85,247,0.3);">
+      <div class="badge" style="background:rgba(230, 102, 115,0.15); color:#ea7b86; border-color:rgba(230, 102, 115,0.3);">
         Full Simulation · 5 Practice Sets (100 Questions) · 25 Minutes Each
       </div>
       <h1>Choose Simulation Practice Set</h1>
@@ -1127,7 +1130,6 @@
     <nav class="footer-links-row" aria-label="Footer navigation">
       <a href="/dmat" class="footer-link">dMAT</a>
       <a href="/#german" class="footer-link">German A1</a>
-      <a href="/#pricing" class="footer-link">Pricing</a>
       <a href="/#faq" class="footer-link">FAQ</a>
       <a href="/about" class="footer-link">About</a>
       <a href="/contact" class="footer-link">Contact</a>
