@@ -8,13 +8,64 @@ function getKvConfig() {
   return (url && token) ? { url: url.replace(/\/+$/, ''), token } : null;
 }
 
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function buildLeaderboardHtml(subs) {
+  if (!Array.isArray(subs) || subs.length === 0) return '';
+  const clean = subs
+    .filter(s => s && s.id && !String(s.id).startsWith('sub-live-'))
+    .filter(s => {
+      const dk = String(s.difficultyKey || '').toLowerCase();
+      const df = String(s.difficulty || '').toLowerCase();
+      return !dk.startsWith('sample') && !df.includes('free sample');
+    })
+    .map(s => {
+      const total = Number(s.total || 20);
+      const score = Number(s.score || 0);
+      const pct = s.percentage !== undefined ? Number(s.percentage) : Math.round((score / Math.max(1, total)) * 100);
+      const sec = Number(s.timeTakenSeconds ?? s.timeTakenSec ?? 99999);
+      return {
+        name: String(s.candidateName || 'Learner').trim(),
+        test: String(s.difficulty || 'dMAT Test').trim(),
+        score,
+        total,
+        pct,
+        sec,
+        timeStr: String(s.timeTakenFormatted || (sec < 99999 ? `${Math.floor(sec / 60)}m ${sec % 60}s` : '—'))
+      };
+    })
+    .sort((a, b) => (b.pct - a.pct) || (b.score - a.score) || (a.sec - b.sec))
+    .slice(0, 5);
+
+  if (!clean.length) return '';
+
+  const rows = clean.map((r, i) => `
+    <tr>
+      <td style="padding:8px 6px;border-bottom:1px solid #27272a;color:${i === 0 ? '#dc2b3a' : '#a1a1aa'};font-weight:800;font-size:12px;">#${i + 1}</td>
+      <td style="padding:8px 6px;border-bottom:1px solid #27272a;color:#ffffff;font-weight:700;font-size:12.5px;">${escHtml(r.name)}<div style="font-size:10.5px;color:#a1a1aa;font-weight:500;">${escHtml(r.test)}</div></td>
+      <td style="padding:8px 6px;border-bottom:1px solid #27272a;color:#34d399;font-weight:800;font-size:12.5px;text-align:right;white-space:nowrap;">${r.score}/${r.total} (${r.pct}%)<div style="font-size:10.5px;color:#d4d4d8;font-weight:500;">${escHtml(r.timeStr)}</div></td>
+    </tr>
+  `).join('');
+
+  return `
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #27272a;">
+      <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:11.5px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Top Performers Leaderboard</div>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+        ${rows}
+      </table>
+    </div>
+  `;
+}
+
 const WEEKLY_TOPICS = [
   {
-    subject: 'dMAT Figure Sequences Trick + 3 German Words | Learning Portal',
-    headline: 'Master Figure Sequences + 3 German Essentials',
-    bodyHtml: '<p style="margin:0 0 10px 0;"><strong>dMAT Tip:</strong> In Figure Sequences, track <em>one</em> element at a time (e.g. only the corner dot rotation) before checking the outer shape — it cuts solving time in half.</p><p style="margin:0;"><strong>German A1:</strong> <em>der Termin</em> (appointment), <em>pünktlich</em> (on time), <em>vorbereiten</em> (to prepare).</p>',
-    ctaLabel: 'Practise Figure Sequences',
-    ctaPath: '/figures'
+    subject: 'Can You Top the dMAT Leaderboard This Week? | Learning Portal',
+    headline: 'Attend Now & Climb the Leaderboard',
+    bodyHtml: '<p style="margin:0 0 10px 0;"><strong>Challenge:</strong> Attend 1 timed 20-question test today in Figure Sequences, Mathematical Equations, or Latin Squares and beat the fastest scores on the leaderboard!</p><p style="margin:0;"><strong>German A1:</strong> <em>der Termin</em> (appointment), <em>pünktlich</em> (on time), <em>vorbereiten</em> (to prepare).</p>',
+    ctaLabel: 'Start Your Test Now',
+    ctaPath: '/dmat'
   },
   {
     subject: '25-Min dMAT Pacing + German Articles Tip | Learning Portal',
@@ -70,7 +121,13 @@ module.exports = async function handler(req, res) {
 
   const subject = body.subject || topic.subject;
   const headline = body.headline || topic.headline;
-  const bodyHtml = body.bodyHtml || topic.bodyHtml;
+  const rawSubs = await kvCommand(['GET', 'lp:dmat:submissions']);
+  let subsList = [];
+  if (rawSubs) {
+    try { subsList = typeof rawSubs === 'string' ? JSON.parse(rawSubs) : rawSubs; } catch (e) {}
+  }
+  const leaderboardHtml = body.includeLeaderboard === false ? '' : buildLeaderboardHtml(subsList);
+  const bodyHtml = (body.bodyHtml || topic.bodyHtml) + leaderboardHtml;
   const ctaLabel = body.ctaLabel || topic.ctaLabel;
   const ctaUrl = body.ctaUrl || `${siteUrl}${topic.ctaPath}`;
 
