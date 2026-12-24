@@ -115,7 +115,7 @@
         <div class="cards-grid cols-2-dmat">
 
           <!-- 1. Figure Sequences -->
-          <div class="glass-card dmat-cat-card" id="cat-figures">
+          <a href="/figures" class="glass-card dmat-cat-card" style="text-decoration: none; color: inherit;" id="cat-figures">
             <div class="card-num-pill">1</div>
             <div class="card-icon">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -127,19 +127,14 @@
               <div class="card-title">Formenreihen</div>
               <div class="card-desc">Spot rotation rules, perimeter progression, and shape transformations across 20-question timed sets (25 minutes).</div>
             </div>
-            <div class="dmat-mode-row">
-              <a href="/figures" class="dmat-mode-btn dmat-mode-btn-primary">Sample (Free)</a>
-              <a href="/figures" class="dmat-mode-btn">Practice (₹29–₹99)</a>
-              <a href="/official_exam" class="dmat-mode-btn">Exam (₹149)</a>
-            </div>
             <div class="cat-footer">
-              <span class="card-tag" id="tag-figures">Free sample · Locked ₹29–₹99</span>
-              <a href="/figures" class="cat-arrow" aria-label="Open Figure Sequences">→</a>
+              <span class="card-tag" id="tag-figures">Free sample · Locked</span>
+              <span class="cat-arrow">→</span>
             </div>
-          </div>
+          </a>
 
           <!-- 2. Mathematical Equations -->
-          <div class="glass-card dmat-cat-card" id="cat-math">
+          <a href="/math" class="glass-card dmat-cat-card" style="text-decoration: none; color: inherit;" id="cat-math">
             <div class="card-num-pill">2</div>
             <div class="card-icon">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -151,19 +146,14 @@
               <div class="card-title">Mathematische Gleichungen</div>
               <div class="card-desc">Solve 2, 3, and 4-variable linear equation systems (values 1–20) under a 25-minute exam timer.</div>
             </div>
-            <div class="dmat-mode-row">
-              <a href="/math" class="dmat-mode-btn dmat-mode-btn-primary">Sample (Free)</a>
-              <a href="/math" class="dmat-mode-btn">Practice (₹29–₹99)</a>
-              <a href="/official_exam" class="dmat-mode-btn">Exam (₹149)</a>
-            </div>
             <div class="cat-footer">
-              <span class="card-tag" id="tag-math">Free sample · Locked ₹29–₹99</span>
-              <a href="/math" class="cat-arrow" aria-label="Open Mathematical Equations">→</a>
+              <span class="card-tag" id="tag-math">Free sample · Locked</span>
+              <span class="cat-arrow">→</span>
             </div>
-          </div>
+          </a>
 
           <!-- 3. Latin Squares -->
-          <div class="glass-card dmat-cat-card" id="cat-latin">
+          <a href="/latin" class="glass-card dmat-cat-card" style="text-decoration: none; color: inherit;" id="cat-latin">
             <div class="card-num-pill">3</div>
             <div class="card-icon">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -175,16 +165,11 @@
               <div class="card-title">Lateinische Quadrate</div>
               <div class="card-desc">Solve 5×5 row-and-column uniqueness logic puzzles in timed 20-question sets (25 minutes each).</div>
             </div>
-            <div class="dmat-mode-row">
-              <a href="/latin" class="dmat-mode-btn dmat-mode-btn-primary">Sample (Free)</a>
-              <a href="/latin" class="dmat-mode-btn">Practice (₹29–₹99)</a>
-              <a href="/official_exam" class="dmat-mode-btn">Exam (₹149)</a>
-            </div>
             <div class="cat-footer">
-              <span class="card-tag" id="tag-latin">Free sample · Locked ₹29–₹99</span>
-              <a href="/latin" class="cat-arrow" aria-label="Open Latin Squares">→</a>
+              <span class="card-tag" id="tag-latin">Free sample · Locked</span>
+              <span class="cat-arrow">→</span>
             </div>
-          </div>
+          </a>
 
           <!-- 4. Subject Modules -->
           <a href="/subject" class="glass-card dmat-cat-card" style="text-decoration: none; color: inherit;" id="cat-modules">
@@ -423,7 +408,7 @@
             const anyUnlocked = ['easy', 'medium', 'hard', 'simulation'].some(lvl => window.AuthManager.hasItemAccess(`${mod}:${lvl}`));
             const tag = document.getElementById(`tag-${mod}`);
             if (tag) {
-              tag.textContent = anyUnlocked ? 'Track Unlocked · Lifetime' : 'Free sample · Locked ₹29–₹99';
+              tag.textContent = anyUnlocked ? 'Track Unlocked · Lifetime' : 'Free sample · Locked';
             }
           });
         }
