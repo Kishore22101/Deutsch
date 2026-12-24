@@ -125,33 +125,34 @@ function buildPurchaseEmailHtml(details) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Purchase Confirmation – Learning Portal</title>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700..900&display=swap');</style>
 </head>
-<body style="margin:0;padding:0;background-color:#09090b;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;-webkit-font-smoothing:antialiased;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#09090b;padding:28px 12px;">
+<body style="margin:0;padding:0;background-color:#0e0e0e;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0e0e0e;padding:28px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background-color:#111114;border:1px solid #27272a;border-radius:16px;overflow:hidden;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background-color:#151515;border:1px solid #2b2b2b;border-top:4px solid #dc2b3a;border-radius:4px;overflow:hidden;">
 
           <!-- Branded Header -->
           <tr>
-            <td style="padding:24px 28px;background-color:#09090b;border-bottom:1px solid #27272a;">
+            <td style="padding:22px 28px;background-color:#0e0e0e;border-bottom:2px solid #dc2b3a;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td style="vertical-align:middle;">
                     <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="vertical-align:middle;padding-right:12px;">
-                          <img src="${logoUrl}" alt="Learning Portal" width="34" height="34" style="display:block;border-radius:8px;border:1px solid #27272a;background:#18181b;" />
+                          <img src="${logoUrl}" alt="Learning Portal" width="34" height="34" style="display:block;border:0;background:transparent;" />
                         </td>
                         <td style="vertical-align:middle;">
-                          <div style="font-size:18px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;line-height:1.2;">Learning Portal</div>
-                          <div style="font-size:11px;color:#a1a1aa;letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;">Official Purchase Receipt</div>
+                          <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:17px;font-weight:900;color:#ffffff;letter-spacing:0.03em;text-transform:uppercase;line-height:1.15;">Learning Portal</div>
+                          <div style="font-size:10.5px;color:#a1a1aa;letter-spacing:0.1em;text-transform:uppercase;margin-top:3px;">Official Purchase Receipt</div>
                         </td>
                       </tr>
                     </table>
                   </td>
                   <td align="right" style="vertical-align:middle;">
-                    <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#34d399;font-size:11px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;">Paid · Lifetime</span>
+                    <span style="display:inline-block;padding:5px 12px;border-radius:2px;background-color:rgba(220,43,58,0.16);border:1px solid #dc2b3a;color:#ff6b78;font-size:10.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">Paid · Lifetime</span>
                   </td>
                 </tr>
               </table>
@@ -174,10 +175,10 @@ function buildPurchaseEmailHtml(details) {
           <!-- Order Summary Card -->
           <tr>
             <td style="padding:0 28px 22px 28px;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#09090b;border:1px solid #27272a;border-radius:12px;padding:18px 20px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0e0e0e;border:1px solid #2b2b2b;border-top:3px solid #dc2b3a;border-radius:4px;padding:18px 20px;">
                 <tr>
                   <td colspan="2" style="padding-bottom:12px;border-bottom:1px solid #27272a;">
-                    <span style="font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.06em;text-transform:uppercase;">Order Summary</span>
+                    <span style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;">Order Summary</span>
                   </td>
                 </tr>
                 <tr>
@@ -229,7 +230,7 @@ function buildPurchaseEmailHtml(details) {
           <tr>
             <td style="padding:0 28px 24px 28px;text-align:center;">
               <p style="margin:0 0 18px 0;font-size:13.5px;color:#d4d4d8;">Your purchase has been successfully registered in our system.</p>
-              <a href="${escapeHtml(courseUrl)}" target="_blank" style="display:inline-block;padding:13px 26px;background-color:#ffffff;color:#09090b;font-size:14px;font-weight:800;text-decoration:none;border-radius:10px;letter-spacing:-0.01em;">
+              <a href="${escapeHtml(courseUrl)}" target="_blank" style="display:inline-block;padding:13px 26px;background-color:#dc2b3a;color:#ffffff;font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12.5px;font-weight:800;text-decoration:none;border-radius:2px;letter-spacing:0.06em;text-transform:uppercase;">
                 Access Your Course &rarr;
               </a>
             </td>
@@ -237,7 +238,7 @@ function buildPurchaseEmailHtml(details) {
 
           <!-- Footer -->
           <tr>
-            <td style="padding:20px 28px;background-color:#09090b;border-top:1px solid #27272a;">
+            <td style="padding:20px 28px;background-color:#0a0a0a;border-top:2px solid #dc2b3a;">
               <p style="margin:0 0 8px 0;font-size:12.5px;line-height:1.6;color:#a1a1aa;">
                 If you have any questions or need assistance, please contact our support team at
                 <a href="mailto:${escapeHtml(supportEmail)}" style="color:#ffffff;text-decoration:underline;">${escapeHtml(supportEmail)}</a>.
@@ -367,29 +368,29 @@ function buildOtpEmailHtml({ fullName, toEmail, otp }) {
   <title>Verify Your Email – Learning Portal</title>
 </head>
 <body style="margin:0;padding:0;background-color:#09090b;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#09090b;padding:28px 12px;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0e0e0e;padding:28px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:540px;background-color:#111114;border:1px solid #27272a;border-radius:16px;overflow:hidden;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:540px;background-color:#151515;border:1px solid #2b2b2b;border-top:4px solid #dc2b3a;border-radius:4px;overflow:hidden;">
           <tr>
-            <td style="padding:22px 28px;background-color:#09090b;border-bottom:1px solid #27272a;">
+            <td style="padding:22px 28px;background-color:#0e0e0e;border-bottom:2px solid #dc2b3a;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td style="vertical-align:middle;">
                     <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="vertical-align:middle;padding-right:12px;">
-                          <img src="${logoUrl}" alt="Learning Portal" width="32" height="32" style="display:block;border-radius:8px;border:1px solid #27272a;background:#18181b;" />
+                          <img src="${logoUrl}" alt="Learning Portal" width="32" height="32" style="display:block;border:0;background:transparent;" />
                         </td>
                         <td style="vertical-align:middle;">
-                          <div style="font-size:17px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;">Learning Portal</div>
-                          <div style="font-size:11px;color:#a1a1aa;letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;">Email Verification</div>
+                          <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:16px;font-weight:900;color:#ffffff;letter-spacing:0.03em;text-transform:uppercase;">Learning Portal</div>
+                          <div style="font-size:10.5px;color:#a1a1aa;letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;">Email Verification</div>
                         </td>
                       </tr>
                     </table>
                   </td>
                   <td align="right" style="vertical-align:middle;">
-                    <span style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#ffffff;font-size:11px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;">OTP Code</span>
+                    <span style="display:inline-block;padding:4px 10px;border-radius:2px;background-color:rgba(220,43,58,0.16);border:1px solid #dc2b3a;color:#ff6b78;font-size:10.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">OTP Code</span>
                   </td>
                 </tr>
               </table>
@@ -401,7 +402,7 @@ function buildOtpEmailHtml({ fullName, toEmail, otp }) {
               <p style="margin:0 0 20px 0;font-size:14px;line-height:1.65;color:#d4d4d8;">
                 Use the 6-digit verification code below to complete your <strong style="color:#ffffff;">Learning Portal</strong> sign up for <strong style="color:#ffffff;">${safeEmail}</strong>:
               </p>
-              <div style="background-color:#09090b;border:1px solid #27272a;border-radius:12px;padding:20px;text-align:center;margin-bottom:20px;">
+              <div style="background-color:#0e0e0e;border:1px solid #2b2b2b;border-top:3px solid #dc2b3a;border-radius:4px;padding:20px;text-align:center;margin-bottom:20px;">
                 <div style="font-size:11px;font-weight:700;color:#a1a1aa;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;">Verification Code</div>
                 <div style="font-size:32px;font-weight:900;letter-spacing:0.28em;color:#ffffff;font-family:monospace;">${safeOtp}</div>
                 <div style="font-size:11.5px;color:#71717a;margin-top:10px;">Valid for 3 minutes · Do not share this code</div>
@@ -413,7 +414,7 @@ function buildOtpEmailHtml({ fullName, toEmail, otp }) {
             </td>
           </tr>
           <tr>
-            <td style="padding:18px 28px;background-color:#09090b;border-top:1px solid #27272a;">
+            <td style="padding:18px 28px;background-color:#0a0a0a;border-top:2px solid #dc2b3a;">
               <p style="margin:0;font-size:12px;line-height:1.6;color:#d4d4d8;">
                 Best Regards,<br />
                 <strong style="color:#ffffff;">Learning Portal Team</strong> ·
