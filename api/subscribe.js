@@ -154,7 +154,7 @@ function buildLeaderboardHtml(subs) {
 
     return `
       <div style="margin-top:12px;">
-        <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:11px;font-weight:800;color:#dc2b3a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">${cat.label}</div>
+        <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:11px;font-weight:800;color:#dc2b3a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">${cat.label}</div>
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
           ${rows}
         </table>
@@ -165,7 +165,7 @@ function buildLeaderboardHtml(subs) {
   if (!sections) return '';
   return `
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid #27272a;">
-      <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">Top Performers Leaderboard</div>
+      <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">Top Performers Leaderboard</div>
       ${sections}
     </div>
   `;
