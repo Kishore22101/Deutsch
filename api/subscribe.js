@@ -11,6 +11,19 @@ function getKvConfig() {
 const memorySubs = new Map();
 const SUBSCRIBERS_INDEX_KEY = 'lp:subscribers:index';
 
+const VIP_PERSONAL_EMAILS = {
+  'kkishore@learningsportal.com': 'kishore22oct@gmail.com',
+  'akaviyan@learningsportal.com': 'kaviyan5242@gmail.com',
+  'sdharun@learningsportal.com': 'dharun1922006@gmail.com',
+  'skumaresh@learningsportal.com': 'skumaresh200@gmail.com',
+  'ssankara@learningsportal.com': 'ssnsankara2005@gmail.com'
+};
+
+function resolveDeliveryEmail(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  return VIP_PERSONAL_EMAILS[clean] || clean;
+}
+
 function parseBody(body) {
   if (!body) return {};
   if (typeof body === 'string') {
@@ -204,7 +217,7 @@ async function handleDigest(req, res, body) {
       const rec = (await getSubscription(email)) || { email };
       if (rec.status === 'unsubscribed') continue;
       const r = await sendWeeklyDigestEmail({
-        toEmail: email,
+        toEmail: resolveDeliveryEmail(email),
         fullName: rec.name || 'Learner',
         subject,
         headline,
@@ -303,7 +316,7 @@ module.exports = async function handler(req, res) {
   if (!alreadyActive) {
     try {
       const mailRes = await sendSubscriptionConfirmEmail({
-        toEmail: email,
+        toEmail: resolveDeliveryEmail(email),
         fullName: nextRec.name
       });
       emailSent = Boolean(mailRes && mailRes.sent);
