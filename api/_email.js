@@ -145,7 +145,7 @@ function buildPurchaseEmailHtml(details) {
                           <img src="${logoUrl}" alt="Learning Portal" width="34" height="34" style="display:block;border:0;background:transparent;" />
                         </td>
                         <td style="vertical-align:middle;">
-                          <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:17px;font-weight:900;color:#ffffff;letter-spacing:0.03em;text-transform:uppercase;line-height:1.15;">Learning Portal</div>
+                          <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:17px;font-weight:900;color:#ffffff;letter-spacing:0.06em;text-transform:uppercase;line-height:1.15;">Learning Portal</div>
                           <div style="font-size:10.5px;color:#a1a1aa;letter-spacing:0.1em;text-transform:uppercase;margin-top:3px;">Official Purchase Receipt</div>
                         </td>
                       </tr>
@@ -178,7 +178,7 @@ function buildPurchaseEmailHtml(details) {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0e0e0e;border:1px solid #2b2b2b;border-top:3px solid #dc2b3a;border-radius:4px;padding:18px 20px;">
                 <tr>
                   <td colspan="2" style="padding-bottom:12px;border-bottom:1px solid #27272a;">
-                    <span style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;">Order Summary</span>
+                    <span style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;">Order Summary</span>
                   </td>
                 </tr>
                 <tr>
@@ -230,7 +230,7 @@ function buildPurchaseEmailHtml(details) {
           <tr>
             <td style="padding:0 28px 24px 28px;text-align:center;">
               <p style="margin:0 0 18px 0;font-size:13.5px;color:#d4d4d8;">Your purchase has been successfully registered in our system.</p>
-              <a href="${escapeHtml(courseUrl)}" target="_blank" style="display:inline-block;padding:13px 26px;background-color:#dc2b3a;color:#ffffff;font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12.5px;font-weight:800;text-decoration:none;border-radius:2px;letter-spacing:0.06em;text-transform:uppercase;">
+              <a href="${escapeHtml(courseUrl)}" target="_blank" style="display:inline-block;padding:13px 26px;background-color:#dc2b3a;color:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12.5px;font-weight:800;text-decoration:none;border-radius:2px;letter-spacing:0.06em;text-transform:uppercase;">
                 Access Your Course &rarr;
               </a>
             </td>
@@ -383,7 +383,7 @@ function buildOtpEmailHtml({ fullName, toEmail, otp }) {
                           <img src="${logoUrl}" alt="Learning Portal" width="32" height="32" style="display:block;border:0;background:transparent;" />
                         </td>
                         <td style="vertical-align:middle;">
-                          <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:16px;font-weight:900;color:#ffffff;letter-spacing:0.03em;text-transform:uppercase;">Learning Portal</div>
+                          <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16px;font-weight:900;color:#ffffff;letter-spacing:0.06em;text-transform:uppercase;">Learning Portal</div>
                           <div style="font-size:10.5px;color:#a1a1aa;letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;">Email Verification</div>
                         </td>
                       </tr>
@@ -484,7 +484,7 @@ function buildSubscriptionConfirmHtml({ fullName, email }) {
                           <img src="${logoUrl}" alt="Learning Portal" width="32" height="32" style="display:block;border:0;background:transparent;" />
                         </td>
                         <td style="vertical-align:middle;">
-                          <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:16px;font-weight:900;color:#ffffff;letter-spacing:0.03em;text-transform:uppercase;">Learning Portal</div>
+                          <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16px;font-weight:900;color:#ffffff;letter-spacing:0.06em;text-transform:uppercase;">Learning Portal</div>
                           <div style="font-size:10.5px;color:#a1a1aa;letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;">Weekly Study Updates</div>
                         </td>
                       </tr>
@@ -504,13 +504,13 @@ function buildSubscriptionConfirmHtml({ fullName, email }) {
                 You are now subscribed to <strong style="color:#ffffff;">Learning Portal Weekly Updates</strong> with <strong style="color:#ffffff;">${safeEmail}</strong>.
               </p>
               <div style="background-color:#0e0e0e;border:1px solid #2b2b2b;border-top:3px solid #dc2b3a;border-radius:4px;padding:18px 20px;margin-bottom:22px;">
-                <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">What You Will Receive</div>
+                <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">What You Will Receive</div>
                 <p style="margin:0 0 6px 0;font-size:13px;color:#d4d4d8;">• dMAT Figure Sequences, Equations &amp; Latin Square strategies</p>
                 <p style="margin:0 0 6px 0;font-size:13px;color:#d4d4d8;">• German A1 vocabulary, grammar tips &amp; pronunciation reminders</p>
                 <p style="margin:0;font-size:13px;color:#d4d4d8;">• New mock tests, features &amp; exam prep updates</p>
               </div>
               <div style="text-align:center;">
-                <a href="${siteUrl}/dmat" target="_blank" style="display:inline-block;padding:12px 24px;background-color:#dc2b3a;color:#ffffff;font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;text-decoration:none;border-radius:2px;letter-spacing:0.06em;text-transform:uppercase;">
+                <a href="${siteUrl}/dmat" target="_blank" style="display:inline-block;padding:12px 24px;background-color:#dc2b3a;color:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;font-weight:800;text-decoration:none;border-radius:2px;letter-spacing:0.06em;text-transform:uppercase;">
                   Start Practising &rarr;
                 </a>
               </div>
@@ -588,7 +588,7 @@ function buildWeeklyDigestHtml({ fullName, headline, bodyHtml, ctaLabel, ctaUrl 
                           <img src="${logoUrl}" alt="Learning Portal" width="32" height="32" style="display:block;border:0;background:transparent;" />
                         </td>
                         <td style="vertical-align:middle;">
-                          <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:16px;font-weight:900;color:#ffffff;letter-spacing:0.03em;text-transform:uppercase;">Learning Portal</div>
+                          <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16px;font-weight:900;color:#ffffff;letter-spacing:0.06em;text-transform:uppercase;">Learning Portal</div>
                           <div style="font-size:10.5px;color:#a1a1aa;letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;">Weekly Study Briefing</div>
                         </td>
                       </tr>
@@ -601,12 +601,12 @@ function buildWeeklyDigestHtml({ fullName, headline, bodyHtml, ctaLabel, ctaUrl 
           <tr>
             <td style="padding:28px;">
               <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;color:#ffffff;">Hi ${safeName},</p>
-              <h2 style="margin:0 0 14px 0;font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:17px;font-weight:900;color:#ffffff;letter-spacing:0.02em;text-transform:uppercase;">${safeHeadline}</h2>
+              <h2 style="margin:0 0 14px 0;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:17px;font-weight:900;color:#ffffff;letter-spacing:0.05em;text-transform:uppercase;">${safeHeadline}</h2>
               <div style="background-color:#0e0e0e;border:1px solid #2b2b2b;border-top:3px solid #dc2b3a;border-radius:4px;padding:18px 20px;margin-bottom:22px;font-size:13.5px;line-height:1.65;color:#d4d4d8;">
                 ${bodyHtml}
               </div>
               <div style="text-align:center;">
-                <a href="${safeCtaUrl}" target="_blank" style="display:inline-block;padding:12px 24px;background-color:#dc2b3a;color:#ffffff;font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;text-decoration:none;border-radius:2px;letter-spacing:0.06em;text-transform:uppercase;">
+                <a href="${safeCtaUrl}" target="_blank" style="display:inline-block;padding:12px 24px;background-color:#dc2b3a;color:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;font-weight:800;text-decoration:none;border-radius:2px;letter-spacing:0.06em;text-transform:uppercase;">
                   ${safeCtaLabel} &rarr;
                 </a>
               </div>
