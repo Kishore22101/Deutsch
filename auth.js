@@ -223,7 +223,7 @@
         <!-- Header / Badge -->
         <div class="auth-modal-header">
           <div class="auth-portal-badge" id="auth-header-badge">
-            <img src="logo.png?v=20261224" alt="Logo" style="width:14px;height:14px;object-fit:contain;border-radius:3px;vertical-align:middle;margin-right:4px;"/>
+            <img src="logo.png?v=20261227" alt="Logo" style="width:14px;height:14px;object-fit:contain;border-radius:3px;vertical-align:middle;margin-right:4px;"/>
             <span>Learning Portal</span>
           </div>
           <h2 class="auth-modal-title" id="auth-modal-title">Sign In</h2>
