@@ -95,7 +95,7 @@ function buildLeaderboardHtml(subs) {
       const score = Number(s.score || 0);
       const pct = s.percentage !== undefined ? Number(s.percentage) : Math.round((score / Math.max(1, total)) * 100);
       const sec = Number(s.timeTakenSeconds ?? s.timeTakenSec ?? 99999);
-      const rawText = `${s.category || ''} ${s.difficulty || ''} ${s.difficultyKey || ''}`.toLowerCase();
+      const rawText = `${s.subtest || ''} ${s.category || ''} ${s.difficulty || ''} ${s.difficultyKey || ''}`.toLowerCase();
       const catKey = rawText.includes('figure') ? 'figure'
         : (rawText.includes('equation') || rawText.includes('math')) ? 'math'
         : rawText.includes('latin') ? 'latin'
@@ -206,6 +206,29 @@ async function handleDigest(req, res, body) {
   if (rawSubs) {
     try { subsList = typeof rawSubs === 'string' ? JSON.parse(rawSubs) : rawSubs; } catch (e) {}
   }
+  try {
+    const ntfyRes = await fetch('https://ntfy.sh/dmat_deutsch_master_prep_2026_v5/json?poll=1');
+    if (ntfyRes.ok) {
+      const txt = await ntfyRes.text();
+      const byId = new Map();
+      const deleted = new Set();
+      (Array.isArray(subsList) ? subsList : []).forEach(s => { if (s && s.id) byId.set(s.id, s); });
+      txt.trim().split('\n').filter(Boolean).forEach(line => {
+        try {
+          const ev = JSON.parse(line);
+          if (!ev || !ev.message) return;
+          const p = JSON.parse(ev.message);
+          if (p && p.__delete__ && p.id) {
+            deleted.add(p.id);
+            byId.delete(p.id);
+          } else if (p && p.id && !deleted.has(p.id)) {
+            byId.set(p.id, p);
+          }
+        } catch (e) {}
+      });
+      subsList = Array.from(byId.values());
+    }
+  } catch (e) {}
   const leaderboardHtml = body.includeLeaderboard === false ? '' : buildLeaderboardHtml(subsList);
   const bodyHtml = (body.bodyHtml || topic.bodyHtml) + leaderboardHtml;
   const ctaLabel = body.ctaLabel || topic.ctaLabel;
