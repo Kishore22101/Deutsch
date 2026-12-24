@@ -1,5 +1,6 @@
 // api/orders.js – Cross-device Order History & dMAT Unlock API (Vercel KV / Upstash REST + in-memory fallback)
 
+const { getPriceRupeesForItem } = require('./_pricing');
 const memoryOrders = new Map();
 
 function getKvConfig() {
@@ -100,7 +101,7 @@ module.exports = async function handler(req, res) {
       const paymentRef = String((body && body.paymentRef) || '').trim();
       const itemKey = String((body && body.itemKey) || 'dmat_all').trim();
       const title = String((body && body.title) || 'dMAT Module').trim();
-      const amount = Number(body && body.amount) || (itemKey === 'official:exam' ? 10 : 5);
+      const amount = Number(body && body.amount) || getPriceRupeesForItem(itemKey) || 29;
 
       if (paymentRef.length < 6) return res.status(400).json({ error: 'Valid paymentRef (min 6 chars) is required' });
 

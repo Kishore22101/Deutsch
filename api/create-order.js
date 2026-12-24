@@ -1,5 +1,7 @@
 // api/create-order.js – Create Razorpay Order via Razorpay Orders REST API
 
+const { getPriceRupeesForItem } = require('./_pricing');
+
 function parseBody(body) {
   if (!body) return {};
   if (typeof body === 'string') {
@@ -23,10 +25,14 @@ module.exports = async function handler(req, res) {
   }
 
   const body = parseBody(req.body);
-  const amount = Math.round(Number(body.amount !== undefined ? body.amount : 500));
+  const notes = (body.notes && typeof body.notes === 'object') ? body.notes : undefined;
+  const itemKey = String(body.itemKey || (notes && notes.itemKey) || '').trim().toLowerCase();
+  const catalogRupees = getPriceRupeesForItem(itemKey);
+  const amount = catalogRupees !== null
+    ? catalogRupees * 100
+    : Math.round(Number(body.amount !== undefined ? body.amount : 2900));
   const currency = String(body.currency || 'INR').toUpperCase();
   const receipt = String(body.receipt || `rcpt_${Date.now()}`).slice(0, 40);
-  const notes = (body.notes && typeof body.notes === 'object') ? body.notes : undefined;
 
   if (!Number.isFinite(amount) || amount < 100) {
     return res.status(400).json({ error: 'Invalid amount. Minimum amount is 100 paise (₹1).' });

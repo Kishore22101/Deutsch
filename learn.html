@@ -2,19 +2,19 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Learn – A1 | Learning Portal</title>
   <meta name="description" content="65 A1 German lessons with voice playback in German and English." />
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="auth.css"/>
-  <link rel="icon" type="image/png" href="logo.png"/>
+  <link rel="stylesheet" href="styles.css?v=20261224" />
+  <link rel="stylesheet" href="auth.css?v=20261224"/>
+  <link rel="icon" type="image/png" href="logo.png?v=20261224"/>
 </head>
 <body>
 
 <header class="site-header">
   <div class="header-inner">
     <a href="/" class="logo">
-      <div class="logo-icon"><img src="logo.png" alt="Learning Portal"/></div>
+      <div class="logo-icon"><img src="logo.png?v=20261224" alt="Learning Portal"/></div>
       <span class="logo-text">Learning Portal</span>
     </a>
     <div class="header-actions">
@@ -32,7 +32,6 @@
   </div>
 </header>
 
-<!-- Mobile overlay (fixed backdrop, outside everything) -->
 <div class="mob-overlay" id="learnOverlay" onclick="closeLessonSidebar()"></div>
 
 <div class="learn-layout">
@@ -41,6 +40,16 @@
   <aside class="lesson-sidebar" id="learnSidebar">
     <div class="sidebar-header">
       <h3>A1 Lessons</h3>
+      <div class="lp-sidebar-progress">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-2);margin-bottom:6px;">
+          <span>Completed</span>
+          <strong id="sidebarProgressCount" style="color:#fff;">0 / 65</strong>
+        </div>
+        <div class="progress-bar-wrap" style="margin:0 0 8px;">
+          <div class="progress-bar" id="sidebarProgressBar" style="width:0%;"></div>
+        </div>
+        <button type="button" class="lp-sidebar-continue" id="sidebarContinueBtn">Continue Lesson</button>
+      </div>
       <input type="text" class="sidebar-search" id="lessonSearch" placeholder="Search lessons…" autocomplete="off" />
     </div>
     <div class="lesson-list" id="lessonList"></div>
@@ -61,7 +70,8 @@
           <div class="tw-panel-sub" id="panelSub">Begrüßungen – Greetings</div>
         </div>
       </div>
-      <div class="lesson-nav-btns" style="flex-shrink:0;">
+      <div class="lesson-nav-btns" style="flex-shrink:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button type="button" class="lp-lesson-complete-btn" id="btnToggleComplete">Mark Complete</button>
         <button class="nav-btn" id="prevBtn" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
           Prev
@@ -75,7 +85,7 @@
 
     <!-- Progress strip -->
     <div class="lesson-progress-strip">
-      <div class="lesson-progress-fill" id="progressFill" style="width:1.5%;"></div>
+      <div class="lesson-progress-fill" id="progressFill" style="width:0%;"></div>
     </div>
 
     <!-- Main vocab block -->
@@ -121,24 +131,43 @@
 </div>
 
 <footer class="site-footer">
-  <div class="footer-inner">
-    <nav class="footer-links" aria-label="Footer navigation">
+  <div class="footer-grid-inner">
+    <div class="footer-top-row">
+      <div class="footer-brand">
+        <a href="/" class="logo" style="gap:9px;">
+          <div class="logo-icon" style="width:26px;height:26px;"><img src="logo.png?v=20261224" alt="Learning Portal" style="width:100%;height:100%;object-fit:contain;border-radius:0;display:block;"/></div>
+          <span class="logo-text" style="font-size:15px;">Learning Portal</span>
+        </a>
+        <p class="footer-tagline">dMAT practice and German learning for your Germany goal.</p>
+      </div>
+      <div class="footer-support">
+        <div>Support: <a href="mailto:learningsportal2@gmail.com">learningsportal2@gmail.com</a></div>
+        <div class="footer-reply">Replies usually within 2 working days</div>
+      </div>
+    </div>
+    <nav class="footer-links-row" aria-label="Footer navigation">
+      <a href="/dmat" class="footer-link">dMAT</a>
+      <a href="/#german" class="footer-link">German A1</a>
+      <a href="/#pricing" class="footer-link">Pricing</a>
+      <a href="/#faq" class="footer-link">FAQ</a>
       <a href="/about" class="footer-link">About</a>
       <a href="/contact" class="footer-link">Contact</a>
       <a href="/privacy" class="footer-link">Privacy Policy</a>
       <a href="/terms" class="footer-link">Terms</a>
     </nav>
-    <p class="footer-copy">© 2026 Learning Portal &nbsp;·&nbsp; A1 – Learn</p>
+    <div class="footer-bottom-row">
+      <p class="footer-copy">© 2026 Learning Portal</p>
+      <p class="footer-disclaimer">Independent practice website. Not affiliated with the official dMAT exam body, TestAS, Goethe-Institut, or telc.</p>
+    </div>
   </div>
 </footer>
 
+<script src="portal_progress.js?v=20261224"></script>
 <script src="lessons.js"></script>
 <script src="app.js"></script>
 <script>
-  // ── State ──
   let currentIndex = 0;
 
-  // ── Mobile Sidebar ──
   function openLessonSidebar() {
     document.getElementById('learnSidebar').classList.add('mob-open');
     document.getElementById('learnOverlay').classList.add('show');
@@ -148,38 +177,79 @@
     document.getElementById('learnOverlay').classList.remove('show');
   }
 
-  // ── Select lesson (single entry point for sidebar clicks) ──
+  function getProgressSummary() {
+    if (!window.PortalProgress) {
+      return { completed: [], completedCount: 0, totalLessons: LESSONS.length, percent: 0, nextLessonId: 1 };
+    }
+    return window.PortalProgress.getA1Summary();
+  }
+
+  function updateProgressUI(lessonId) {
+    const s = getProgressSummary();
+    const completedArr = Array.isArray(s.completed) ? s.completed : [];
+    const countEl = document.getElementById('sidebarProgressCount');
+    const barEl = document.getElementById('sidebarProgressBar');
+    const fillEl = document.getElementById('progressFill');
+    const contBtn = document.getElementById('sidebarContinueBtn');
+    const toggleBtn = document.getElementById('btnToggleComplete');
+
+    if (countEl) countEl.textContent = s.completedCount + ' / ' + s.totalLessons;
+    if (barEl) barEl.style.width = s.percent + '%';
+    if (fillEl) fillEl.style.width = s.percent + '%';
+    if (contBtn) {
+      contBtn.textContent = s.completedCount > 0 ? ('Continue Lesson ' + s.nextLessonId) : 'Continue Lesson 1';
+      contBtn.onclick = function() {
+        const idx = LESSONS.findIndex(function(l) { return l.id === s.nextLessonId; });
+        if (idx !== -1) selectLesson(idx);
+      };
+    }
+    if (toggleBtn && lessonId) {
+      const done = completedArr.includes(lessonId);
+      toggleBtn.classList.toggle('completed', done);
+      toggleBtn.textContent = done ? '✓ Completed' : 'Mark Complete';
+    }
+  }
+
   function selectLesson(i) {
     currentIndex = i;
     closeLessonSidebar();
     renderLesson();
   }
 
-  // ── Build sidebar ──
   function buildSidebar(filter) {
     filter = filter || '';
     const list = document.getElementById('lessonList');
     list.innerHTML = '';
     const lower = filter.toLowerCase();
+    const summary = getProgressSummary();
+    const completedSet = new Set(Array.isArray(summary.completed) ? summary.completed : []);
+
     LESSONS.forEach(function(lesson, i) {
       if (lower && !lesson.title.toLowerCase().includes(lower) && !String(lesson.id).includes(lower)) return;
+      const isDone = completedSet.has(lesson.id);
       const item = document.createElement('div');
-      item.className = 'lesson-item' + (i === currentIndex ? ' active' : '');
+      item.className = 'lesson-item' + (i === currentIndex ? ' active' : '') + (isDone ? ' completed' : '');
       item.onclick = (function(idx){ return function(){ selectLesson(idx); }; })(i);
+      const tickHtml = isDone
+        ? '<span class="lesson-done-tick" aria-label="Completed"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>'
+        : '';
       item.innerHTML =
         '<div class="lesson-num">' + lesson.id + '</div>' +
-        '<div class="lesson-name">' + lesson.title + '</div>';
+        '<div class="lesson-name">' + lesson.title + '</div>' +
+        tickHtml;
       list.appendChild(item);
     });
-    // Scroll active item into view
     const active = list.querySelector('.lesson-item.active');
     if (active) active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  // ── Render lesson ──
   function renderLesson() {
     const lesson = LESSONS[currentIndex];
     if (!lesson) return;
+
+    if (window.PortalProgress && window.PortalProgress.setLastLesson) {
+      window.PortalProgress.setLastLesson(lesson.id);
+    }
 
     document.getElementById('vocabGerman').textContent = lesson.german;
     document.getElementById('vocabEnglish').textContent = lesson.english;
@@ -187,21 +257,14 @@
     document.getElementById('panelTitle').textContent = 'L' + lesson.id + ': ' + lesson.title;
     document.getElementById('panelSub').textContent = lesson.german + ' \u2013 ' + lesson.english;
 
-    // Progress
-    var pct = (lesson.id / LESSONS.length) * 100;
-    document.getElementById('progressFill').style.width = Math.max(1.5, pct) + '%';
-
-    // Prev / Next buttons
     document.getElementById('prevBtn').disabled = currentIndex === 0;
     document.getElementById('nextBtn').disabled = currentIndex === LESSONS.length - 1;
 
-    // Examples
     var exBox = document.getElementById('examplesContainer');
     exBox.innerHTML = (lesson.examples || []).map(function(ex) {
       return '<div class="example-row"><div class="example-de">' + ex.de + '</div><div class="example-en">' + ex.en + '</div></div>';
     }).join('');
 
-    // Vocab list
     var vcBox = document.getElementById('vocabListContainer');
     vcBox.innerHTML = (lesson.vocab || []).map(function(v) {
       var safe = v.de.replace(/'/g, "\\'");
@@ -215,20 +278,25 @@
           '</svg></button></div>';
     }).join('');
 
-    // Voice buttons
     document.getElementById('btnSpeakDE').onclick = function() { speakGerman(lesson.german, this); };
     document.getElementById('btnSpeakEN').onclick = function() { speakEnglish(lesson.english, this); };
 
-    // Page title & hash
     document.title = 'Lesson ' + lesson.id + ': ' + lesson.title + ' \u2013 Learning Portal';
     history.replaceState(null, '', '#lesson-' + lesson.id);
 
-    // Refresh sidebar highlight
+    updateProgressUI(lesson.id);
     buildSidebar(document.getElementById('lessonSearch').value);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ── Prev / Next navigation ──
+  document.getElementById('btnToggleComplete').addEventListener('click', function() {
+    const lesson = LESSONS[currentIndex];
+    if (!lesson || !window.PortalProgress) return;
+    window.PortalProgress.toggleLessonComplete(lesson.id);
+    updateProgressUI(lesson.id);
+    buildSidebar(document.getElementById('lessonSearch').value);
+  });
+
   document.getElementById('prevBtn').addEventListener('click', function() {
     if (currentIndex > 0) { currentIndex--; renderLesson(); }
   });
@@ -236,23 +304,25 @@
     if (currentIndex < LESSONS.length - 1) { currentIndex++; renderLesson(); }
   });
 
-  // ── Search ──
   document.getElementById('lessonSearch').addEventListener('input', function() {
     buildSidebar(this.value);
   });
 
-  // ── Handle deep-link hash ──
   function loadFromHash() {
     var hash = location.hash;
     if (hash && hash.startsWith('#lesson-')) {
       var id = parseInt(hash.replace('#lesson-', ''), 10);
       var idx = LESSONS.findIndex(function(l) { return l.id === id; });
       if (idx !== -1) currentIndex = idx;
+    } else if (window.PortalProgress) {
+      var s = window.PortalProgress.getA1Summary();
+      var idx = LESSONS.findIndex(function(l) { return l.id === s.nextLessonId; });
+      if (idx !== -1) currentIndex = idx;
     }
   }
 
-  // ── Keyboard navigation ──
   document.addEventListener('keydown', function(e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       if (currentIndex < LESSONS.length - 1) { currentIndex++; renderLesson(); }
     }
@@ -261,11 +331,15 @@
     }
   });
 
-  // ── Init ──
+  window.addEventListener('lp-progress-updated', function() {
+    const lesson = LESSONS[currentIndex];
+    updateProgressUI(lesson ? lesson.id : 1);
+    buildSidebar(document.getElementById('lessonSearch').value);
+  });
+
   loadFromHash();
-  buildSidebar();
   renderLesson();
 </script>
-  <script src="auth.js"></script>
+<script src="auth.js?v=20261224-p2"></script>
 </body>
 </html>

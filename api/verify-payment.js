@@ -2,6 +2,7 @@
 
 const crypto = require('crypto');
 const { sendPurchaseConfirmationEmail, getCourseUrl } = require('./_email');
+const { getPriceRupeesForItem } = require('./_pricing');
 
 function parseBody(body) {
   if (!body) return {};
@@ -92,10 +93,11 @@ module.exports = async function handler(req, res) {
     hour12: true
   }) + ' IST';
 
+  const itemKey = String(body.itemKey || '').trim();
+  const catalogRupees = getPriceRupeesForItem(itemKey);
   const amountRupees = rzpPayment && rzpPayment.amount
     ? Math.round(Number(rzpPayment.amount) / 100)
-    : (Number(body.amount) || (body.itemKey === 'official:exam' ? 10 : 5));
-  const itemKey = String(body.itemKey || '').trim();
+    : (catalogRupees !== null ? catalogRupees : (Number(body.amount) || 29));
   const productName = String(body.title || 'dMAT Module').trim();
   const customerEmail = String(body.email || (rzpPayment && rzpPayment.email) || '').trim().toLowerCase();
   const customerName = String(body.name || 'Valued Learner').trim();

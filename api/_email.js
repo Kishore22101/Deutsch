@@ -106,7 +106,7 @@ function buildPurchaseEmailHtml(details) {
   const purchaseId = escapeHtml(details.purchaseId || '—');
   const orderId = escapeHtml(details.orderId || '—');
   const paymentId = escapeHtml(details.paymentId || '—');
-  const amountFormatted = escapeHtml(details.amountFormatted || '₹5');
+  const amountFormatted = escapeHtml(details.amountFormatted || '₹29');
   const purchaseDate = escapeHtml(details.purchaseDate || '');
   const purchaseTime = escapeHtml(details.purchaseTime || '');
   const paymentMethod = escapeHtml(details.paymentMethod || '');

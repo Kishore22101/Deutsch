@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <title>Dashboard – Learning Portal</title>
+  <meta name="description" content="Track your German A1 progress, dMAT attempts, best score, streak, and XP in one place."/>
+  <link rel="stylesheet" href="styles.css?v=20261224"/>
+  <link rel="stylesheet" href="dmat.css?v=20261224"/>
+  <link rel="stylesheet" href="auth.css?v=20261224"/>
+  <link rel="icon" type="image/png" href="logo.png?v=20261224"/>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-world" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="ic-math" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="logo">
+      <div class="logo-icon"><img src="logo.png?v=20261224" alt="Learning Portal"/></div>
+      <span class="logo-text">Learning Portal</span>
+    </a>
+    <div class="header-actions">
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="/dmat" class="top-nav-link" title="dMAT Portal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-math"/></svg>
+          <span>dMAT</span>
+        </a>
+        <a href="/#german" class="top-nav-link" title="German Levels">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-world"/></svg>
+          <span>German</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="container" style="padding-bottom: 64px;">
+  <div class="page-hero" style="padding: 40px 0 24px;">
+    <div class="badge">Dashboard</div>
+    <h1 id="dash-heading">Your Learning Dashboard</h1>
+    <p id="dash-subtitle">Real progress saved to your account: German A1 lessons, dMAT attempts, best score, streak, and XP.</p>
+  </div>
+
+  <!-- Signed-out prompt -->
+  <section class="lp-progress-box hidden" id="dash-logged-out">
+    <div class="lp-progress-info">
+      <div class="lp-progress-title">Sign in to view your dashboard</div>
+      <div style="font-size:14px;color:var(--text-2);margin-top:4px;">Your A1 progress, dMAT scores, streak, and XP are tied to your account.</div>
+    </div>
+    <div class="lp-progress-actions">
+      <button type="button" class="lp-btn-primary" id="dash-btn-signin">Sign In</button>
+      <a href="/dmat" class="lp-btn-secondary">Explore dMAT</a>
+    </div>
+  </section>
+
+  <!-- Signed-in Dashboard -->
+  <div id="dash-content">
+    <!-- Continue Learning -->
+    <section class="lp-resume-card" id="dash-resume-card">
+      <div>
+        <div class="lp-clara-eyebrow">Continue Learning</div>
+        <h2 id="dash-resume-title">German A1 – Lesson 1</h2>
+        <p id="dash-resume-sub">Pick up right where you left off in your Germany preparation.</p>
+      </div>
+      <a href="/learn#lesson-1" class="lp-btn-primary" id="dash-resume-btn">Resume</a>
+    </section>
+
+    <!-- 5 KPI Cards -->
+    <section class="lp-dash-grid" aria-label="Progress summary">
+      <div class="lp-dash-kpi">
+        <div class="lp-dash-kpi-label">A1 Progress</div>
+        <div class="lp-dash-kpi-value" id="dash-kpi-a1">0 / 65</div>
+        <div class="lp-dash-kpi-sub" id="dash-kpi-a1-pct">0% complete</div>
+      </div>
+      <div class="lp-dash-kpi">
+        <div class="lp-dash-kpi-label">dMAT Attempts</div>
+        <div class="lp-dash-kpi-value" id="dash-kpi-attempts">0</div>
+        <div class="lp-dash-kpi-sub">Saved test records</div>
+      </div>
+      <div class="lp-dash-kpi">
+        <div class="lp-dash-kpi-label">Best Score</div>
+        <div class="lp-dash-kpi-value" id="dash-kpi-best">—</div>
+        <div class="lp-dash-kpi-sub" id="dash-kpi-last">Last: —</div>
+      </div>
+      <div class="lp-dash-kpi">
+        <div class="lp-dash-kpi-label">Streak</div>
+        <div class="lp-dash-kpi-value" id="dash-kpi-streak">0 days</div>
+        <div class="lp-dash-kpi-sub">Active study days</div>
+      </div>
+      <div class="lp-dash-kpi">
+        <div class="lp-dash-kpi-label">XP</div>
+        <div class="lp-dash-kpi-value" id="dash-kpi-xp">0</div>
+        <div class="lp-dash-kpi-sub">A1 lessons + Clara</div>
+      </div>
+    </section>
+
+    <!-- Track Breakdown -->
+    <section class="lp-clara-grid" style="margin-top: 22px;">
+      <div class="lp-clara-card">
+        <div class="lp-clara-eyebrow">German A1 (Free)</div>
+        <h3>Structured language track</h3>
+        <p id="dash-a1-detail">0 of 65 lessons marked complete. A2–C2 are currently Coming Soon.</p>
+        <div class="progress-bar-wrap" style="margin: 8px 0 14px;">
+          <div class="progress-bar" id="dash-a1-bar" style="width: 0%;"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="/learn" class="lp-btn-primary">Learn</a>
+          <a href="/practice" class="lp-btn-secondary">Practice</a>
+          <a href="/assessment" class="lp-btn-secondary">Assessment</a>
+        </div>
+      </div>
+
+      <div class="lp-clara-card">
+        <div class="lp-clara-eyebrow">dMAT Preparation</div>
+        <h3>Timed exam-style practice</h3>
+        <p id="dash-dmat-detail">Independent practice across Figure Sequences, Mathematical Equations, and Latin Squares.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <a href="/dmat" class="lp-btn-primary">Open dMAT</a>
+          <button type="button" class="lp-btn-secondary" id="dash-btn-submissions">My Submissions</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-grid-inner">
+    <div class="footer-top-row">
+      <div class="footer-brand">
+        <a href="/" class="logo" style="gap:9px;">
+          <div class="logo-icon" style="width:26px;height:26px;"><img src="logo.png?v=20261224" alt="Learning Portal" style="width:100%;height:100%;object-fit:contain;border-radius:0;display:block;"/></div>
+          <span class="logo-text" style="font-size:15px;">Learning Portal</span>
+        </a>
+        <p class="footer-tagline">dMAT practice and German learning for your Germany goal.</p>
+      </div>
+      <div class="footer-support">
+        <div>Support: <a href="mailto:learningsportal2@gmail.com">learningsportal2@gmail.com</a></div>
+        <div class="footer-reply">Replies usually within 2 working days</div>
+      </div>
+    </div>
+    <nav class="footer-links-row" aria-label="Footer navigation">
+      <a href="/dmat" class="footer-link">dMAT</a>
+      <a href="/#german" class="footer-link">German A1</a>
+      <a href="/#pricing" class="footer-link">Pricing</a>
+      <a href="/#faq" class="footer-link">FAQ</a>
+      <a href="/about" class="footer-link">About</a>
+      <a href="/contact" class="footer-link">Contact</a>
+      <a href="/privacy" class="footer-link">Privacy Policy</a>
+      <a href="/terms" class="footer-link">Terms</a>
+    </nav>
+    <div class="footer-bottom-row">
+      <p class="footer-copy">© 2026 Learning Portal</p>
+      <p class="footer-disclaimer">Independent practice website. Not affiliated with the official dMAT exam body, TestAS, Goethe-Institut, or telc.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="cloud_sync.js"></script>
+<script src="submission_scope.js"></script>
+<script src="submission_review.js"></script>
+<script src="portal_progress.js?v=20261224"></script>
+<script src="auth.js?v=20261224-p2"></script>
+<script>
+  (function () {
+    function renderDashboard() {
+      const user = window.AuthManager && window.AuthManager.getUser ? window.AuthManager.getUser() : null;
+      const loggedOutEl = document.getElementById('dash-logged-out');
+      const contentEl = document.getElementById('dash-content');
+      const headingEl = document.getElementById('dash-heading');
+
+      if (!user) {
+        if (loggedOutEl) loggedOutEl.classList.remove('hidden');
+        if (contentEl) contentEl.classList.add('hidden');
+        if (headingEl) headingEl.textContent = 'Your Learning Dashboard';
+        return;
+      }
+
+      if (loggedOutEl) loggedOutEl.classList.add('hidden');
+      if (contentEl) contentEl.classList.remove('hidden');
+      if (headingEl) headingEl.textContent = `Welcome back, ${user.name || 'Student'}`;
+
+      if (!window.PortalProgress) return;
+      const snap = window.PortalProgress.getDashboardSnapshot(user);
+
+      const titleEl = document.getElementById('dash-resume-title');
+      const subEl = document.getElementById('dash-resume-sub');
+      const btnEl = document.getElementById('dash-resume-btn');
+      if (titleEl) titleEl.textContent = snap.continueLearning.title;
+      if (subEl) subEl.textContent = snap.continueLearning.subtitle;
+      if (btnEl) {
+        btnEl.href = snap.continueLearning.href;
+        btnEl.textContent = 'Resume';
+      }
+
+      document.getElementById('dash-kpi-a1').textContent = `${snap.a1.completedCount} / ${snap.a1.totalLessons}`;
+      document.getElementById('dash-kpi-a1-pct').textContent = `${snap.a1.percent}% complete`;
+      document.getElementById('dash-kpi-attempts').textContent = String(snap.dmat.attempts);
+      document.getElementById('dash-kpi-best').textContent = snap.dmat.bestScoreLabel;
+      document.getElementById('dash-kpi-last').textContent = `Last: ${snap.dmat.lastScoreLabel}`;
+      document.getElementById('dash-kpi-streak').textContent = `${snap.streak} ${snap.streak === 1 ? 'day' : 'days'}`;
+      document.getElementById('dash-kpi-xp').textContent = String(snap.xp);
+
+      const a1Detail = document.getElementById('dash-a1-detail');
+      if (a1Detail) {
+        a1Detail.textContent = `${snap.a1.completedCount} of ${snap.a1.totalLessons} lessons marked complete. A2–C2 are currently Coming Soon.`;
+      }
+      const a1Bar = document.getElementById('dash-a1-bar');
+      if (a1Bar) a1Bar.style.width = `${snap.a1.percent}%`;
+
+      const dmatDetail = document.getElementById('dash-dmat-detail');
+      if (dmatDetail) {
+        dmatDetail.textContent = snap.dmat.attempts > 0
+          ? `${snap.dmat.attempts} attempt${snap.dmat.attempts === 1 ? '' : 's'} recorded. Best score: ${snap.dmat.bestScoreLabel}. Last score: ${snap.dmat.lastScoreLabel}.`
+          : 'No dMAT attempts recorded yet. Try a free sample in Figure Sequences, Mathematical Equations, or Latin Squares.';
+      }
+    }
+
+    document.getElementById('dash-btn-signin')?.addEventListener('click', () => {
+      if (window.AuthManager && window.AuthManager.openModal) {
+        window.AuthManager.openModal();
+      }
+    });
+
+    document.getElementById('dash-btn-submissions')?.addEventListener('click', () => {
+      if (typeof window.openPortalSubmissions === 'function') {
+        window.openPortalSubmissions();
+      } else {
+        window.location.href = '/dmat#submissions';
+      }
+    });
+
+    window.addEventListener('lp-progress-updated', renderDashboard);
+    window.addEventListener('storage', renderDashboard);
+    window.addEventListener('load', renderDashboard);
+    setTimeout(renderDashboard, 180);
+  })();
+</script>
+</body>
+</html>

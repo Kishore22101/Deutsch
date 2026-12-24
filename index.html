@@ -1,30 +1,33 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-  <title>Learning Portal – dMAT &amp; Deutsch</title>
-  <meta name="description" content="Select your track: dMAT Germany Master's Degree preparation or German language courses from A1 to C2."/>
-  <link rel="stylesheet" href="styles.css"/>
-  <link rel="stylesheet" href="dmat.css"/>
-  <link rel="stylesheet" href="auth.css"/>
-  <link rel="icon" type="image/png" href="logo.png"/>
+  <title>Learning Portal – dMAT Practice &amp; German A1</title>
+  <meta name="description" content="Independent dMAT practice for Master's degree applicants in Germany and free German A1 learning with 65 structured lessons and Clara AI."/>
+  <link rel="stylesheet" href="styles.css?v=20261224"/>
+  <link rel="stylesheet" href="dmat.css?v=20261224"/>
+  <link rel="stylesheet" href="auth.css?v=20261224"/>
+  <link rel="icon" type="image/png" href="logo.png?v=20261224"/>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
   <symbol id="ic-world" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
-  <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
   <symbol id="ic-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
   <symbol id="ic-math" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="ic-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></symbol>
+  <symbol id="ic-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
 </svg>
 
 <header class="site-header">
   <div class="header-inner">
     <a href="/" class="logo">
-      <div class="logo-icon"><img src="logo.png" alt="Learning Portal" style="width:100%;height:100%;object-fit:cover;border-radius:7px;display:block;"/></div>
+      <div class="logo-icon"><img src="logo.png?v=20261224" alt="Learning Portal" style="width:100%;height:100%;object-fit:contain;border-radius:0;display:block;"/></div>
       <span class="logo-text">Learning Portal</span>
     </a>
     <div class="header-actions">
@@ -44,164 +47,462 @@
 
 <main>
   <!-- ══════════════════════════════════════════
-       HOME MENU: ONLY 2 OPTIONS (1. dMAT, 2. German)
+       HOME MENU: 2 TRACKS + HOW IT WORKS + CLARA + PRICING + FAQ + FINAL CTA
   ══════════════════════════════════════════ -->
   <section class="container home-menu-section" id="section-home-menu">
-    <div class="page-hero" style="text-align: center; padding: 56px 0 36px;">
-      <div class="badge">Learning Hub</div>
-      <h1>Choose Your Track</h1>
-      <p style="margin: 0 auto; max-width: 500px;">Select your preparation pathway: dMAT Germany Master's Degree preparation or German language training.</p>
+    <div class="page-hero" style="text-align: center; padding: 52px 0 32px;">
+      <div class="badge">Independent Study Platform</div>
+      <h1>Prepare for Your Germany Goal</h1>
+      <p style="margin: 0 auto; max-width: 560px;">Exam-style dMAT practice for Master's degree applicants and free step-by-step German A1 lessons — all in one focused workspace.</p>
     </div>
 
+    <!-- 2 Track Cards -->
     <div class="cols-2-hub">
-
-      <!-- 1. dMAT Option -->
+      <!-- 1. dMAT Preparation -->
       <a href="/dmat" class="glass-card hub-option-card hub-dmat" id="hub-opt-dmat">
         <div class="hub-num-badge">1</div>
-        <div class="card-icon dmat-icon-emerald" style="width: 60px; height: 60px;">
-          <svg width="28" height="28" viewBox="0 0 24 24"><use href="#ic-math"/></svg>
+        <div class="card-icon" style="width: 58px; height: 58px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-math"/></svg>
         </div>
         <div class="hub-info">
-          <div class="hub-title">dMAT</div>
-          <div class="hub-subtitle">Germany Master's Degree Preparation</div>
-          <div class="hub-desc">4 Core Categories: Figure Sequences, Mathematic Equations, Latin Squares, and Subject Modules. Designed for Master's degree admissions in Germany with official 20Q timed exam (25-minute timer).</div>
+          <div class="hub-title">dMAT Preparation</div>
+          <div class="hub-subtitle">Figure Sequences · Mathematical Equations · Latin Squares</div>
+          <div class="hub-desc">Timed 20-question practice sets (25 minutes each) plus a full 60-question timed exam across all 3 core subtests. Subject Modules are Coming Soon.</div>
         </div>
         <div class="hub-footer">
-          <span class="card-tag tag-primary">4 Categories · 20Q Exam</span>
+          <span class="card-tag tag-primary">Free sample · ₹29–₹99/set · ₹149 full exam</span>
           <span class="hub-arrow">Open dMAT →</span>
         </div>
       </a>
 
-      <!-- 2. German Option -->
+      <!-- 2. German A1–C2 -->
       <div class="glass-card hub-option-card hub-german" id="hub-opt-german" role="button" tabindex="0">
         <div class="hub-num-badge">2</div>
-        <div class="card-icon" style="width: 60px; height: 60px;">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-world"/></svg>
+        <div class="card-icon" style="width: 58px; height: 58px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-world"/></svg>
         </div>
         <div class="hub-info">
-          <div class="hub-title">German</div>
-          <div class="hub-subtitle">Language Stages</div>
-          <div class="hub-desc">Learn German from scratch through structured stages. From Beginner (A1) everyday essentials up to Native-level Mastery (C2).</div>
+          <div class="hub-title">German A1–C2</div>
+          <div class="hub-subtitle">Step-by-step language learning</div>
+          <div class="hub-desc">A1 Beginner is fully available with 65 lessons, interactive practice, voice playback, and written assessments. Levels A2–C2 are currently Coming Soon.</div>
         </div>
         <div class="hub-footer">
-          <span class="card-tag">A1 · A2 · B1 · B2 · C1 · C2</span>
+          <span class="card-tag">A1 Free · A2–C2 Coming Soon</span>
           <span class="hub-arrow">View German Levels →</span>
         </div>
       </div>
-
     </div>
+
+    <!-- How it works -->
+    <section class="lp-section" id="how-it-works">
+      <div class="lp-section-head">
+        <h2>How it works</h2>
+        <p>Start studying in three simple steps — no clutter, no confusion.</p>
+      </div>
+      <div class="lp-steps-grid">
+        <div class="lp-step-card">
+          <div class="lp-step-num">1</div>
+          <h3>Choose your track</h3>
+          <p>Pick dMAT Preparation for timed reasoning drills, or German A1 to start learning from scratch.</p>
+        </div>
+        <div class="lp-step-card">
+          <div class="lp-step-num">2</div>
+          <h3>Learn and practise</h3>
+          <p>Study structured A1 lessons with audio or try a free dMAT sample before unlocking full 20-question sets.</p>
+        </div>
+        <div class="lp-step-card">
+          <div class="lp-step-num">3</div>
+          <h3>Track your progress</h3>
+          <p>Review scores, mistakes, completed lessons, streaks, and XP anytime from your Dashboard and My Submissions.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Meet Clara -->
+    <section class="lp-section" id="meet-clara">
+      <div class="lp-section-head">
+        <h2>Meet Clara</h2>
+        <p>Your built-in study coach for German speaking practice and dMAT explanations. During active tests, Clara pauses direct answers so your practice stays honest.</p>
+      </div>
+      <div class="lp-clara-grid">
+        <div class="lp-clara-card">
+          <div class="lp-clara-eyebrow">What Clara helps with</div>
+          <h3>Learn by asking and speaking</h3>
+          <p>Ask Clara to explain grammar, correct a German sentence, practise everyday pronunciation, or walk through a tricky math or logic rule after you finish a test.</p>
+          <button type="button" class="lp-btn-secondary" id="btn-open-clara-home">Open Clara AI</button>
+        </div>
+        <div class="lp-clara-card">
+          <div class="lp-clara-eyebrow">Try an example question</div>
+          <div class="lp-prompt-list">
+            <button type="button" class="lp-prompt-btn" data-clara-prompt="Correct my German sentence: Ich gehe zu Schule jeden Tag.">“Correct my German sentence: Ich gehe zu Schule jeden Tag.”</button>
+            <button type="button" class="lp-prompt-btn" data-clara-prompt="Teach me 5 polite ways to introduce myself in German A1.">“Teach me 5 polite ways to introduce myself in German A1.”</button>
+            <button type="button" class="lp-prompt-btn" data-clara-prompt="Explain how to spot rotation patterns in Figure Sequences.">“Explain how to spot rotation patterns in Figure Sequences.”</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="lp-section" id="pricing">
+      <div class="lp-section-head">
+        <h2>Simple, honest pricing</h2>
+        <p>German A1 is completely free. Paid options apply only to full dMAT practice sets and the full 60-question timed exam.</p>
+      </div>
+      <div class="lp-pricing-grid">
+        <div class="lp-price-card">
+          <div class="lp-price-name">Free Sample</div>
+          <div class="lp-price-value">₹0</div>
+          <div class="lp-price-term">1-time per subtest &amp; email</div>
+          <p class="lp-price-desc">Try one 6-question sample in each dMAT subtest (Figure Sequences, Mathematical Equations, Latin Squares) before paying.</p>
+          <a href="/dmat" class="lp-btn-secondary">Try Free Sample</a>
+        </div>
+
+        <div class="lp-price-card">
+          <div class="lp-price-name">dMAT Track</div>
+          <div class="lp-price-value">₹29–₹99</div>
+          <div class="lp-price-term">Per 20Q set · Lifetime access</div>
+          <p class="lp-price-desc">Easy ₹29 · Medium ₹49 · Hard ₹69 · Simulation ₹99. Unlocks one 20-question set in your chosen subtest with answer-sheet review.</p>
+          <a href="/dmat" class="lp-btn-secondary">Choose a Track</a>
+        </div>
+
+        <div class="lp-price-card">
+          <div class="lp-price-name">German Track</div>
+          <div class="lp-price-value">Free</div>
+          <div class="lp-price-term">A1 Available · A2–C2 Coming Soon</div>
+          <p class="lp-price-desc">All 65 German A1 lessons, audio playback, Practice exercises, and written Assessments are free. Higher levels are not sold yet.</p>
+          <a href="/a1" class="lp-btn-secondary">Open German A1</a>
+        </div>
+
+        <div class="lp-price-card lp-price-featured">
+          <div class="lp-price-name">Full dMAT Exam</div>
+          <div class="lp-price-value">₹149</div>
+          <div class="lp-price-term">One-time · Lifetime access</div>
+          <p class="lp-price-desc">Unlocks the full 60-question timed exam: Figure Sequences (20 Q), Mathematical Equations (20 Q), and Latin Squares (20 Q) — 25 min each.</p>
+          <a href="/official_exam" class="lp-btn-primary">View Full Exam</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="lp-section" id="faq">
+      <div class="lp-section-head">
+        <h2>Frequently asked questions</h2>
+        <p>Clear answers about our content, payments, refunds, and privacy.</p>
+      </div>
+      <div class="lp-faq-list">
+        <details class="lp-faq-item">
+          <summary>Is Learning Portal affiliated with the official dMAT exam?</summary>
+          <p>No. Learning Portal is an independent practice website. We are not affiliated with the official dMAT exam body, TestAS, Goethe-Institut, telc, or any university.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>What content is free?</summary>
+          <p>All 65 German A1 lessons, A1 Practice exercises, A1 Assessments, Clara AI (when signed in), and a 1-time 6-question free sample in each of the three dMAT subtests are free.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>How do payments work?</summary>
+          <p>Payments are processed securely through Razorpay in INR. Individual dMAT 20-question sets are ₹29 (Easy), ₹49 (Medium), ₹69 (Hard), and ₹99 (Simulation). The full 60-question dMAT exam is ₹149. All paid purchases give lifetime access to the unlocked item on your account.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>What is the refund rule?</summary>
+          <p>Because digital tracks unlock immediately with lifetime access, payments are generally non-refundable once unlocked. If you were charged twice or a technical error prevented access, email us within 7 days with your Razorpay payment ID and we will resolve or refund it.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>How can I delete my account and data?</summary>
+          <p>Email <a href="mailto:learningsportal2@gmail.com?subject=Delete%20My%20Account">learningsportal2@gmail.com</a> from your registered email address asking to delete your account. See our <a href="/privacy">Privacy Policy</a> for details on what we store.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>How do I reach support?</summary>
+          <p>Write to <a href="mailto:learningsportal2@gmail.com">learningsportal2@gmail.com</a>. We usually reply within 2 working days.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="lp-final-cta">
+      <h2>Start with the free sample.</h2>
+      <p>Try a free dMAT sample or begin German A1 Lesson 1 right now — no payment needed to start.</p>
+      <div class="lp-final-cta-actions">
+        <a href="/dmat" class="lp-btn-primary">Start with the free sample</a>
+        <a href="/a1" class="lp-btn-secondary">Start German A1 (Free)</a>
+      </div>
+    </section>
   </section>
 
   <!-- ══════════════════════════════════════════
-       GERMAN LEVELS: REVEALED WHEN GERMAN IS CLICKED
+       GERMAN VIEW: #german
   ══════════════════════════════════════════ -->
   <section class="container hidden" id="section-german-levels" style="padding-bottom: 64px;">
-    <div style="padding-top: 32px; margin-bottom: 20px;">
+    <div style="padding-top: 28px; margin-bottom: 16px;">
       <button class="back-link-btn" id="btn-back-to-hub">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#ic-back"/></svg>
-        Back to Options (1. dMAT / 2. German)
+        Back to Home
       </button>
     </div>
 
-    <div class="page-hero" style="padding: 12px 0 32px;">
-      <div class="badge">German</div>
-      <h1>Choose Your Level</h1>
-      <p>Start from the basics or jump to your level. Each stage builds on the last — from beginner to mastery.</p>
+    <div class="page-hero" style="padding: 12px 0 28px;">
+      <div class="badge">German Language</div>
+      <h1>Learn German step by step.</h1>
+      <p>A1 Beginner is open and free today. Levels A2 to C2 are in development and marked honestly as Coming Soon.</p>
     </div>
 
+    <!-- Your A1 Progress -->
+    <div class="lp-progress-box" id="german-progress-box">
+      <div class="lp-progress-info">
+        <div class="lp-progress-title">Your A1 progress</div>
+        <div class="lp-progress-metrics">
+          <span>Completed: <strong id="german-a1-completed">0 / 65</strong> lessons</span>
+          <span id="german-a1-percent">0%</span>
+        </div>
+        <div class="progress-bar-wrap" style="max-width:340px;margin:10px 0 0;">
+          <div class="progress-bar" id="german-a1-bar" style="width:0%;"></div>
+        </div>
+      </div>
+      <div class="lp-progress-actions">
+        <a href="/learn#lesson-1" class="lp-btn-primary" id="german-continue-btn">Continue Lesson</a>
+        <a href="/dashboard" class="lp-btn-secondary">Dashboard</a>
+      </div>
+    </div>
+
+    <!-- Level Cards A1–C2 -->
     <div class="cards-grid cols-6">
       <a href="/a1" class="glass-card active-card" id="card-a1">
-        <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-world"/></svg></div>
+        <div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-world"/></svg></div>
         <div class="card-level">A1</div>
         <div class="card-title">Beginner</div>
-        <div class="card-desc">Greetings, numbers, everyday basics</div>
-        <span class="card-tag">Start Here</span>
+        <div class="card-desc">For complete beginners learning greetings, numbers, and everyday sentences.</div>
+        <span class="card-tag">Available</span>
       </a>
 
       <div class="glass-card locked" id="card-a2">
-        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-lock"/></svg></div>
         <div class="card-level">A2</div>
         <div class="card-title">Elementary</div>
-        <div class="card-desc">Simple conversations & routines</div>
-        <span class="card-tag">Locked</span>
+        <div class="card-desc">For learners ready for simple daily conversations, shopping, and routines.</div>
+        <span class="card-tag">Coming Soon</span>
       </div>
 
       <div class="glass-card locked" id="card-b1">
-        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-lock"/></svg></div>
         <div class="card-level">B1</div>
         <div class="card-title">Intermediate</div>
-        <div class="card-desc">Expressing opinions, travel topics</div>
-        <span class="card-tag">Locked</span>
+        <div class="card-desc">For students building confidence with travel, work, and expressing opinions.</div>
+        <span class="card-tag">Coming Soon</span>
       </div>
 
       <div class="glass-card locked" id="card-b2">
-        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-lock"/></svg></div>
         <div class="card-level">B2</div>
         <div class="card-title">Upper-Inter.</div>
-        <div class="card-desc">Complex discussions, nuance</div>
-        <span class="card-tag">Locked</span>
+        <div class="card-desc">For learners preparing for complex discussions and university-level reading.</div>
+        <span class="card-tag">Coming Soon</span>
       </div>
 
       <div class="glass-card locked" id="card-c1">
-        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-lock"/></svg></div>
         <div class="card-level">C1</div>
         <div class="card-title">Advanced</div>
-        <div class="card-desc">Fluency, academic language</div>
-        <span class="card-tag">Locked</span>
+        <div class="card-desc">For fluent communication in academic seminars and professional settings.</div>
+        <span class="card-tag">Coming Soon</span>
       </div>
 
       <div class="glass-card locked" id="card-c2">
-        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ic-lock"/></svg></div>
         <div class="card-level">C2</div>
         <div class="card-title">Mastery</div>
-        <div class="card-desc">Native-level proficiency</div>
-        <span class="card-tag">Locked</span>
+        <div class="card-desc">For near-native precision across academic, technical, and spoken German.</div>
+        <span class="card-tag">Coming Soon</span>
       </div>
     </div>
+
+    <!-- Inside A1 -->
+    <section class="lp-section">
+      <div class="lp-section-head">
+        <h2>Inside A1</h2>
+        <p>Everything available in Level A1 right now — completely free.</p>
+      </div>
+      <div class="cards-grid cols-3">
+        <a href="/learn" class="glass-card action-card">
+          <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#ic-book"/></svg></div>
+          <div class="card-title">Learn (65 lessons)</div>
+          <div class="card-desc">Structured lessons with vocabulary, example sentences, and German + English voice playback.</div>
+          <span class="card-tag">Free · 65 Lessons</span>
+        </a>
+        <a href="/practice" class="glass-card action-card">
+          <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#ic-pen"/></svg></div>
+          <div class="card-title">Practice</div>
+          <div class="card-desc">Interactive Match, Choose, Type, and Sound drills paired with the A1 lessons.</div>
+          <span class="card-tag">Free · Interactive</span>
+        </a>
+        <a href="/assessment" class="glass-card action-card">
+          <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#ic-target"/></svg></div>
+          <div class="card-title">Assessment</div>
+          <div class="card-desc">Per-lesson written assessments (TEIL A–F) to check translation, grammar, and recall.</div>
+          <span class="card-tag">Free · Written Check</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Clara for German -->
+    <section class="lp-section">
+      <div class="lp-section-head">
+        <h2>Clara for German</h2>
+        <p>Practise speaking and fix mistakes instantly with Clara AI.</p>
+      </div>
+      <div class="lp-clara-grid">
+        <div class="lp-clara-card">
+          <div class="lp-clara-eyebrow">Speaking &amp; grammar coach</div>
+          <h3>Real-time A1 guidance</h3>
+          <p>Tap any prompt below to ask Clara for corrections, translations, or pronunciation tips. Free with your account.</p>
+          <button type="button" class="lp-btn-secondary" id="btn-open-clara-german">Talk to Clara</button>
+        </div>
+        <div class="lp-clara-card">
+          <div class="lp-clara-eyebrow">Example prompts</div>
+          <div class="lp-prompt-list">
+            <button type="button" class="lp-prompt-btn" data-clara-prompt="Correct my German sentence: Ich habe Hunger sehr.">“Correct my German sentence.”</button>
+            <button type="button" class="lp-prompt-btn" data-clara-prompt="Roleplay ordering coffee at a bakery in Berlin at A1 level.">“Roleplay ordering coffee at a bakery in Berlin.”</button>
+            <button type="button" class="lp-prompt-btn" data-clara-prompt="Explain der, die, and das with simple beginner examples.">“Explain der, die, and das with simple examples.”</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unlock box -->
+    <section class="lp-section">
+      <div class="lp-unlock-box">
+        <div>
+          <h3>German access &amp; pricing</h3>
+          <p>No payment is required to learn German A1. Higher levels are not available for purchase yet.</p>
+        </div>
+        <div class="lp-unlock-table">
+          <div class="lp-unlock-row">
+            <div><strong>German A1 (Learn, Practice, Assessment)</strong><span>65 structured lessons + voice playback + exercises</span></div>
+            <span class="lp-unlock-price">Free</span>
+          </div>
+          <div class="lp-unlock-row">
+            <div><strong>German A2 – C2</strong><span>In development — not open or charged yet</span></div>
+            <span class="lp-unlock-price">Coming Soon</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- German FAQ -->
+    <section class="lp-section">
+      <div class="lp-section-head">
+        <h2>German FAQ</h2>
+      </div>
+      <div class="lp-faq-list">
+        <details class="lp-faq-item">
+          <summary>I am a complete beginner. Where should I start?</summary>
+          <p>Open German A1 and start with Lesson 1 (Greetings). Use the German and English voice buttons, mark each lesson complete, and practise with the Practice and Assessment modes.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>Are levels A2 to C2 available right now?</summary>
+          <p>No. Only A1 is currently available. Levels A2, B1, B2, C1, and C2 are marked Coming Soon and are not sold or locked behind a payment yet.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>Is German A1 free or paid?</summary>
+          <p>German A1 is completely free — all 65 lessons, Practice drills, and written Assessments. Paid tiers on Learning Portal apply only to full dMAT test sets.</p>
+        </details>
+      </div>
+    </section>
   </section>
 </main>
 
 <footer class="site-footer">
-  <div class="footer-inner">
-    <nav class="footer-links" aria-label="Footer navigation">
+  <div class="footer-grid-inner">
+    <div class="footer-top-row">
+      <div class="footer-brand">
+        <a href="/" class="logo" style="gap:9px;">
+          <div class="logo-icon" style="width:26px;height:26px;"><img src="logo.png?v=20261224" alt="Learning Portal" style="width:100%;height:100%;object-fit:contain;border-radius:0;display:block;"/></div>
+          <span class="logo-text" style="font-size:15px;">Learning Portal</span>
+        </a>
+        <p class="footer-tagline">dMAT practice and German learning for your Germany goal.</p>
+      </div>
+      <div class="footer-support">
+        <div>Support: <a href="mailto:learningsportal2@gmail.com">learningsportal2@gmail.com</a></div>
+        <div class="footer-reply">Replies usually within 2 working days</div>
+      </div>
+    </div>
+    <nav class="footer-links-row" aria-label="Footer navigation">
+      <a href="/dmat" class="footer-link">dMAT</a>
+      <a href="/#german" class="footer-link">German A1</a>
+      <a href="/#pricing" class="footer-link">Pricing</a>
+      <a href="/#faq" class="footer-link">FAQ</a>
       <a href="/about" class="footer-link">About</a>
       <a href="/contact" class="footer-link">Contact</a>
       <a href="/privacy" class="footer-link">Privacy Policy</a>
       <a href="/terms" class="footer-link">Terms</a>
     </nav>
-    <p class="footer-copy">© 2026 Learning Portal · dMAT &amp; Deutsch Lernen</p>
+    <div class="footer-bottom-row">
+      <p class="footer-copy">© 2026 Learning Portal</p>
+      <p class="footer-disclaimer">Independent practice website. Not affiliated with the official dMAT exam body, TestAS, Goethe-Institut, or telc.</p>
+    </div>
   </div>
 </footer>
 
+<script src="portal_progress.js?v=20261224"></script>
 <script>
   (function () {
     const menuSection = document.getElementById('section-home-menu');
     const germanSection = document.getElementById('section-german-levels');
     const optGerman = document.getElementById('hub-opt-german');
     const btnBack = document.getElementById('btn-back-to-hub');
-
     const navGerman = document.getElementById('nav-german-link');
 
     function setGermanNavActive(isActive) {
       if (navGerman) navGerman.classList.toggle('active', isActive);
     }
 
+    function refreshGermanProgress() {
+      if (!window.PortalProgress) return;
+      const summary = window.PortalProgress.getA1Summary();
+      const compEl = document.getElementById('german-a1-completed');
+      const pctEl = document.getElementById('german-a1-percent');
+      const barEl = document.getElementById('german-a1-bar');
+      const btnEl = document.getElementById('german-continue-btn');
+      if (compEl) compEl.textContent = `${summary.completedCount} / ${summary.totalLessons}`;
+      if (pctEl) pctEl.textContent = `${summary.percent}%`;
+      if (barEl) barEl.style.width = `${summary.percent}%`;
+      if (btnEl) {
+        btnEl.href = `/learn#lesson-${summary.nextLessonId}`;
+        btnEl.textContent = summary.completedCount > 0 ? `Continue Lesson ${summary.nextLessonId}` : 'Start Lesson 1';
+      }
+    }
+
     function showGermanLevels() {
       menuSection.classList.add('hidden');
       germanSection.classList.remove('hidden');
       setGermanNavActive(true);
+      refreshGermanProgress();
       if (window.location.hash !== '#german') {
         window.location.hash = 'german';
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function showHomeMenu() {
+    function showHomeMenu(targetHash) {
       germanSection.classList.add('hidden');
       menuSection.classList.remove('hidden');
       setGermanNavActive(false);
+      if (targetHash) {
+        const el = document.querySelector(targetHash);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+      }
       history.replaceState(null, '', window.location.pathname);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openClaraWithPrompt(promptText) {
+      const fab = document.getElementById('lp-ai-fab') || document.querySelector('.lp-ai-fab');
+      if (fab) fab.click();
+      if (!promptText) return;
+      setTimeout(() => {
+        const input = document.getElementById('lp-ai-input') || document.querySelector('.lp-ai-input');
+        if (input) {
+          input.value = promptText;
+          input.focus();
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }, 220);
     }
 
     if (optGerman) {
@@ -222,12 +523,20 @@
     }
 
     if (btnBack) {
-      btnBack.addEventListener('click', showHomeMenu);
+      btnBack.addEventListener('click', () => showHomeMenu());
     }
+
+    document.getElementById('btn-open-clara-home')?.addEventListener('click', () => openClaraWithPrompt(''));
+    document.getElementById('btn-open-clara-german')?.addEventListener('click', () => openClaraWithPrompt(''));
+    document.querySelectorAll('[data-clara-prompt]').forEach(btn => {
+      btn.addEventListener('click', () => openClaraWithPrompt(btn.getAttribute('data-clara-prompt') || ''));
+    });
 
     window.addEventListener('hashchange', () => {
       if (window.location.hash === '#german') {
         showGermanLevels();
+      } else if (window.location.hash === '#pricing' || window.location.hash === '#faq') {
+        showHomeMenu(window.location.hash);
       } else {
         germanSection.classList.add('hidden');
         menuSection.classList.remove('hidden');
@@ -235,12 +544,17 @@
       }
     });
 
-    // Direct hash check
+    window.addEventListener('lp-progress-updated', refreshGermanProgress);
+
     if (window.location.hash === '#german') {
       showGermanLevels();
+    } else if (window.location.hash === '#pricing' || window.location.hash === '#faq') {
+      const target = document.querySelector(window.location.hash);
+      if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 80);
     }
+    refreshGermanProgress();
   })();
 </script>
-  <script src="auth.js"></script>
+<script src="auth.js?v=20261224-p2"></script>
 </body>
 </html>

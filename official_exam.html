@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
-  <title>Official dMAT Exam Pattern (Modules 1–3 · 200 Marks)</title>
-  <meta name="description" content="Official dMAT Exam Simulation: Module 1 Figure Sequences, Module 2 Mathematic Equations, Module 3 Latin Squares. 20 Q and 25 minutes per module. 200 Marks."/>
-  <link rel="stylesheet" href="styles.css"/>
-  <link rel="stylesheet" href="dmat.css"/>
-  <link rel="stylesheet" href="auth.css"/>
+  <title>Full dMAT Exam (Modules 1–3 · 60 Q)</title>
+  <meta name="description" content="Full dMAT Exam practice: Module 1 Figure Sequences, Module 2 Mathematical Equations, Module 3 Latin Squares. 20 Q and 25 minutes per module."/>
+  <link rel="stylesheet" href="styles.css?v=20261224"/>
+  <link rel="stylesheet" href="dmat.css?v=20261224"/>
+  <link rel="stylesheet" href="auth.css?v=20261224"/>
   <style>
     button, input, select, textarea { font-family: var(--font); }
     /* Monochrome Exam & Official Pattern Styles */
@@ -448,7 +448,7 @@
       .figures-options-grid { grid-template-columns: 1fr !important; }
     }
   </style>
-  <link rel="icon" type="image/png" href="logo.png"/>
+  <link rel="icon" type="image/png" href="logo.png?v=20261224"/>
 </head>
 <body>
 
@@ -463,7 +463,7 @@
 <header class="site-header">
   <div class="header-inner">
     <a href="/" class="logo">
-      <div class="logo-icon"><img src="logo.png" alt="Learning Portal"/></div>
+      <div class="logo-icon"><img src="logo.png?v=20261224" alt="Learning Portal"/></div>
       <span class="logo-text">Learning Portal</span>
     </a>
     <div class="header-actions">
@@ -485,8 +485,8 @@
   <!-- VIEW 1: OFFICIAL EXAM OVERVIEW -->
   <section class="dmat-view" id="view-overview">
     <div class="page-hero container">
-      <h1>Official dMAT Exam</h1>
-      <p>Full 3-module timed examination across Figure Sequences, Mathematic Equations, and Latin Squares. 20 questions and 25 minutes per module.</p>
+      <h1>Full dMAT Exam</h1>
+      <p>Full 3-module timed examination across Figure Sequences, Mathematical Equations, and Latin Squares. 20 questions and 25 minutes per module.</p>
 
       <div class="hero-stats-row" style="margin-top: 20px;">
         <div class="h-stat-item">
@@ -514,7 +514,7 @@
         </div>
         <div class="official-mod-card">
           <span class="official-mod-num">Module 2</span>
-          <span class="official-mod-title">Mathematic Equations</span>
+          <span class="official-mod-title">Mathematical Equations</span>
           <span class="official-mod-spec">20 Q · 25 mins</span>
           <span class="official-mod-sub">Timed Official Section</span>
         </div>
@@ -532,7 +532,7 @@
       </div>
 
       <button type="button" class="btn-white-solid" id="btn-start-official">
-        <span>Start Official Exam (60 Q · 75 mins)</span>
+        <span>Start Full Exam (60 Q · 75 mins)</span>
       </button>
     </div>
   </section>
@@ -617,7 +617,7 @@
     <div class="container">
       <div class="transition-card">
         <div class="badge" style="margin-bottom:14px;" id="trans-badge">Module 1 Completed</div>
-        <h2 style="font-size:24px; font-weight:900; color:#fff; margin:0 0 10px;" id="trans-title">Next: Module 2 – Mathematic Equations</h2>
+        <h2 style="font-size:24px; font-weight:900; color:#fff; margin:0 0 10px;" id="trans-title">Next: Module 2 – Mathematical Equations</h2>
         <p style="color:#a1a1aa; font-size:14px; line-height:1.6; margin:0 0 24px;" id="trans-desc">
           20 Questions (5 Easy, 5 Medium, 10 Hard) · Fresh 25:00 timer.
         </p>
@@ -632,8 +632,8 @@
   <section class="dmat-view hidden" id="view-results">
     <div class="container" style="max-width: 900px; padding: 40px 20px 80px;">
       <div class="results-hero-card">
-        <div class="res-badge">Official dMAT Score Report (Modules 1–3)</div>
-        <h1>Official Exam Complete</h1>
+        <div class="res-badge">Full dMAT Score Report (Modules 1–3)</div>
+        <h1>Full Exam Complete</h1>
         <p class="res-candidate-name">Candidate: <strong id="res-candidate-name">Candidate</strong></p>
 
         <div class="results-metrics-grid">
@@ -658,7 +658,7 @@
         <div class="official-modules-grid" id="res-module-cards" style="text-align:left; margin-top:20px;"></div>
 
         <div class="results-actions">
-          <button class="btn-primary" id="btn-retake-official">Retake Official Exam</button>
+          <button class="btn-primary" id="btn-retake-official">Retake Full Exam</button>
           <a href="/dmat" class="btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center;">Back to dMAT Hub</a>
         </div>
       </div>
@@ -683,7 +683,7 @@
 <div class="dmat-modal-overlay hidden" id="modal-candidate-name">
   <div class="dmat-modal-card">
     <div class="modal-header">
-      <h3>Start Official dMAT Exam</h3>
+      <h3>Start Full dMAT Exam</h3>
       <span class="modal-sub" id="modal-start-desc">Modules 1–3 · 60 Questions · 200 Marks</span>
     </div>
     <div class="modal-body">
@@ -716,7 +716,7 @@
       <div class="gen-spinner"></div>
     </div>
     <h3 class="gen-title">Generating Your Questions...</h3>
-    <p class="gen-subtitle">Please wait while we prepare your Official dMAT Exam.</p>
+    <p class="gen-subtitle">Please wait while we prepare your Full dMAT Exam.</p>
     <div class="gen-progress-track">
       <div class="gen-progress-fill" id="gen-progress-fill"></div>
     </div>
@@ -772,14 +772,34 @@
 </div>
 
 <footer class="site-footer">
-  <div class="footer-inner">
-    <nav class="footer-links" aria-label="Footer navigation">
+  <div class="footer-grid-inner">
+    <div class="footer-top-row">
+      <div class="footer-brand">
+        <a href="/" class="logo" style="gap:9px;">
+          <div class="logo-icon" style="width:26px;height:26px;"><img src="logo.png?v=20261224" alt="Learning Portal" style="width:100%;height:100%;object-fit:contain;border-radius:0;display:block;"/></div>
+          <span class="logo-text" style="font-size:15px;">Learning Portal</span>
+        </a>
+        <p class="footer-tagline">dMAT practice and German learning for your Germany goal.</p>
+      </div>
+      <div class="footer-support">
+        <div>Support: <a href="mailto:learningsportal2@gmail.com">learningsportal2@gmail.com</a></div>
+        <div class="footer-reply">Replies usually within 2 working days</div>
+      </div>
+    </div>
+    <nav class="footer-links-row" aria-label="Footer navigation">
+      <a href="/dmat" class="footer-link">dMAT</a>
+      <a href="/#german" class="footer-link">German A1</a>
+      <a href="/#pricing" class="footer-link">Pricing</a>
+      <a href="/#faq" class="footer-link">FAQ</a>
       <a href="/about" class="footer-link">About</a>
       <a href="/contact" class="footer-link">Contact</a>
       <a href="/privacy" class="footer-link">Privacy Policy</a>
       <a href="/terms" class="footer-link">Terms</a>
     </nav>
-    <p class="footer-copy">© 2026 Learning Portal · dMAT &amp; German</p>
+    <div class="footer-bottom-row">
+      <p class="footer-copy">© 2026 Learning Portal</p>
+      <p class="footer-disclaimer">Independent practice website. Not affiliated with the official dMAT exam body, TestAS, Goethe-Institut, or telc.</p>
+    </div>
   </div>
 </footer>
 
@@ -792,6 +812,6 @@
 <script src="submission_scope.js"></script>
 <script src="submission_review.js"></script>
 <script src="official_exam.js"></script>
-<script src="auth.js"></script>
+<script src="auth.js?v=20261224-p2"></script>
 </body>
 </html>

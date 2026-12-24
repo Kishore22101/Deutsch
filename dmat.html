@@ -7,73 +7,47 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>dMAT – Germany Master Degree Preparation</title>
+  <title>dMAT Practice – Learning Portal</title>
   <meta name="description"
-    content="dMAT test preparation for Master's degrees in Germany: Figure Sequences, Mathematic Equations, Latin Squares, and Subject Modules." />
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="dmat.css" />
-  <link rel="stylesheet" href="auth.css" />
-  <link rel="icon" type="image/png" href="logo.png" />
+    content="Independent dMAT practice for Master's degrees in Germany: Figure Sequences, Mathematical Equations, Latin Squares, and Full 60Q timed exam." />
+  <link rel="stylesheet" href="styles.css?v=20261224" />
+  <link rel="stylesheet" href="dmat.css?v=20261224" />
+  <link rel="stylesheet" href="auth.css?v=20261224" />
+  <link rel="icon" type="image/png" href="logo.png?v=20261224" />
 </head>
 
 <body>
 
   <!-- SVG Defs -->
   <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="ic-world" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-      stroke-linejoin="round">
+    <symbol id="ic-world" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="10" />
       <line x1="2" y1="12" x2="22" y2="12" />
       <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
     </symbol>
-    <symbol id="ic-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-      stroke-linejoin="round">
-      <line x1="19" y1="12" x2="5" y2="12" />
-      <polyline points="12 19 5 12 12 5" />
-    </symbol>
-    <symbol id="ic-shapes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-      stroke-linejoin="round">
+    <symbol id="ic-shapes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <rect x="3" y="3" width="7" height="7" />
       <circle cx="17.5" cy="6.5" r="3.5" />
       <polygon points="12 14 7 21 17 21" />
     </symbol>
-    <symbol id="ic-math" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-      stroke-linejoin="round">
+    <symbol id="ic-math" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <line x1="4" y1="9" x2="20" y2="9" />
       <line x1="4" y1="15" x2="20" y2="15" />
       <line x1="10" y1="3" x2="8" y2="21" />
       <line x1="16" y1="3" x2="14" y2="21" />
     </symbol>
-    <symbol id="ic-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-      stroke-linejoin="round">
+    <symbol id="ic-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <rect x="3" y="3" width="18" height="18" rx="2" />
       <line x1="3" y1="9" x2="21" y2="9" />
       <line x1="3" y1="15" x2="21" y2="15" />
       <line x1="9" y1="3" x2="9" y2="21" />
       <line x1="15" y1="3" x2="15" y2="21" />
     </symbol>
-    <symbol id="ic-atom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-      stroke-linejoin="round">
+    <symbol id="ic-atom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="2" />
       <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z" />
       <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)" />
       <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)" />
-    </symbol>
-    <symbol id="ic-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-      stroke-linejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </symbol>
-    <symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-      stroke-linejoin="round">
-      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </symbol>
-    <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-      stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="20 6 9 17 4 12" />
     </symbol>
   </svg>
 
@@ -81,17 +55,17 @@
   <header class="site-header">
     <div class="header-inner">
       <a href="/" class="logo">
-        <div class="logo-icon"><img src="logo.png" alt="Learning Portal"/></div>
+        <div class="logo-icon"><img src="logo.png?v=20261224" alt="Learning Portal" /></div>
         <span class="logo-text">Learning Portal</span>
       </a>
       <div class="header-actions">
         <nav class="header-nav" aria-label="Main navigation">
           <a href="/dmat" class="top-nav-link active" aria-current="page" title="dMAT Portal">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#ic-math" /></svg>
             <span>dMAT</span>
           </a>
           <a href="/#german" class="top-nav-link" title="German Levels">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#ic-world" /></svg>
             <span>German</span>
           </a>
         </nav>
@@ -100,153 +74,213 @@
   </header>
 
   <main>
-    <!-- ══════════════════════════════════════════
-       VIEW 1: CATEGORIES
-  ══════════════════════════════════════════ -->
     <section class="dmat-view" id="view-categories">
-      <div class="page-hero container"
-        style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:28px; align-items:center;">
+      <div class="page-hero container" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:28px; align-items:center;">
         <div>
-          <div class="badge">Germany Master's Degree Preparation · dMAT</div>
-          <h1>dMAT Core Modules</h1>
-          <p>Master the cognitive subtests and quantitative skills with structured drills and official-standard timed
-            simulations for German Master's admissions.</p>
-          <div class="hero-stats-row">
-            <div class="h-stat-item">
-              <span class="h-stat-num">4</span>
-              <span class="h-stat-lbl">Core Categories</span>
-            </div>
-            <div class="h-stat-item">
-              <span class="h-stat-num">20 Q</span>
-              <span class="h-stat-lbl">Dynamic 20Q Exam</span>
-            </div>
-            <div class="h-stat-item">
-              <span class="h-stat-num">25 min</span>
-              <span class="h-stat-lbl">Exact Exam Timer</span>
-            </div>
+          <div class="badge">Germany Master's Preparation · dMAT</div>
+          <h1>Practise dMAT in exam style.</h1>
+          <p>Independent practice material. Not affiliated with the official dMAT exam body.</p>
+          <div class="lp-pattern-strip">
+            <span>3 subtests</span>
+            <span class="lp-pattern-dot">·</span>
+            <span>20 questions each</span>
+            <span class="lp-pattern-dot">·</span>
+            <span>25 minutes each</span>
           </div>
         </div>
 
-        <!-- Official Exam Pattern Box (Right Side) -->
-        <a href="/official_exam" class="glass-card dmat-cat-card official-hero-box"
-          style="text-decoration: none; color: inherit; border-color: rgba(255,255,255,0.25);" id="cat-official">
+        <!-- Full dMAT Exam Box (Right Side) -->
+        <a href="/official_exam" class="glass-card dmat-cat-card official-hero-box" style="text-decoration: none; color: inherit;" id="cat-official">
           <div class="card-num-pill">★</div>
-          <div class="card-icon"
-            style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: #ffffff;">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
+          <div class="card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
               <polyline points="22 4 12 14.01 9 11.01" />
             </svg>
           </div>
           <div class="cat-content">
-            <div class="card-level">Official Exam Pattern</div>
-            <div class="card-title">Full dMAT Exam (200 Marks)</div>
-            <div class="card-desc">Complete 3-module timed examination: Module 1 Figure Sequences (20 Q · 25m), Module 2
-              Mathematic Equations (20 Q · 25m), and Module 3 Latin Squares (20 Q · 25m).</div>
+            <div class="card-level">Full Timed Simulation</div>
+            <div class="card-title">Full dMAT Exam (60 Q)</div>
+            <div class="card-desc">All 3 subtests back-to-back: Figure Sequences (20 Q · 25m), Mathematical Equations (20 Q · 25m), and Latin Squares (20 Q · 25m).</div>
           </div>
           <div class="cat-footer">
-            <span class="card-tag" style="background: #ffffff; color: #09090b; border-color: #ffffff;">60 Q · 75 MIN ·
-              ACTIVE</span>
+            <span class="card-tag tag-primary">60 Q · 75 min · ₹149 Lifetime</span>
             <span class="cat-arrow">→</span>
           </div>
         </a>
       </div>
 
+      <!-- 3 Core Subtest Cards + Subject Modules Coming Soon -->
       <div class="container">
         <div class="cards-grid cols-2-dmat">
 
           <!-- 1. Figure Sequences -->
-          <a href="/figures" class="glass-card dmat-cat-card"
-            style="text-decoration: none; color: inherit; border-color: rgba(56,189,248,0.4);" id="cat-figures">
+          <div class="glass-card dmat-cat-card" id="cat-figures">
             <div class="card-num-pill">1</div>
-            <div class="card-icon dmat-icon-blue">
-              <svg width="30" height="30" viewBox="0 0 24 24">
+            <div class="card-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <use href="#ic-shapes" />
               </svg>
             </div>
             <div class="cat-content">
               <div class="card-level">Figure Sequences</div>
               <div class="card-title">Formenreihen</div>
-              <div class="card-desc">Identify underlying transformation rules, geometric rotation, perimeter
-                progression, and color cycles. Dynamic 20Q tests across Easy, Medium, Hard (100Q pool each), and Mixed
-                Simulation.</div>
+              <div class="card-desc">Spot rotation rules, perimeter progression, and shape transformations across 20-question timed sets (25 minutes).</div>
+            </div>
+            <div class="dmat-mode-row">
+              <a href="/figures" class="dmat-mode-btn dmat-mode-btn-primary">Sample (Free)</a>
+              <a href="/figures" class="dmat-mode-btn">Practice (₹29–₹99)</a>
+              <a href="/official_exam" class="dmat-mode-btn">Exam (₹149)</a>
             </div>
             <div class="cat-footer">
-              <span class="card-tag tag-primary">4 Levels · Active</span>
-              <span class="cat-arrow">→</span>
+              <span class="card-tag" id="tag-figures">Free sample · Locked ₹29–₹99</span>
+              <a href="/figures" class="cat-arrow" aria-label="Open Figure Sequences">→</a>
             </div>
-          </a>
+          </div>
 
-          <!-- 2. Mathematic Equations -->
-          <a href="/math" class="glass-card dmat-cat-card"
-            style="text-decoration: none; color: inherit; border-color: rgba(16,185,129,0.4);" id="cat-math">
+          <!-- 2. Mathematical Equations -->
+          <div class="glass-card dmat-cat-card" id="cat-math">
             <div class="card-num-pill">2</div>
-            <div class="card-icon dmat-icon-emerald">
-              <svg width="30" height="30" viewBox="0 0 24 24">
+            <div class="card-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <use href="#ic-math" />
               </svg>
             </div>
             <div class="cat-content">
-              <div class="card-level">Mathematic Equations</div>
+              <div class="card-level">Mathematical Equations</div>
               <div class="card-title">Mathematische Gleichungen</div>
-              <div class="card-desc">Solve 2, 3 &amp; 4-variable linear systems (1–20). Dynamic 20Q tests across Easy,
-                Medium,
-                Hard (100Q pool each), and Mixed Simulation (25m each).</div>
+              <div class="card-desc">Solve 2, 3, and 4-variable linear equation systems (values 1–20) under a 25-minute exam timer.</div>
+            </div>
+            <div class="dmat-mode-row">
+              <a href="/math" class="dmat-mode-btn dmat-mode-btn-primary">Sample (Free)</a>
+              <a href="/math" class="dmat-mode-btn">Practice (₹29–₹99)</a>
+              <a href="/official_exam" class="dmat-mode-btn">Exam (₹149)</a>
             </div>
             <div class="cat-footer">
-              <span class="card-tag tag-primary">4 Levels · Active</span>
-              <span class="cat-arrow">→</span>
+              <span class="card-tag" id="tag-math">Free sample · Locked ₹29–₹99</span>
+              <a href="/math" class="cat-arrow" aria-label="Open Mathematical Equations">→</a>
             </div>
-          </a>
+          </div>
 
           <!-- 3. Latin Squares -->
-          <!-- 3. Latin Squares -->
-          <a href="/latin" class="glass-card dmat-cat-card"
-            style="text-decoration: none; color: inherit; border-color: rgba(168,85,247,0.4);" id="cat-latin">
+          <div class="glass-card dmat-cat-card" id="cat-latin">
             <div class="card-num-pill">3</div>
-            <div class="card-icon dmat-icon-purple">
-              <svg width="30" height="30" viewBox="0 0 24 24">
+            <div class="card-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <use href="#ic-grid" />
               </svg>
             </div>
             <div class="cat-content">
               <div class="card-level">Latin Squares</div>
               <div class="card-title">Lateinische Quadrate</div>
-              <div class="card-desc">Deduce 5×5 row-and-column uniqueness logic puzzles. Dynamic 20Q tests across Easy,
-                Medium,
-                Hard (100Q pool each), and Mixed Simulation (25m each).</div>
+              <div class="card-desc">Solve 5×5 row-and-column uniqueness logic puzzles in timed 20-question sets (25 minutes each).</div>
+            </div>
+            <div class="dmat-mode-row">
+              <a href="/latin" class="dmat-mode-btn dmat-mode-btn-primary">Sample (Free)</a>
+              <a href="/latin" class="dmat-mode-btn">Practice (₹29–₹99)</a>
+              <a href="/official_exam" class="dmat-mode-btn">Exam (₹149)</a>
             </div>
             <div class="cat-footer">
-              <span class="card-tag tag-primary">4 Levels · Active</span>
-              <span class="cat-arrow">→</span>
+              <span class="card-tag" id="tag-latin">Free sample · Locked ₹29–₹99</span>
+              <a href="/latin" class="cat-arrow" aria-label="Open Latin Squares">→</a>
             </div>
-          </a>
+          </div>
 
           <!-- 4. Subject Modules -->
-          <a href="/subject" class="glass-card dmat-cat-card" style="text-decoration: none; color: inherit;"
-            id="cat-modules">
+          <a href="/subject" class="glass-card dmat-cat-card" style="text-decoration: none; color: inherit;" id="cat-modules">
             <div class="card-num-pill">4</div>
-            <div class="card-icon dmat-icon-amber">
-              <svg width="30" height="30" viewBox="0 0 24 24">
+            <div class="card-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <use href="#ic-atom" />
               </svg>
             </div>
             <div class="cat-content">
               <div class="card-level">Subject Modules</div>
               <div class="card-title">Fachmodule (Master)</div>
-              <div class="card-desc">Curriculum-aligned quantitative and scientific question sets for German university
-                Master's degree entry. Questions will be updated soon.</div>
+              <div class="card-desc">Subject-specific Master's practice sets are not ready yet. We will add them once the question banks are verified.</div>
             </div>
             <div class="cat-footer">
-              <span class="card-tag"
-                style="background: rgba(148,163,184,0.12); color: #94a3b8; border-color: rgba(148,163,184,0.25);">Questions
-                Updated Soon</span>
+              <span class="card-tag">Coming Soon</span>
               <span class="cat-arrow">→</span>
             </div>
           </a>
 
         </div>
+
+        <!-- Your Progress -->
+        <div class="lp-progress-box" id="dmat-progress-box" style="margin-top: 28px;">
+          <div class="lp-progress-info">
+            <div class="lp-progress-title">Your progress</div>
+            <div class="lp-progress-metrics">
+              <span>Last score: <strong id="dmat-last-score">—</strong></span>
+              <span>Best score: <strong id="dmat-best-score">—</strong></span>
+              <span>Attempts: <strong id="dmat-attempts-count">0</strong></span>
+            </div>
+          </div>
+          <div class="lp-progress-actions">
+            <button type="button" class="lp-btn-primary" id="btn-open-dmat-submissions">My Submissions</button>
+            <a href="/dashboard" class="lp-btn-secondary">Dashboard</a>
+          </div>
+        </div>
+
+        <!-- Unlock Box -->
+        <div class="lp-unlock-box" style="margin-top: 28px;">
+          <div>
+            <h3>Unlock details &amp; pricing</h3>
+            <p>Pay only for what you use via Razorpay. Unlocked items stay on your account for lifetime access.</p>
+          </div>
+          <div class="lp-unlock-table">
+            <div class="lp-unlock-row">
+              <div><strong>Free Sample</strong><span>1-time 6-question sample per subtest per email</span></div>
+              <span class="lp-unlock-price">₹0</span>
+            </div>
+            <div class="lp-unlock-row">
+              <div><strong>Easy (20 Q)</strong><span>One subtest · 25 min · Lifetime access</span></div>
+              <span class="lp-unlock-price">₹29</span>
+            </div>
+            <div class="lp-unlock-row">
+              <div><strong>Medium (20 Q)</strong><span>One subtest · 25 min · Lifetime access</span></div>
+              <span class="lp-unlock-price">₹49</span>
+            </div>
+            <div class="lp-unlock-row">
+              <div><strong>Hard (20 Q)</strong><span>One subtest · 25 min · Lifetime access</span></div>
+              <span class="lp-unlock-price">₹69</span>
+            </div>
+            <div class="lp-unlock-row">
+              <div><strong>Simulation (20 Q)</strong><span>Mixed exam-style set in one subtest · 25 min · Lifetime access</span></div>
+              <span class="lp-unlock-price">₹99</span>
+            </div>
+            <div class="lp-unlock-row">
+              <div><strong>Full dMAT Exam (60 Q · 75 min)</strong><span>All 3 subtests timed (20 Q · 25 min each) · Lifetime access</span></div>
+              <span class="lp-unlock-price">₹149</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- dMAT FAQ -->
+        <section class="lp-section" style="padding-bottom: 12px;">
+          <div class="lp-section-head">
+            <h2>dMAT FAQ</h2>
+          </div>
+          <div class="lp-faq-list">
+            <details class="lp-faq-item">
+              <summary>Are these official dMAT exam questions?</summary>
+              <p>No. This is independent practice material built for exam-style timing and reasoning practice. We are not affiliated with the official dMAT exam body.</p>
+            </details>
+            <details class="lp-faq-item">
+              <summary>How long is each test set?</summary>
+              <p>Each subtest set has 20 questions with a 25-minute timer. The Full dMAT Exam combines all 3 subtests (60 questions total, 75 minutes).</p>
+            </details>
+            <details class="lp-faq-item">
+              <summary>How long do paid unlocks last?</summary>
+              <p>Every paid track level set (Easy ₹29, Medium ₹49, Hard ₹69, Simulation ₹99) and the ₹149 Full dMAT Exam come with lifetime access on the account you used to purchase them.</p>
+            </details>
+            <details class="lp-faq-item">
+              <summary>When will Subject Modules be available?</summary>
+              <p>Subject Modules are currently Coming Soon. We do not charge for them and will announce them here once ready.</p>
+            </details>
+          </div>
+        </section>
       </div>
     </section>
   </main>
@@ -265,7 +299,6 @@
       </div>
 
       <div class="modal-body" style="padding: 20px 24px;">
-        <!-- Controls Bar -->
         <div class="sub-controls-row">
           <div class="search-wrap">
             <input type="text" id="sub-search-input" placeholder="Search by test set or date..." />
@@ -282,7 +315,6 @@
           </div>
         </div>
 
-        <!-- Submissions Table -->
         <div class="sub-table-wrap">
           <table class="sub-table">
             <thead>
@@ -296,9 +328,7 @@
                 <th style="width: 88px; text-align:right;">Action</th>
               </tr>
             </thead>
-            <tbody id="submissions-table-body">
-              <!-- Dynamically populated -->
-            </tbody>
+            <tbody id="submissions-table-body"></tbody>
           </table>
 
           <div class="sub-empty hidden" id="submissions-empty-state">
@@ -316,14 +346,34 @@
   </div>
 
   <footer class="site-footer">
-    <div class="footer-inner">
-      <nav class="footer-links" aria-label="Footer navigation">
+    <div class="footer-grid-inner">
+      <div class="footer-top-row">
+        <div class="footer-brand">
+          <a href="/" class="logo" style="gap:9px;">
+            <div class="logo-icon" style="width:26px;height:26px;"><img src="logo.png?v=20261224" alt="Learning Portal" style="width:100%;height:100%;object-fit:contain;border-radius:0;display:block;"/></div>
+            <span class="logo-text" style="font-size:15px;">Learning Portal</span>
+          </a>
+          <p class="footer-tagline">dMAT practice and German learning for your Germany goal.</p>
+        </div>
+        <div class="footer-support">
+          <div>Support: <a href="mailto:learningsportal2@gmail.com">learningsportal2@gmail.com</a></div>
+          <div class="footer-reply">Replies usually within 2 working days</div>
+        </div>
+      </div>
+      <nav class="footer-links-row" aria-label="Footer navigation">
+        <a href="/dmat" class="footer-link active" aria-current="page">dMAT</a>
+        <a href="/#german" class="footer-link">German A1</a>
+        <a href="/#pricing" class="footer-link">Pricing</a>
+        <a href="/#faq" class="footer-link">FAQ</a>
         <a href="/about" class="footer-link">About</a>
         <a href="/contact" class="footer-link">Contact</a>
         <a href="/privacy" class="footer-link">Privacy Policy</a>
         <a href="/terms" class="footer-link">Terms</a>
       </nav>
-      <p class="footer-copy">© 2026 Learning Portal · dMAT &amp; German</p>
+      <div class="footer-bottom-row">
+        <p class="footer-copy">© 2026 Learning Portal</p>
+        <p class="footer-disclaimer">Independent practice website. Not affiliated with the official dMAT exam body, TestAS, Goethe-Institut, or telc.</p>
+      </div>
     </div>
   </footer>
 
@@ -333,27 +383,61 @@
   <script src="dmat_data.js"></script>
   <script src="latin_data.js"></script>
   <script src="cloud_sync.js"></script>
+  <script src="portal_progress.js?v=20261224"></script>
   <script src="submission_scope.js"></script>
   <script src="submission_review.js"></script>
   <script src="dmat.js"></script>
-  <script src="auth.js"></script>
+  <script src="auth.js?v=20261224-p2"></script>
   <script>
     (function () {
       const officialCard = document.getElementById('cat-official');
       const heroBox = document.querySelector('#view-categories .page-hero');
       const gridBox = document.querySelector('#view-categories .cards-grid.cols-2-dmat');
-      if (!officialCard || !heroBox || !gridBox) return;
-      const mq = window.matchMedia('(max-width: 900px)');
-      function placeOfficialCard(e) {
-        if (e.matches) {
-          if (officialCard.parentElement !== gridBox) gridBox.appendChild(officialCard);
-        } else {
-          if (officialCard.parentElement !== heroBox) heroBox.appendChild(officialCard);
+      if (officialCard && heroBox && gridBox) {
+        const mq = window.matchMedia('(max-width: 900px)');
+        function placeOfficialCard(e) {
+          if (e.matches) {
+            if (officialCard.parentElement !== gridBox) gridBox.appendChild(officialCard);
+          } else {
+            if (officialCard.parentElement !== heroBox) heroBox.appendChild(officialCard);
+          }
+        }
+        placeOfficialCard(mq);
+        if (mq.addEventListener) mq.addEventListener('change', placeOfficialCard);
+        else if (mq.addListener) mq.addListener(placeOfficialCard);
+      }
+
+      function refreshDmatProgress() {
+        if (!window.PortalProgress) return;
+        const user = window.AuthManager && window.AuthManager.getUser ? window.AuthManager.getUser() : null;
+        const snap = window.PortalProgress.getDashboardSnapshot(user);
+        const lastEl = document.getElementById('dmat-last-score');
+        const bestEl = document.getElementById('dmat-best-score');
+        const attEl = document.getElementById('dmat-attempts-count');
+        if (lastEl) lastEl.textContent = snap.dmat.lastScoreLabel || '—';
+        if (bestEl) bestEl.textContent = snap.dmat.bestScoreLabel || '—';
+        if (attEl) attEl.textContent = String(snap.dmat.attempts || 0);
+
+        if (window.AuthManager && typeof window.AuthManager.hasItemAccess === 'function') {
+          ['figures', 'math', 'latin'].forEach(mod => {
+            const anyUnlocked = ['easy', 'medium', 'hard', 'simulation'].some(lvl => window.AuthManager.hasItemAccess(`${mod}:${lvl}`));
+            const tag = document.getElementById(`tag-${mod}`);
+            if (tag) {
+              tag.textContent = anyUnlocked ? 'Track Unlocked · Lifetime' : 'Free sample · Locked ₹29–₹99';
+            }
+          });
         }
       }
-      placeOfficialCard(mq);
-      if (mq.addEventListener) mq.addEventListener('change', placeOfficialCard);
-      else if (mq.addListener) mq.addListener(placeOfficialCard);
+
+      document.getElementById('btn-open-dmat-submissions')?.addEventListener('click', () => {
+        if (typeof window.openPortalSubmissions === 'function') {
+          window.openPortalSubmissions();
+        }
+      });
+
+      window.addEventListener('load', refreshDmatProgress);
+      window.addEventListener('storage', refreshDmatProgress);
+      setTimeout(refreshDmatProgress, 300);
     })();
   </script>
 </body>

@@ -1,5 +1,5 @@
 // dmat.js – Complete Controller for dMAT Testing & Submissions
-// Supports Figure Sequences (Formenreihen) with 5 Practice Tests (20Q, 25m) & Mathematic Equations
+// Supports Figure Sequences (Formenreihen) with 5 Practice Tests (20Q, 25m) & Mathematical Equations
 
 (function () {
   'use strict';
@@ -484,7 +484,7 @@
       if (dom.diffHardInputs) dom.diffHardInputs.textContent = 'Matrix 5 & 6 Options';
     } else {
       if (diffGrid) diffGrid.style.gridTemplateColumns = 'repeat(2, 1fr)';
-      if (dom.diffCatBadge) dom.diffCatBadge.textContent = 'Category 2 · Mathematic Equations';
+      if (dom.diffCatBadge) dom.diffCatBadge.textContent = 'Category 2 · Mathematical Equations';
       if (dom.diffCatTitle) dom.diffCatTitle.textContent = 'Choose Practice Set';
       if (dom.diffCatDesc) dom.diffCatDesc.textContent = 'Solve 4-variable linear systems (A, B, C, D) with whole numbers 1–20. Select Set 1 or Set 2.';
 
@@ -674,7 +674,7 @@
       timerLabel.textContent = '25 Minutes';
       qCountLabel.textContent = '20 System Questions';
       const isT2 = (diff === 'hard_t2');
-      label.textContent = isT2 ? 'Mathematic Equations · Practice Set 2' : 'Mathematic Equations · Practice Set 1';
+      label.textContent = isT2 ? 'Mathematical Equations · Practice Set 2' : 'Mathematical Equations · Practice Set 1';
       if (dom.btnConfirmStart) dom.btnConfirmStart.textContent = isT2 ? 'Begin Set 2 (25m) ➔' : 'Begin Set 1 (25m) ➔';
     }
   }
@@ -749,11 +749,11 @@
       if (difficulty === 'hard_t2') {
         state.questions = (mathData.hard_t2 || []).slice(0, 20);
         state.timerTotalSeconds = 25 * 60;
-        dom.examTitle.textContent = 'Mathematic Equations – Set 2';
+        dom.examTitle.textContent = 'Mathematical Equations – Set 2';
       } else {
         state.questions = (mathData.hard_t1 || mathData.hard || []).slice(0, 20);
         state.timerTotalSeconds = 25 * 60;
-        dom.examTitle.textContent = 'Mathematic Equations – Set 1';
+        dom.examTitle.textContent = 'Mathematical Equations – Set 1';
       }
       state.timerRemainingSeconds = state.timerTotalSeconds;
     }

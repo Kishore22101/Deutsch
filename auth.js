@@ -223,7 +223,7 @@
         <!-- Header / Badge -->
         <div class="auth-modal-header">
           <div class="auth-portal-badge" id="auth-header-badge">
-            <img src="logo.png" alt="Logo" style="width:14px;height:14px;object-fit:contain;border-radius:3px;vertical-align:middle;margin-right:4px;"/>
+            <img src="logo.png?v=20261224" alt="Logo" style="width:14px;height:14px;object-fit:contain;border-radius:3px;vertical-align:middle;margin-right:4px;"/>
             <span>Learning Portal</span>
           </div>
           <h2 class="auth-modal-title" id="auth-modal-title">Sign In</h2>
@@ -1513,11 +1513,11 @@
             <div style="padding:6px 12px; font-size:11px; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:4px;">
               Signed in with ${user.provider === 'google' ? 'Google' : 'Email'}:<br/><strong style="color:#fff;">${escapeHtml(user.email || user.name)}</strong>
             </div>
-            <!-- Edit Display Name -->
-            <button type="button" class="user-dropdown-item" id="btn-header-edit-name">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              <span>Edit Name</span>
-            </button>
+            <!-- Dashboard -->
+            <a href="/dashboard" class="user-dropdown-item" id="btn-header-dashboard" style="text-decoration:none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>Dashboard</span>
+            </a>
             <!-- My Submissions -->
             <button type="button" class="user-dropdown-item" id="btn-header-submissions">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -1529,6 +1529,11 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
               <span>Order History</span>
             </button>
+            <!-- Settings -->
+            <button type="button" class="user-dropdown-item" id="btn-header-settings">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Settings</span>
+            </button>
             <button type="button" class="user-dropdown-item logout-item" id="btn-header-logout">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               <span>Sign Out</span>
@@ -1539,9 +1544,9 @@
 
       const trigger = document.getElementById('user-profile-trigger');
       const menu = document.getElementById('user-dropdown-menu');
-      const editNameBtn = document.getElementById('btn-header-edit-name');
       const submissionsBtn = document.getElementById('btn-header-submissions');
       const ordersBtn = document.getElementById('btn-header-orders');
+      const settingsBtn = document.getElementById('btn-header-settings');
       const logoutBtn = document.getElementById('btn-header-logout');
 
       if (trigger && menu) {
@@ -1558,14 +1563,6 @@
 
         document.addEventListener('click', () => {
           menu.classList.remove('show');
-        });
-      }
-
-      if (editNameBtn) {
-        editNameBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          menu.classList.remove('show');
-          openEditNameModal();
         });
       }
 
@@ -1589,12 +1586,76 @@
         });
       }
 
+      if (settingsBtn) {
+        settingsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          menu.classList.remove('show');
+          openSettingsModal();
+        });
+      }
+
       if (logoutBtn) {
         logoutBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           logout();
         });
       }
+    }
+  }
+
+  function openSettingsModal() {
+    const user = getUser();
+    if (!user) {
+      openModal();
+      return;
+    }
+    let backdrop = document.getElementById('portal-settings-modal');
+    if (backdrop) backdrop.remove();
+    backdrop = document.createElement('div');
+    backdrop.id = 'portal-settings-modal';
+    backdrop.className = 'auth-modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="auth-modal-card" style="max-width:440px;">
+        <button type="button" class="auth-modal-close" id="btn-close-settings-modal" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <h2 class="auth-modal-title" style="margin-bottom:6px;">Account Settings</h2>
+        <p class="auth-modal-subtitle" style="margin-bottom:18px;">Manage your Learning Portal profile and data.</p>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);text-align:left;">
+            <div style="font-size:11px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Signed-in email</div>
+            <div style="font-size:14px;font-weight:600;color:#fff;word-break:break-all;">${escapeHtml(user.email || '—')}</div>
+          </div>
+          <div style="padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="text-align:left;min-width:0;">
+              <div style="font-size:11px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Display name</div>
+              <div style="font-size:14px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(user.name || 'Student')}</div>
+            </div>
+            <button type="button" id="btn-settings-edit-name" style="padding:7px 14px;border-radius:8px;background:#fff;color:#09090b;border:none;font-size:12.5px;font-weight:700;cursor:pointer;flex-shrink:0;">Edit</button>
+          </div>
+          <div style="padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);text-align:left;">
+            <div style="font-size:11px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Data &amp; account deletion</div>
+            <div style="font-size:12.5px;color:#a1a1aa;line-height:1.5;">To delete your account or stored data, email <a href="mailto:learningsportal2@gmail.com?subject=Delete%20My%20Account" style="color:#fff;text-decoration:underline;">learningsportal2@gmail.com</a>. Read our <a href="/privacy" style="color:#fff;text-decoration:underline;">Privacy Policy</a>.</div>
+          </div>
+          <a href="/dashboard" style="display:flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;font-size:13px;font-weight:700;text-decoration:none;">Open Dashboard →</a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    requestAnimationFrame(() => backdrop.classList.add('active'));
+    const closeSettings = () => {
+      backdrop.classList.remove('active');
+      setTimeout(() => { if (backdrop.parentNode) backdrop.remove(); }, 200);
+    };
+    const closeBtn = document.getElementById('btn-close-settings-modal');
+    if (closeBtn) closeBtn.addEventListener('click', closeSettings);
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeSettings(); });
+    const editBtn = document.getElementById('btn-settings-edit-name');
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
+        closeSettings();
+        openEditNameModal();
+      });
     }
   }
 
@@ -1648,19 +1709,19 @@
   }
 
   const DMAT_PRODUCTS = {
-    'figures:easy': { title: 'Figure Sequences – Easy', amount: 5 },
-    'figures:medium': { title: 'Figure Sequences – Medium', amount: 5 },
-    'figures:hard': { title: 'Figure Sequences – Hard', amount: 5 },
-    'figures:simulation': { title: 'Figure Sequences – Simulation', amount: 5 },
-    'math:easy': { title: 'Mathematic Equations – Easy', amount: 5 },
-    'math:medium': { title: 'Mathematic Equations – Medium', amount: 5 },
-    'math:hard': { title: 'Mathematic Equations – Hard', amount: 5 },
-    'math:simulation': { title: 'Mathematic Equations – Simulation', amount: 5 },
-    'latin:easy': { title: 'Latin Squares – Easy', amount: 5 },
-    'latin:medium': { title: 'Latin Squares – Medium', amount: 5 },
-    'latin:hard': { title: 'Latin Squares – Hard', amount: 5 },
-    'latin:simulation': { title: 'Latin Squares – Simulation', amount: 5 },
-    'official:exam': { title: 'Official Exam Pattern', amount: 10 }
+    'figures:easy': { title: 'Figure Sequences – Easy', amount: 29 },
+    'figures:medium': { title: 'Figure Sequences – Medium', amount: 49 },
+    'figures:hard': { title: 'Figure Sequences – Hard', amount: 69 },
+    'figures:simulation': { title: 'Figure Sequences – Simulation', amount: 99 },
+    'math:easy': { title: 'Mathematical Equations – Easy', amount: 29 },
+    'math:medium': { title: 'Mathematical Equations – Medium', amount: 49 },
+    'math:hard': { title: 'Mathematical Equations – Hard', amount: 69 },
+    'math:simulation': { title: 'Mathematical Equations – Simulation', amount: 99 },
+    'latin:easy': { title: 'Latin Squares – Easy', amount: 29 },
+    'latin:medium': { title: 'Latin Squares – Medium', amount: 49 },
+    'latin:hard': { title: 'Latin Squares – Hard', amount: 69 },
+    'latin:simulation': { title: 'Latin Squares – Simulation', amount: 99 },
+    'official:exam': { title: 'Full dMAT Exam (60 Q)', amount: 149 }
   };
 
   function getCachedOrders() {
@@ -1802,7 +1863,7 @@
           <div style="font-size:11px;color:#71717a;margin-top:2px;">${o.createdAt ? new Date(o.createdAt).toLocaleString() : ''}</div>
         </div>
         <div style="text-align:right;shrink:0;">
-          <div style="font-size:15px;font-weight:900;color:#fff;">₹${o.amount || 5}</div>
+          <div style="font-size:15px;font-weight:900;color:#fff;">₹${o.amount || (DMAT_PRODUCTS[o.itemKey] && DMAT_PRODUCTS[o.itemKey].amount) || 29}</div>
           <span style="display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.15);color:#10b981;font-size:10px;font-weight:800;text-transform:uppercase;">Paid</span>
         </div>
       </div>
@@ -1877,7 +1938,7 @@
   }
 
   function openDmatPaymentModal(itemKey, onSuccess) {
-    const product = DMAT_PRODUCTS[itemKey] || { title: 'dMAT Module', amount: 5 };
+    const product = DMAT_PRODUCTS[itemKey] || { title: 'dMAT Module', amount: 29 };
     const user = getUser() || {};
 
     let backdrop = document.getElementById('portal-dmat-pay-modal');
@@ -1957,6 +2018,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              itemKey,
               amount: product.amount * 100,
               currency: 'INR',
               receipt: `dmat_${Date.now()}`,
@@ -2269,33 +2331,45 @@
   /* ───── AUTO-LOAD AI TUTOR WIDGET ───── */
   function loadAiTutorAssets() {
     if (window.location.pathname.toLowerCase().includes('admin')) return;
-    if (!document.querySelector('link[href="ai_tutor.css"]')) {
+    if (!document.querySelector('link[href^="ai_tutor.css"]')) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'ai_tutor.css';
+      link.href = 'ai_tutor.css?v=20261224-clara3';
       document.head.appendChild(link);
     }
-    if (!document.querySelector('script[src="submission_scope.js"]')) {
+    if (!document.querySelector('script[src^="portal_ux.js"]')) {
+      const uxScript = document.createElement('script');
+      uxScript.src = 'portal_ux.js?v=20261224';
+      uxScript.async = false;
+      document.body.appendChild(uxScript);
+    }
+    if (!document.querySelector('script[src^="portal_progress.js"]')) {
+      const progressScript = document.createElement('script');
+      progressScript.src = 'portal_progress.js?v=20261224';
+      progressScript.async = false;
+      document.body.appendChild(progressScript);
+    }
+    if (!document.querySelector('script[src^="submission_scope.js"]')) {
       const scopeScript = document.createElement('script');
       scopeScript.src = 'submission_scope.js';
       scopeScript.async = false;
       document.body.appendChild(scopeScript);
     }
-    if (!document.querySelector('script[src="submission_review.js"]')) {
+    if (!document.querySelector('script[src^="submission_review.js"]')) {
       const reviewScript = document.createElement('script');
       reviewScript.src = 'submission_review.js';
       reviewScript.async = false;
       document.body.appendChild(reviewScript);
     }
-    if (!document.querySelector('script[src="clara_logic.js"]')) {
+    if (!document.querySelector('script[src^="clara_logic.js"]')) {
       const logicScript = document.createElement('script');
       logicScript.src = 'clara_logic.js';
       logicScript.async = false;
       document.body.appendChild(logicScript);
     }
-    if (!document.querySelector('script[src="ai_tutor.js"]')) {
+    if (!document.querySelector('script[src^="ai_tutor.js"]')) {
       const script = document.createElement('script');
-      script.src = 'ai_tutor.js';
+      script.src = 'ai_tutor.js?v=20261224-clara2';
       script.async = false;
       document.body.appendChild(script);
     }
@@ -2331,7 +2405,7 @@
 
   function openSampleCompletedPromoModal(mod) {
     const m = (mod || getModuleFromPath() || 'figures').toLowerCase();
-    const modNames = { figures: 'Figure Sequences', math: 'Mathematic Equations', latin: 'Latin Squares' };
+    const modNames = { figures: 'Figure Sequences', math: 'Mathematical Equations', latin: 'Latin Squares' };
     const modLabel = modNames[m] || 'dMAT Module';
 
     let backdrop = document.getElementById('portal-sample-promo-modal');
@@ -2342,11 +2416,12 @@
       const key = `${m}:${lvl}`;
       const unlocked = hasItemAccess(key);
       const label = lvl.charAt(0).toUpperCase() + lvl.slice(1);
+      const amt = (DMAT_PRODUCTS[key] && DMAT_PRODUCTS[key].amount) || 29;
       return `
-        <button type="button" class="sample-promo-level-btn" data-promo-key="${key}" ${unlocked ? 'disabled' : ''} style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:10px;background:${unlocked ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.06)'};border:1px solid ${unlocked ? 'rgba(16,185,129,0.35)' : 'rgba(255,255,255,0.14)'};color:#fff;font-size:13.5px;font-weight:700;cursor:${unlocked ? 'default' : 'pointer'};">
+        <button type="button" class="sample-promo-level-btn" data-promo-key="${key}" ${unlocked ? 'disabled' : ''} style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:10px;background:${unlocked ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.06)'};border:1px solid ${unlocked ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.14)'};color:#fff;font-size:13.5px;font-weight:700;cursor:${unlocked ? 'default' : 'pointer'};">
           <span>${label} (20 Q · Lifetime)</span>
-          <span style="font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:${unlocked ? 'rgba(16,185,129,0.2)' : '#ffffff'};color:${unlocked ? '#34d399' : '#09090b'};">
-            ${unlocked ? 'Unlocked' : 'Unlock ₹5 →'}
+          <span style="font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:${unlocked ? 'rgba(255,255,255,0.16)' : '#ffffff'};color:${unlocked ? '#e4e4e7' : '#09090b'};">
+            ${unlocked ? 'Unlocked' : `Unlock ₹${amt} →`}
           </span>
         </button>
       `;
@@ -2370,7 +2445,7 @@
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
           ${levelRows}
         </div>
-        <a href="/official_exam" style="display:inline-block;margin-top:4px;font-size:12.5px;color:#a1a1aa;text-decoration:underline;">Or try Official Exam Pattern (60 Q · ₹10 Lifetime) →</a>
+        <a href="/official_exam" style="display:inline-block;margin-top:4px;font-size:12.5px;color:#a1a1aa;text-decoration:underline;">Or try Full dMAT Exam (60 Q · ₹149 Lifetime) →</a>
       </div>
     `;
     document.body.appendChild(backdrop);

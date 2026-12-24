@@ -2,6 +2,7 @@
 
 const crypto = require('crypto');
 const { sendPurchaseConfirmationEmail, getCourseUrl } = require('./_email');
+const { getPriceRupeesForItem } = require('./_pricing');
 const ordersHandler = require('./orders');
 
 function parseBody(body) {
@@ -84,7 +85,8 @@ module.exports = async function handler(req, res) {
   const name = String(notes.name || email.split('@')[0]).trim();
   const title = String(notes.title || (verifiedPayment.description || 'dMAT Module').replace(/\s*\(Lifetime Access\)/i, '')).trim();
   const itemKey = String(notes.itemKey || inferItemKeyFromTitle(title)).trim();
-  const amount = Math.round(Number(verifiedPayment.amount || 500) / 100);
+  const fallbackRupees = getPriceRupeesForItem(itemKey) || 29;
+  const amount = Math.round(Number(verifiedPayment.amount || (fallbackRupees * 100)) / 100);
   const paymentId = verifiedPayment.id;
   const orderId = verifiedPayment.order_id || '';
   const purchaseId = `PUR-${paymentId.replace(/^pay_/, '').toUpperCase()}`;
