@@ -145,7 +145,7 @@ module.exports = async function handler(req, res) {
     emailSent,
     subscribedAt: nextRec.subscribedAt,
     message: alreadyActive
-      ? 'You are already subscribed to weekly updates (2–3×/week).'
+      ? 'You are already subscribed to weekly study updates.'
       : 'Subscribed! Confirmation email sent to your inbox.'
   });
 };

@@ -504,7 +504,7 @@ function buildSubscriptionConfirmHtml({ fullName, email }) {
                 You are now subscribed to <strong style="color:#ffffff;">Learning Portal Weekly Updates</strong> with <strong style="color:#ffffff;">${safeEmail}</strong>.
               </p>
               <div style="background-color:#0e0e0e;border:1px solid #2b2b2b;border-top:3px solid #dc2b3a;border-radius:4px;padding:18px 20px;margin-bottom:22px;">
-                <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">What You Will Receive (2–3× Weekly)</div>
+                <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">What You Will Receive</div>
                 <p style="margin:0 0 6px 0;font-size:13px;color:#d4d4d8;">• dMAT Figure Sequences, Equations &amp; Latin Square strategies</p>
                 <p style="margin:0 0 6px 0;font-size:13px;color:#d4d4d8;">• German A1 vocabulary, grammar tips &amp; pronunciation reminders</p>
                 <p style="margin:0;font-size:13px;color:#d4d4d8;">• New mock tests, features &amp; exam prep updates</p>
@@ -544,7 +544,7 @@ async function sendSubscriptionConfirmEmail({ toEmail, fullName }) {
     auth: { user: smtpUser, pass: smtpPass }
   });
   const html = buildSubscriptionConfirmHtml({ fullName, email: toEmail });
-  const text = `Dear ${fullName || 'Learner'},\n\nYou are now subscribed to Learning Portal Weekly Updates (2-3 times per week) for ${toEmail}.\n\nLearning Portal Team\nhttps://www.learningsportal.com/`;
+  const text = `Dear ${fullName || 'Learner'},\n\nYou are now subscribed to Learning Portal Weekly Updates for ${toEmail}.\n\nLearning Portal Team\nhttps://www.learningsportal.com/`;
   const info = await transporter.sendMail({
     from: `"${fromName}" <${smtpUser}>`,
     to: String(toEmail).trim().toLowerCase(),

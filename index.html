@@ -89,10 +89,10 @@
     <section class="lp-section" id="subscribe" style="margin-top: 28px;">
       <div class="lp-progress-box" id="home-sub-card" style="border-top: 3px solid #dc2b3a; align-items: center; gap: 18px;">
         <div class="lp-progress-info" style="flex: 1 1 280px;">
-          <div class="lp-clara-eyebrow" style="margin-bottom: 6px;">Weekly Study Briefing · 2–3×/Week</div>
-          <div class="lp-progress-title" style="font-size: 18px;">Subscribe for Weekly dMAT &amp; German Tips</div>
+          <div class="lp-clara-eyebrow" style="margin-bottom: 6px;">Weekly Study Updates</div>
+          <div class="lp-progress-title" style="font-size: 18px;">Subscribe for dMAT &amp; German Updates</div>
           <div style="font-size: 13.5px; color: var(--text-2); margin-top: 6px; line-height: 1.55;">
-            Receive 2–3 curated emails per week with dMAT shortcuts, German A1 vocabulary, and new test updates.
+            Get regular dMAT shortcuts, German A1 vocabulary, and new test updates straight to your inbox.
             <span id="home-sub-email-note" style="display:block; margin-top:6px; color:#ffffff; font-weight:600;"></span>
           </div>
           <div id="home-sub-feedback" style="font-size: 12.5px; margin-top: 8px; min-height: 18px; color: #34d399; font-weight: 700;"></div>
@@ -439,7 +439,7 @@
 
       if (emailNote) emailNote.textContent = `Account: ${user.email}`;
       if (isSubscribed) {
-        btnSub.textContent = 'Subscribed (2–3×/Week) ✓';
+        btnSub.textContent = 'Subscribed ✓';
         btnSub.disabled = true;
         if (btnUnsub) btnUnsub.classList.remove('hidden');
       } else {
