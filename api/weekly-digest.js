@@ -20,7 +20,7 @@ const WEEKLY_TOPICS = [
     subject: '25-Min dMAT Pacing + German Articles Tip | Learning Portal',
     headline: 'Speed Up Your 25-Minute dMAT Modules',
     bodyHtml: '<p style="margin:0 0 10px 0;"><strong>Exam Pacing:</strong> Aim for 60–70 seconds per question in Equations &amp; Latin Squares so you keep 3 full minutes at the end to review flagged items.</p><p style="margin:0;"><strong>German A1 Tip:</strong> Nouns ending in <em>-ung, -heit, -keit, -schaft</em> are almost always feminine (<strong>die</strong>).</p>',
-    ctaLabel: 'Open Official Exam Mode',
+    ctaLabel: 'Open Full Timed Simulation',
     ctaPath: '/official_exam'
   },
   {
