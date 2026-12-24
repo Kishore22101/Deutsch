@@ -67,6 +67,9 @@ a{text-decoration:none;color:inherit;}
 .logo-text{
   font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--t-100);
 }
+.logo-portal{
+  color:#dc2b3a;
+}
 .back-btn{
   display:flex;align-items:center;gap:7px;padding:7px 16px;
   border-radius:50px;border:1px solid var(--border-md);

@@ -2733,10 +2733,11 @@ const server = http.createServer((req, res) => {
     }
 
     if (req.method === 'POST') {
-      let body = '';
-      req.on('data', chunk => { body += chunk; });
+      const chunks = [];
+      req.on('data', chunk => { chunks.push(chunk); });
       req.on('end', () => {
         try {
+          const body = Buffer.concat(chunks).toString('utf8');
           const item = JSON.parse(body);
           if (item && item.__delete__ && item.id) {
             localSubmissionsMemory = localSubmissionsMemory.filter(s => s.id !== item.id);
@@ -2785,19 +2786,25 @@ const server = http.createServer((req, res) => {
     '/api/razorpay-webhook': './api/razorpay-webhook.js',
     '/api/session': './api/session.js',
     '/api/email-auth': './api/email-auth.js',
+    '/api/subscribe': './api/subscribe.js',
     '/api/chat': './api/chat.js',
     '/api/transcribe': './api/transcribe.js',
     '/api/tts': './api/tts.js',
     '/api/clara': './api/clara.js'
   };
   if (apiRoutes[pathname]) {
-    let rawBody = '';
-    req.on('data', chunk => { rawBody += chunk; });
+    const chunks = [];
+    req.on('data', chunk => { chunks.push(chunk); });
     req.on('end', async () => {
-      try {
-        req.body = rawBody ? JSON.parse(rawBody) : {};
-      } catch (e) {
+      const rawBody = Buffer.concat(chunks).toString('utf8');
+      if (pathname === '/api/razorpay-webhook') {
         req.body = rawBody;
+      } else {
+        try {
+          req.body = rawBody ? JSON.parse(rawBody) : {};
+        } catch (e) {
+          req.body = rawBody;
+        }
       }
       req.query = Object.fromEntries(parsedUrl.searchParams.entries());
       const wrappedRes = {
@@ -2807,14 +2814,17 @@ const server = http.createServer((req, res) => {
         json(obj) {
           res.writeHead(this._status, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify(obj));
+          return this;
         },
         send(data) {
           res.writeHead(this._status);
           res.end(data);
+          return this;
         },
         end(data) {
           res.writeHead(this._status);
           res.end(data);
+          return this;
         }
       };
       try {
