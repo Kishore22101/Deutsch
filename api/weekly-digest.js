@@ -14,6 +14,14 @@ function escHtml(s) {
 
 function buildLeaderboardHtml(subs) {
   if (!Array.isArray(subs) || subs.length === 0) return '';
+
+  const categories = [
+    { key: 'figure', label: 'Figure Sequences' },
+    { key: 'math', label: 'Mathematic Equations' },
+    { key: 'latin', label: 'Latin Squares' }
+  ];
+  const diffs = ['Easy', 'Medium', 'Hard', 'Simulation'];
+
   const clean = subs
     .filter(s => s && s.id && !String(s.id).startsWith('sub-live-'))
     .filter(s => {
@@ -26,9 +34,16 @@ function buildLeaderboardHtml(subs) {
       const score = Number(s.score || 0);
       const pct = s.percentage !== undefined ? Number(s.percentage) : Math.round((score / Math.max(1, total)) * 100);
       const sec = Number(s.timeTakenSeconds ?? s.timeTakenSec ?? 99999);
+      const rawText = `${s.category || ''} ${s.difficulty || ''} ${s.difficultyKey || ''}`.toLowerCase();
+      const catKey = rawText.includes('figure') ? 'figure'
+        : (rawText.includes('equation') || rawText.includes('math')) ? 'math'
+        : rawText.includes('latin') ? 'latin'
+        : '';
+      const diffLabel = diffs.find(d => rawText.includes(d.toLowerCase())) || '';
       return {
+        catKey,
+        diffLabel,
         name: String(s.candidateName || 'Learner').trim(),
-        test: String(s.difficulty || 'dMAT Test').trim(),
         score,
         total,
         pct,
@@ -36,25 +51,48 @@ function buildLeaderboardHtml(subs) {
         timeStr: String(s.timeTakenFormatted || (sec < 99999 ? `${Math.floor(sec / 60)}m ${sec % 60}s` : '—'))
       };
     })
-    .sort((a, b) => (b.pct - a.pct) || (b.score - a.score) || (a.sec - b.sec))
-    .slice(0, 5);
+    .filter(s => s.catKey && s.diffLabel);
 
   if (!clean.length) return '';
 
-  const rows = clean.map((r, i) => `
-    <tr>
-      <td style="padding:8px 6px;border-bottom:1px solid #27272a;color:${i === 0 ? '#dc2b3a' : '#a1a1aa'};font-weight:800;font-size:12px;">#${i + 1}</td>
-      <td style="padding:8px 6px;border-bottom:1px solid #27272a;color:#ffffff;font-weight:700;font-size:12.5px;">${escHtml(r.name)}<div style="font-size:10.5px;color:#a1a1aa;font-weight:500;">${escHtml(r.test)}</div></td>
-      <td style="padding:8px 6px;border-bottom:1px solid #27272a;color:#34d399;font-weight:800;font-size:12.5px;text-align:right;white-space:nowrap;">${r.score}/${r.total} (${r.pct}%)<div style="font-size:10.5px;color:#d4d4d8;font-weight:500;">${escHtml(r.timeStr)}</div></td>
-    </tr>
-  `).join('');
+  const sections = categories.map(cat => {
+    const rows = diffs.map(diff => {
+      const matches = clean
+        .filter(item => item.catKey === cat.key && item.diffLabel === diff)
+        .sort((a, b) => (b.pct - a.pct) || (b.score - a.score) || (a.sec - b.sec));
+      const top = matches[0];
+      if (!top) return '';
+      return `
+        <tr>
+          <td style="padding:7px 6px;border-bottom:1px solid #222226;width:82px;">
+            <span style="display:inline-block;padding:2px 7px;border-radius:2px;background:#1d1d21;border:1px solid #2f2f35;color:#d4d4d8;font-size:10px;font-weight:700;text-transform:uppercase;">${diff}</span>
+          </td>
+          <td style="padding:7px 6px;border-bottom:1px solid #222226;color:#ffffff;font-weight:700;font-size:12.5px;">
+            <span style="color:#dc2b3a;font-weight:800;margin-right:5px;">#1</span>${escHtml(top.name)}
+          </td>
+          <td style="padding:7px 6px;border-bottom:1px solid #222226;color:#34d399;font-weight:800;font-size:12px;text-align:right;white-space:nowrap;">
+            ${top.score}/${top.total} (${top.pct}%) <span style="color:#a1a1aa;font-weight:600;">· ${escHtml(top.timeStr)}</span>
+          </td>
+        </tr>
+      `;
+    }).filter(Boolean).join('');
 
+    if (!rows) return '';
+    return `
+      <div style="margin-top:12px;">
+        <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:11px;font-weight:800;color:#dc2b3a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">${cat.label}</div>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+          ${rows}
+        </table>
+      </div>
+    `;
+  }).filter(Boolean).join('');
+
+  if (!sections) return '';
   return `
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid #27272a;">
-      <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:11.5px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Top Performers Leaderboard</div>
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-        ${rows}
-      </table>
+      <div style="font-family:'Archivo',Impact,'Arial Black',sans-serif;font-size:12px;font-weight:800;color:#ffffff;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">Top Performers Leaderboard</div>
+      ${sections}
     </div>
   `;
 }
