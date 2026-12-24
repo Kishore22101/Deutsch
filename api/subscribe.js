@@ -122,7 +122,21 @@ function buildLeaderboardHtml(subs) {
         .filter(item => item.catKey === cat.key && item.diffLabel === diff)
         .sort((a, b) => (b.pct - a.pct) || (b.score - a.score) || (a.sec - b.sec));
       const top = matches[0];
-      if (!top) return '';
+      if (!top) {
+        return `
+        <tr>
+          <td style="padding:7px 6px;border-bottom:1px solid #222226;width:82px;">
+            <span style="display:inline-block;padding:2px 7px;border-radius:2px;background:#1d1d21;border:1px solid #2f2f35;color:#d4d4d8;font-size:10px;font-weight:700;text-transform:uppercase;">${diff}</span>
+          </td>
+          <td style="padding:7px 6px;border-bottom:1px solid #222226;color:#71717a;font-weight:600;font-size:12px;">
+            —
+          </td>
+          <td style="padding:7px 6px;border-bottom:1px solid #222226;color:#71717a;font-weight:600;font-size:11.5px;text-align:right;white-space:nowrap;">
+            No submissions yet
+          </td>
+        </tr>
+      `;
+      }
       return `
         <tr>
           <td style="padding:7px 6px;border-bottom:1px solid #222226;width:82px;">
@@ -136,9 +150,8 @@ function buildLeaderboardHtml(subs) {
           </td>
         </tr>
       `;
-    }).filter(Boolean).join('');
+    }).join('');
 
-    if (!rows) return '';
     return `
       <div style="margin-top:12px;">
         <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:11px;font-weight:800;color:#dc2b3a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">${cat.label}</div>
@@ -147,7 +160,7 @@ function buildLeaderboardHtml(subs) {
         </table>
       </div>
     `;
-  }).filter(Boolean).join('');
+  }).join('');
 
   if (!sections) return '';
   return `
